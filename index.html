@@ -373,7 +373,7 @@
   <!-- 모달 1: 러닝 기록 인증하기 -->
   <!-- ========================================== -->
   <div id="log-modal" onclick="closeLogModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 class="text-lg font-extrabold text-ink flex items-center gap-2">
           <span>🏃‍♂️</span> 러닝 기록 인증하기
@@ -397,14 +397,14 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold text-muted mb-1.5">달린 거리 (km)</label>
+            <label class="block text-xs font-bold text-muted mb-1.5">달린 거리 (km) <span class="text-rose-500">*</span></label>
             <input id="log-distance" type="number" step="0.01" min="0.1" max="200" required placeholder="예: 5.2"
               class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-base font-num font-extrabold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-muted mb-1.5">러닝 날짜</label>
-            <input id="log-date" type="date" value="2027-01-03" required
-              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+            <label class="block text-xs font-bold text-muted mb-1.5">러닝 시간 <span class="text-rose-500">*</span></label>
+            <input id="log-duration" type="text" required maxlength="20" placeholder="예: 32분 15초"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
         </div>
 
@@ -414,6 +414,35 @@
           <button type="button" onclick="quickSetDistance(5)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-bold text-slate-600 transition">+ 5km</button>
           <button type="button" onclick="quickSetDistance(7)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-bold text-slate-600 transition">+ 7km</button>
           <button type="button" onclick="quickSetDistance(10)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-bold text-slate-600 transition">+ 10km</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1.5">러닝 날짜</label>
+          <input id="log-date" type="date" value="2027-01-03" required
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        </div>
+
+        <!-- 러닝 기록 인증 사진 업로드 -->
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1.5">
+            러닝 기록 사진 업로드 <span class="text-[11px] font-medium text-emerald-600">(최소 조건: 거리·시간 표시)</span>
+          </label>
+          <label for="log-photo-input" id="log-photo-dropzone"
+            class="btn-tap flex flex-col items-center justify-center gap-1.5 w-full py-4 px-3 rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/40 hover:bg-emerald-50 cursor-pointer text-center transition">
+            <span class="text-2xl">📸</span>
+            <span class="text-xs font-bold text-emerald-800">클릭하여 러닝 앱 캡처 / 인증 사진 선택</span>
+            <span class="text-[11px] text-slate-500">거리와 시간이 보이는 사진을 올려주세요 (실시간 동기화 자동 압축)</span>
+          </label>
+          <input id="log-photo-input" type="file" accept="image/*" class="hidden" onchange="handleLogPhotoChange(event)" />
+
+          <!-- 업로드 미리보기 -->
+          <div id="log-photo-preview-wrap" class="hidden mt-2.5 relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-50">
+            <img id="log-photo-preview" src="" alt="러닝 인증 미리보기" class="w-full max-h-52 object-contain bg-slate-900/5" />
+            <button type="button" onclick="clearLogPhoto()"
+              class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-slate-900/75 hover:bg-rose-600 text-white text-[11px] font-bold backdrop-blur-sm transition">
+              ✕ 사진 제거
+            </button>
+          </div>
         </div>
 
         <div>
@@ -444,6 +473,26 @@
 
       <form id="member-form" onsubmit="submitMemberForm(event)" class="space-y-4">
         <input id="member-edit-id" type="hidden" value="" />
+
+        <!-- 프로필 사진 등록/변경 -->
+        <div class="flex items-center gap-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div id="member-avatar-preview-box" class="w-14 h-14 rounded-full bg-white border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0 text-xl text-slate-400">
+            📷
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-ink mb-1">이름 옆 프로필 사진</p>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label for="member-avatar-input" class="btn-tap inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold cursor-pointer">
+                <span>🖼️ 사진 선택</span>
+              </label>
+              <button id="member-avatar-clear-btn" type="button" onclick="clearMemberAvatar()" class="hidden btn-tap px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold">
+                삭제
+              </button>
+            </div>
+            <input id="member-avatar-input" type="file" accept="image/*" class="hidden" onchange="handleMemberAvatarChange(event)" />
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-muted mb-1.5">이름</label>
           <input id="member-name-input" type="text" required maxlength="10" placeholder="예: 이문주"
@@ -469,87 +518,23 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- 모달 3: 관리자 비밀번호 인증 -->
+  <!-- 모달 5: 러닝 인증 사진 크게 보기 (라이트박스) -->
   <!-- ========================================== -->
-  <div id="admin-modal" onclick="closeAdminModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-violet-100">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-extrabold text-ink flex items-center gap-2">
-          <span>🔐</span> 관리자 모드 인증
-        </h3>
-        <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center">✕</button>
+  <div id="photo-lightbox-modal" onclick="closePhotoLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div id="lightbox-meta" class="min-w-0"></div>
+        <button type="button" onclick="closePhotoLightbox()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
-      <p class="text-xs text-muted leading-relaxed mb-4">
-        제목, 설명글, 참가자, 목표 날짜를 수정하려면 관리자 비밀번호를 입력해 주세요. (초기 비밀번호: <strong class="text-violet-700 font-num">1234</strong>)
-      </p>
-      <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
-        <div>
-          <input id="admin-pw-input" type="password" inputmode="numeric" autocomplete="off" required placeholder="비밀번호 입력"
-            class="w-full px-4 py-3 rounded-2xl border border-violet-200 bg-slate-50 text-center text-base tracking-widest font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
-          <p id="admin-pw-error" class="hidden mt-1.5 text-xs text-red-500 font-semibold text-center">비밀번호가 일치하지 않아요. 다시 확인해 주세요!</p>
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="closeAdminModal()" class="btn-tap py-2.5 rounded-2xl bg-slate-100 text-slate-600 text-sm font-bold hover:bg-slate-200">취소</button>
-          <button type="submit" class="btn-tap py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-sm">잠금 해제 🔓</button>
-        </div>
-      </form>
+      <div class="rounded-2xl overflow-hidden bg-slate-900/5 border border-slate-200 flex items-center justify-center max-h-[68vh]">
+        <img id="lightbox-img" src="" alt="러닝 인증 사진" class="max-w-full max-h-[68vh] object-contain" />
+      </div>
+      <p id="lightbox-memo" class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed"></p>
     </div>
   </div>
 
-  <!-- ========================================== -->
-  <!-- 모달 4: 실시간 클라우드 동기화 설정 (Firebase) -->
-  <!-- ========================================== -->
-  <div id="sync-modal" onclick="closeSyncModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
-    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-extrabold text-ink flex items-center gap-2">
-          <span>☁️</span> 실시간 다중 기기 동기화 설정
-        </h3>
-        <button type="button" onclick="closeSyncModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center">✕</button>
-      </div>
-
-      <div id="sync-modal-status" class="mb-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs leading-relaxed"></div>
-
-      <!-- 3단계 초간단 연결 안내 -->
-      <div class="mb-4 p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-xs text-slate-700 space-y-1.5">
-        <p class="font-bold text-emerald-800">💡 3명이 실시간으로 같은 화면을 보려면 (무료 Firebase 1분 설정)</p>
-        <ol class="list-decimal list-inside space-y-1 text-[11px] leading-relaxed">
-          <li><strong>console.firebase.google.com</strong>에서 새 프로젝트 생성 (무료 Spark 요금제)</li>
-          <li>좌측 메뉴 <strong>빌드 → Firestore Database → 데이터베이스 만들기</strong> (테스트 모드 선택)</li>
-          <li><strong>프로젝트 설정 → 내 앱 → 웹(&lt;/&gt;) 등록</strong> 후 나오는 <code>firebaseConfig</code> 중괄호 <code>{ ... }</code> 내용을 아래에 붙여넣고 연결!</li>
-          <li>연결 후 상단 <strong>🔗 공유</strong> 버튼을 눌러 친구 2명에게 링크를 보내면 별도 설정 없이 바로 동기화됩니다.</li>
-        </ol>
-      </div>
-
-      <form onsubmit="saveCustomFirebaseConfig(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1.5">Firebase 설정 (firebaseConfig 붙여넣기)</label>
-          <textarea id="sync-config-input" rows="6" placeholder='{
-  "apiKey": "AIzaSy...",
-  "authDomain": "your-app.firebaseapp.com",
-  "projectId": "your-app",
-  "storageBucket": "your-app.firebasestorage.app",
-  "messagingSenderId": "123456789",
-  "appId": "1:123456789:web:abcdef"
-}'
-            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 font-mono text-[11px] text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400"></textarea>
-          <p id="sync-config-error" class="hidden mt-1 text-xs text-red-500 font-semibold"></p>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <button type="button" onclick="disconnectCloudSync()" class="btn-tap px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
-            연결 해제 (로컬)
-          </button>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeSyncModal()" class="btn-tap px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">닫기</button>
-            <button type="submit" class="btn-tap px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-soft">
-              ☁️ 실시간 동기화 연결
-            </button>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
+  <!-- 이름 옆 빠른 프로필 사진 업로드용 숨김 입력 -->
+  <input id="quick-avatar-input" type="file" accept="image/*" class="hidden" onchange="handleQuickAvatarChange(event)" />
 
   <!-- 토스트 알림 -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-50 px-5 py-3 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap">
@@ -633,6 +618,11 @@
     let isAdminMode = false;
     let pendingDeleteMemberId = null;
 
+    // 사진 업로드 임시 상태
+    let pendingLogPhotoData = '';
+    let pendingMemberAvatarData = '';
+    let quickAvatarTargetMemberId = null;
+
     // 캘린더 상태 (기본: 2027년 1월)
     let calYear = 2027;
     let calMonth = 0; // 0 = 1월
@@ -672,6 +662,44 @@
     function getMemberColor(member, idx = 0) {
       const i = typeof member?.colorIdx === 'number' ? member.colorIdx : idx;
       return MEMBER_COLORS[i % MEMBER_COLORS.length];
+    }
+
+    // 이미지 자동 리사이즈 및 JPEG 압축 (Firestore 1MB 제한 및 빠른 실시간 동기화용)
+    function compressImageFile(file, maxDim = 640, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('이미지 파일만 업로드할 수 있습니다.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('이미지를 불러오지 못했습니다.'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
     // 체크포인트를 날짜순으로 정렬하고 주차 라벨 부여
@@ -1095,12 +1123,23 @@
         return `
           <div class="bg-white rounded-3xl p-5 border ${isGoalMet ? 'border-emerald-300 ring-2 ring-emerald-100' : 'border-slate-200/80'} shadow-card flex flex-col justify-between">
             <div>
-              <!-- 상단: 이름 (프로필 프레임 없이 깔끔하게 왼쪽 정렬) + 목표 수정 버튼 -->
+              <!-- 상단: 이름 + 클릭해서 사진 올리기(아바타/카메라) + 목표 수정 버튼 -->
               <div class="flex items-start justify-between gap-2 mb-3">
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${color.dot};"></span>
+                    ${m.avatar
+                      ? `<button type="button" onclick="triggerQuickAvatarUpload('${m.id}')" title="클릭하여 사진 변경" class="btn-tap relative group w-9 h-9 rounded-full overflow-hidden border-2 shrink-0 shadow-sm" style="border-color:${color.dot};">
+                           <img src="${m.avatar}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" />
+                           <span class="absolute inset-0 bg-black/40 text-white text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition">📷</span>
+                         </button>`
+                      : `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${color.dot};"></span>`
+                    }
                     <h3 class="font-title text-xl text-ink leading-tight">${escapeHtml(m.name)}</h3>
+                    ${!m.avatar
+                      ? `<button type="button" onclick="triggerQuickAvatarUpload('${m.id}')" title="내 사진 올리기"
+                           class="btn-tap w-6 h-6 rounded-full bg-slate-100 hover:bg-emerald-50 border border-dashed border-slate-300 hover:border-emerald-400 text-[11px] flex items-center justify-center transition">📷</button>`
+                      : ''
+                    }
                     ${isGoalMet ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">목표 달성 🎉</span>' : ''}
                   </div>
                   <p class="text-xs text-muted mt-1">
@@ -1378,11 +1417,18 @@
           <div class="flex items-start justify-between gap-3 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70 hover:bg-white transition">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2 mb-1">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${color.dot};"></span>
+                ${member?.avatar
+                  ? `<img src="${member.avatar}" alt="${escapeHtml(member.name)}" class="w-6 h-6 rounded-full object-cover border shrink-0" style="border-color:${color.dot};" />`
+                  : `<span class="w-2 h-2 rounded-full shrink-0" style="background-color:${color.dot};"></span>`
+                }
                 <span class="font-title text-base text-ink">${escapeHtml(member?.name || '알 수 없음')}</span>
                 <span class="px-2 py-0.5 rounded-full font-num text-xs font-extrabold" style="background:${color.badgeBg}; color:${color.badgeText};">
                   +${Number(log.distance).toFixed(1)} km
                 </span>
+                ${log.duration
+                  ? `<span class="px-2 py-0.5 rounded-full bg-slate-200/75 text-slate-700 font-num text-[11px] font-bold">⏱ ${escapeHtml(log.duration)}</span>`
+                  : ''
+                }
                 <span class="text-[11px] font-semibold text-slate-500">
                   ${cp ? escapeHtml(cp.label) : ''} · ${formatDateShort(log.date)}
                 </span>
@@ -1390,6 +1436,14 @@
               <p class="text-xs sm:text-sm text-slate-600 break-words">
                 ${escapeHtml(log.memo || '오늘도 목표를 향해 힘차게 달렸습니다! 🏃‍♂️')}
               </p>
+              ${log.photo ? `
+                <div class="mt-2.5">
+                  <button type="button" onclick="openPhotoLightbox('${log.id}')" class="btn-tap group relative inline-block rounded-2xl overflow-hidden border border-slate-200 shadow-sm bg-white">
+                    <img src="${log.photo}" alt="러닝 인증 사진" class="w-28 h-24 sm:w-36 sm:h-28 object-cover group-hover:scale-105 transition duration-300" />
+                    <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-slate-900/70 text-white text-[10px] font-bold backdrop-blur-sm">🔍 크게 보기</span>
+                  </button>
+                </div>
+              ` : ''}
             </div>
             <button type="button" onclick="deleteRunLog('${log.id}')" title="기록 삭제"
               class="shrink-0 w-7 h-7 rounded-xl bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-500 border border-slate-200 text-xs font-bold flex items-center justify-center transition">
@@ -1428,6 +1482,7 @@
       const weekSelect = document.getElementById('log-week');
       const dateInput = document.getElementById('log-date');
       const distInput = document.getElementById('log-distance');
+      const durationInput = document.getElementById('log-duration');
       const memoInput = document.getElementById('log-memo');
 
       const members = appState.members || [];
@@ -1455,7 +1510,10 @@
       }
 
       distInput.value = '';
+      if (durationInput) durationInput.value = '';
       memoInput.value = '';
+      clearLogPhoto();
+
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       setTimeout(() => distInput.focus(), 60);
@@ -1465,6 +1523,35 @@
       const modal = document.getElementById('log-modal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+    }
+
+    async function handleLogPhotoChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file, 640, 0.62);
+        pendingLogPhotoData = compressed;
+        const preview = document.getElementById('log-photo-preview');
+        const wrap = document.getElementById('log-photo-preview-wrap');
+        const dropzone = document.getElementById('log-photo-dropzone');
+        if (preview) preview.src = compressed;
+        if (wrap) wrap.classList.remove('hidden');
+        if (dropzone) dropzone.classList.add('hidden');
+      } catch (err) {
+        showToast(err.message || '사진을 불러오지 못했어요.', '⚠️');
+      }
+    }
+
+    function clearLogPhoto() {
+      pendingLogPhotoData = '';
+      const input = document.getElementById('log-photo-input');
+      const preview = document.getElementById('log-photo-preview');
+      const wrap = document.getElementById('log-photo-preview-wrap');
+      const dropzone = document.getElementById('log-photo-dropzone');
+      if (input) input.value = '';
+      if (preview) preview.src = '';
+      if (wrap) wrap.classList.add('hidden');
+      if (dropzone) dropzone.classList.remove('hidden');
     }
 
     function syncLogDateWithWeek() {
@@ -1484,10 +1571,15 @@
       const memberId = document.getElementById('log-member-id').value;
       const weekId = document.getElementById('log-week').value;
       const distance = parseFloat(document.getElementById('log-distance').value);
+      const duration = (document.getElementById('log-duration')?.value || '').trim();
       const date = document.getElementById('log-date').value;
       const memo = document.getElementById('log-memo').value.trim();
 
       if (!memberId || isNaN(distance) || distance <= 0) return;
+      if (!duration) {
+        showToast('최소 조건인 러닝 시간을 입력해 주세요!', '⏱');
+        return;
+      }
 
       const member = (appState.members || []).find(m => m.id === memberId);
       appState.logs.unshift({
@@ -1495,6 +1587,8 @@
         memberId,
         weekId,
         distance: Math.round(distance * 100) / 100,
+        duration,
+        photo: pendingLogPhotoData || '',
         date,
         memo,
         createdAt: Date.now()
@@ -1502,7 +1596,7 @@
 
       closeLogModal();
       await persistState();
-      showToast(`${member?.name || '러너'}님 ${distance}km 러닝 인증 완료!`, '🔥');
+      showToast(`${member?.name || '러너'}님 ${distance}km (${duration}) 인증 완료!`, '🔥');
     }
 
     async function deleteRunLog(logId) {
@@ -1511,7 +1605,98 @@
       showToast('러닝 인증 기록을 삭제했어요.', '🗑️');
     }
 
+    // --- 사진 라이트박스 ---
+    function openPhotoLightbox(logId) {
+      const log = (appState.logs || []).find(l => l.id === logId);
+      if (!log || !log.photo) return;
+      const member = (appState.members || []).find(m => m.id === log.memberId);
+      const modal = document.getElementById('photo-lightbox-modal');
+      const img = document.getElementById('lightbox-img');
+      const meta = document.getElementById('lightbox-meta');
+      const memo = document.getElementById('lightbox-memo');
+
+      img.src = log.photo;
+      meta.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-title text-base text-ink">${escapeHtml(member?.name || '러너')}</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-num text-xs font-extrabold">+${Number(log.distance).toFixed(1)} km</span>
+          ${log.duration ? `<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-num text-xs font-bold">⏱ ${escapeHtml(log.duration)}</span>` : ''}
+          <span class="text-xs text-slate-400">${formatDateShort(log.date)}</span>
+        </div>
+      `;
+      memo.textContent = log.memo || '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePhotoLightbox() {
+      const modal = document.getElementById('photo-lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // --- 이름 옆 빠른 프로필 사진 업로드 ---
+    function triggerQuickAvatarUpload(memberId) {
+      quickAvatarTargetMemberId = memberId;
+      const input = document.getElementById('quick-avatar-input');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    async function handleQuickAvatarChange(e) {
+      const file = e.target.files?.[0];
+      if (!file || !quickAvatarTargetMemberId) return;
+      try {
+        const compressed = await compressImageFile(file, 160, 0.72);
+        const member = (appState.members || []).find(m => m.id === quickAvatarTargetMemberId);
+        if (member) {
+          member.avatar = compressed;
+          await persistState();
+          showToast(`${member.name}님 프로필 사진이 등록되었어요!`, '📸');
+        }
+      } catch (err) {
+        showToast(err.message || '사진을 업로드하지 못했어요.', '⚠️');
+      } finally {
+        quickAvatarTargetMemberId = null;
+      }
+    }
+
     // --- 멤버 추가/수정 모달 ---
+    function renderMemberAvatarPreview() {
+      const box = document.getElementById('member-avatar-preview-box');
+      const clearBtn = document.getElementById('member-avatar-clear-btn');
+      if (!box) return;
+      if (pendingMemberAvatarData) {
+        box.innerHTML = `<img src="${pendingMemberAvatarData}" alt="프로필 미리보기" class="w-full h-full object-cover" />`;
+        box.classList.remove('border-dashed');
+        if (clearBtn) clearBtn.classList.remove('hidden');
+      } else {
+        box.innerHTML = '📷';
+        box.classList.add('border-dashed');
+        if (clearBtn) clearBtn.classList.add('hidden');
+      }
+    }
+
+    async function handleMemberAvatarChange(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        pendingMemberAvatarData = await compressImageFile(file, 160, 0.72);
+        renderMemberAvatarPreview();
+      } catch (err) {
+        showToast(err.message || '프로필 사진을 불러오지 못했어요.', '⚠️');
+      }
+    }
+
+    function clearMemberAvatar() {
+      pendingMemberAvatarData = '';
+      const input = document.getElementById('member-avatar-input');
+      if (input) input.value = '';
+      renderMemberAvatarPreview();
+    }
+
     function openMemberModal(editMemberId = null) {
       const modal = document.getElementById('member-modal');
       const titleEl = document.getElementById('member-modal-title');
@@ -1533,13 +1718,19 @@
         nameInput.value = m.name;
         targetInput.value = m.weeklyTarget || 0;
         paidInput.checked = !!m.paidDeposit;
+        pendingMemberAvatarData = m.avatar || '';
       } else {
         titleEl.innerHTML = '<span>👤</span> 새 참가자 추가';
         editIdInput.value = '';
         nameInput.value = '';
         targetInput.value = 20;
         paidInput.checked = false;
+        pendingMemberAvatarData = '';
       }
+
+      const avatarInput = document.getElementById('member-avatar-input');
+      if (avatarInput) avatarInput.value = '';
+      renderMemberAvatarPreview();
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1566,6 +1757,7 @@
           target.name = name;
           target.weeklyTarget = weeklyTarget;
           target.paidDeposit = paidDeposit;
+          target.avatar = pendingMemberAvatarData || '';
         }
         showToast(`${name}님 정보를 저장했어요!`, '💾');
       } else {
@@ -1574,6 +1766,7 @@
           name,
           weeklyTarget,
           paidDeposit,
+          avatar: pendingMemberAvatarData || '',
           colorIdx: appState.members.length % MEMBER_COLORS.length
         });
         showToast(`${name}님이 러닝 크루에 합류했어요!`, '🎉');
@@ -1828,6 +2021,8 @@
     // 전역 HTML 이벤트 핸들러 바인딩
     Object.assign(window, {
       openLogModal, closeLogModal, submitRunLog, quickSetDistance, syncLogDateWithWeek, deleteRunLog,
+      handleLogPhotoChange, clearLogPhoto, openPhotoLightbox, closePhotoLightbox,
+      triggerQuickAvatarUpload, handleQuickAvatarChange, handleMemberAvatarChange, clearMemberAvatar,
       openMemberModal, closeMemberModal, submitMemberForm, toggleMemberPaid,
       requestDeleteMember, confirmDeleteMember, cancelDeleteMember,
       handleAdminToggle, openAdminModal, closeAdminModal, verifyAdminPassword, lockAdminMode,
