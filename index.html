@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>27년 1월 러닝 인증 🏃‍♂️ | 전주 여행 챌린지</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            title: ['"HakgyoansimDunggeunmisoTTF-B"', '"Noto Sans KR"', 'sans-serif'],
+            sans: ['"Noto Sans KR"', '"Inter"', 'sans-serif'],
+            num: ['"Inter"', '"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            surface: '#F4F7F6',
+            ink: '#1E293B',
+            muted: '#64748B',
+            brand: '#10B981',
+            'brand-dark': '#059669',
+            accent: '#2563EB',
+            warn: '#F97316',
+            danger: '#EF4444',
+          },
+          boxShadow: {
+            card: '0 8px 24px -8px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04)',
+            soft: '0 12px 32px -12px rgba(16, 185, 129, 0.25)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 제목 폰트: 학교안심 둥근미소 (눈누 CDN) */
+    @font-face {
+      font-family: 'HakgyoansimDunggeunmisoTTF-B';
+      src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/2408-5@1.0/HakgyoansimDunggeunmisoTTF-B.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #F4F7F6;
+      color: #1E293B;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.09), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.08), transparent 38%);
+      background-attachment: fixed;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'HakgyoansimDunggeunmisoTTF-B', 'Noto Sans KR', sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-tap {
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .btn-tap:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: pulseDot 1.8s ease-in-out infinite;
+    }
+
+    #toast {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased pb-24">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white flex items-center justify-center text-xl shadow-soft shrink-0">
+          🏃‍♂️
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 id="app-title" class="text-base sm:text-lg font-extrabold tracking-tight text-ink truncate">27년 1월 러닝 인증</h1>
+            <span id="sync-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
+              연결 중
+            </span>
+          </div>
+          <p id="app-subtitle" class="text-[11px] text-muted truncate">전주 여행 회비 & 주간 마일리지 실시간 공유</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openLogModal()" class="btn-tap inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm">
+          <span>+ 러닝 인증</span>
+        </button>
+        <button id="admin-toggle-btn" type="button" onclick="handleAdminToggle()" class="btn-tap inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold" title="관리자 모드">
+          <span>🔐</span>
+          <span class="hidden sm:inline">관리자</span>
+        </button>
+        <button type="button" onclick="copyShareLink()" class="btn-tap inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold" title="공유 링크 복사">
+          <span>🔗</span>
+          <span class="hidden sm:inline">공유</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- 0. 관리자 전용 설정 패널 (인증 후 표시) -->
+    <section id="admin-panel" class="hidden bg-gradient-to-br from-violet-50 via-white to-indigo-50/70 rounded-3xl p-5 sm:p-6 border-2 border-violet-200 shadow-card space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-violet-200/70">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-violet-600 text-white flex items-center justify-center text-base shadow-sm">🛠️</span>
+          <div>
+            <h2 class="font-title text-lg text-ink flex items-center gap-2">
+              관리자 모드
+              <span class="px-2 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-sans font-bold">ADMIN</span>
+            </h2>
+            <p class="text-[11px] text-muted">제목, 설명글, 회비 규칙, 목표 날짜, 참가자를 실시간으로 수정할 수 있어요.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="openMemberModal()" class="btn-tap px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">
+            + 참가자 추가
+          </button>
+          <button type="button" onclick="toggleAdminPwForm()" class="btn-tap px-3 py-1.5 rounded-xl bg-white border border-violet-200 text-violet-700 hover:bg-violet-50 text-xs font-bold">
+            🔑 비밀번호 변경
+          </button>
+          <button type="button" onclick="lockAdminMode()" class="btn-tap px-3 py-1.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs font-bold">
+            🔒 잠그기
+          </button>
+        </div>
+      </div>
+
+      <!-- 비밀번호 변경 인라인 폼 -->
+      <form id="admin-pw-form" onsubmit="saveNewAdminPassword(event)" class="hidden bg-white rounded-2xl p-3.5 border border-violet-200 flex flex-wrap items-center gap-2">
+        <input id="admin-new-pw" type="password" minlength="4" maxlength="12" required placeholder="새 관리자 비밀번호 (4자리 이상)"
+          class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border border-violet-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" />
+        <button type="submit" class="btn-tap px-4 py-2 rounded-xl bg-violet-600 text-white text-xs font-bold">저장</button>
+        <button type="button" onclick="toggleAdminPwForm(false)" class="btn-tap px-3 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">취소</button>
+      </form>
+
+      <!-- (1) 제목 · 설명글 · 회비 규칙 수정 폼 -->
+      <form id="admin-config-form" onsubmit="saveAppConfigForm(event)" class="space-y-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">웹앱 제목</label>
+            <input id="cfg-title" type="text" required maxlength="30"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">상단 한 줄 설명글</label>
+            <input id="cfg-subtitle" type="text" maxlength="60"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">회비 보드 배지 문구</label>
+            <input id="cfg-board-badge" type="text" maxlength="40"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">챌린지 규칙 안내글</label>
+            <input id="cfg-rule-note" type="text" maxlength="80"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">기본 선입금 회비 (원)</label>
+            <input id="cfg-base-deposit" type="number" step="1000" min="0" required
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-num font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">주간 미도달 추가금 (원)</label>
+            <input id="cfg-weekly-penalty" type="number" step="1000" min="0" required
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-num font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="btn-tap px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+            💾 제목 · 설명 · 회비 설정 저장
+          </button>
+        </div>
+      </form>
+
+      <!-- (2) 목표 확인 날짜 빠른 관리 -->
+      <div class="pt-4 border-t border-violet-200/70">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div>
+            <h3 class="font-title text-base text-ink">📅 목표 확인 날짜 관리</h3>
+            <p class="text-[11px] text-muted">아래 캘린더에서 날짜를 클릭하거나 여기서 직접 날짜를 추가·수정할 수 있어요.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="admin-new-checkpoint-date" type="date" value="2027-01-28"
+              class="px-3 py-1.5 rounded-xl border border-violet-200 bg-white text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+            <button type="button" onclick="addCheckpointFromInput()" class="btn-tap px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">
+              + 목표일 추가
+            </button>
+          </div>
+        </div>
+        <div id="admin-checkpoints-list" class="flex flex-wrap gap-2">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. 전주 여행 회비 & 챌린지 규칙 요약 보드 -->
+    <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-5 sm:p-6 shadow-card relative overflow-hidden">
+      <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none"></div>
+      <div class="absolute -bottom-12 -left-8 w-40 h-40 rounded-full bg-blue-400/15 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div>
+          <span id="board-badge-text" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-emerald-300 mb-2.5">
+            🎒 전주 여행 공동 회비 현황판
+          </span>
+          <div class="flex items-baseline gap-2.5">
+            <h2 id="total-trip-fund" class="font-num text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">150,000원</h2>
+            <span class="text-xs text-slate-300">누적 예상 총액</span>
+          </div>
+          <p id="rule-note-text" class="text-xs text-slate-300 mt-2 leading-relaxed">
+            선입금 5만원 (기본 회비) · 주간 목표 미도달 시 추가금 1만원씩 입금
+          </p>
+        </div>
+
+        <!-- 세부 금액 지표 3칸 -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-3 w-full md:w-auto">
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10 text-center">
+            <span class="block text-[10px] text-slate-300 mb-0.5">기본 선입금</span>
+            <strong id="fund-base-total" class="font-num text-sm sm:text-base font-bold text-white tabular-nums">150,000원</strong>
+            <span id="fund-paid-count" class="block text-[10px] text-emerald-300 mt-0.5">0/3명 입금</span>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10 text-center">
+            <span class="block text-[10px] text-slate-300 mb-0.5">확정 추가금</span>
+            <strong id="fund-confirmed-penalty" class="font-num text-sm sm:text-base font-bold text-amber-300 tabular-nums">0원</strong>
+            <span class="block text-[10px] text-slate-300 mt-0.5">정산 완료 기준</span>
+          </div>
+          <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10 text-center">
+            <span class="block text-[10px] text-slate-300 mb-0.5">전체 러닝 합계</span>
+            <strong id="team-total-km" class="font-num text-sm sm:text-base font-bold text-emerald-300 tabular-nums">0.0 km</strong>
+            <span class="block text-[10px] text-slate-300 mt-0.5">누적 합계</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 마일리지 확인 날짜 정산 상태 바 -->
+      <div class="relative z-10 mt-5 pt-4 border-t border-white/10">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <span class="text-xs font-bold text-slate-200">📅 마일리지 확인 날짜 (클릭하여 정산 확정 토글)</span>
+          <span class="text-[11px] text-slate-400">확정된 주차의 미달 인원만 추가금이 자동 합산돼요</span>
+        </div>
+        <div id="checkpoint-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 주차 필터 탭 & 멤버 추가 버튼 -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="week-tabs-container" class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+        <!-- JS로 동적 렌더링 -->
+      </div>
+
+      <button type="button" onclick="openMemberModal()" class="btn-tap self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-sm">
+        <span>👤</span> + 멤버 추가 / 목표 관리
+      </button>
+    </section>
+
+    <!-- 3. 멤버별 러닝 현황 카드 그리드 -->
+    <section>
+      <div id="members-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- JS로 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 3.5 목표 날짜 & 러닝 인증 캘린더 -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-ink flex items-center gap-2">
+            <span>🗓️</span> 러닝 목표 캘린더
+            <span id="calendar-mode-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-sans font-bold bg-slate-100 text-slate-600">
+              날짜를 눌러 기록 확인
+            </span>
+          </h3>
+          <p id="calendar-mode-desc" class="text-xs text-muted mt-0.5">
+            🎯 표시된 날짜가 마일리지 확인 목표일입니다. 관리자 모드에서는 날짜를 눌러 목표일을 추가/해제할 수 있어요.
+          </p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-slate-50 p-1 rounded-2xl border border-slate-200">
+          <button type="button" onclick="changeCalendarMonth(-1)" class="btn-tap w-8 h-8 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs shadow-sm flex items-center justify-center">◀</button>
+          <span id="calendar-month-label" class="font-title text-sm sm:text-base text-ink px-3 min-w-[104px] text-center">2027년 1월</span>
+          <button type="button" onclick="changeCalendarMonth(1)" class="btn-tap w-8 h-8 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs shadow-sm flex items-center justify-center">▶</button>
+        </div>
+      </div>
+
+      <!-- 요일 헤더 -->
+      <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[11px] font-bold text-slate-400 mb-2">
+        <div class="text-rose-400">일</div>
+        <div>월</div>
+        <div>화</div>
+        <div>수</div>
+        <div>목</div>
+        <div>금</div>
+        <div class="text-blue-400">토</div>
+      </div>
+
+      <!-- 캘린더 그리드 -->
+      <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2">
+        <!-- JS로 렌더링 -->
+      </div>
+
+      <!-- 선택한 날짜 상세 바 -->
+      <div id="calendar-selected-bar" class="hidden mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/90 rounded-2xl p-3.5 border border-slate-200/70">
+        <div id="calendar-selected-info" class="text-xs text-slate-700 space-y-1"></div>
+        <button id="calendar-quick-log-btn" type="button" onclick="openLogModalForSelectedDate()" class="btn-tap shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">
+          + 이 날짜로 러닝 인증
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. 실시간 러닝 인증 피드 -->
+    <section class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-card">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold text-ink flex items-center gap-2">
+            <span>🔥</span> 실시간 러닝 인증 기록
+            <span id="logs-count-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0건</span>
+          </h3>
+          <p class="text-xs text-muted mt-0.5">누군가 기록을 올리면 모든 친구의 화면에 즉시 반영됩니다.</p>
+        </div>
+        <button type="button" onclick="openLogModal()" class="btn-tap px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+          + 새 기록 올리기
+        </button>
+      </div>
+
+      <div id="logs-list" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1">
+        <!-- JS로 렌더링 -->
+      </div>
+    </section>
+
+    <!-- 하단 접속자 ID 안내 (실시간 공유 세션 확인용) -->
+    <footer class="text-center text-[11px] text-slate-400 pt-2">
+      <p>함께 달리는 2027년 1월 전주 여행 러닝 챌린지 · 내 접속 ID: <span id="current-user-id" class="font-mono text-slate-500">확인 중...</span></p>
+    </footer>
+  </main>
+
+  <!-- ========================================== -->
+  <!-- 모달 1: 러닝 기록 인증하기 -->
+  <!-- ========================================== -->
+  <div id="log-modal" onclick="closeLogModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-ink flex items-center gap-2">
+          <span>🏃‍♂️</span> 러닝 기록 인증하기
+        </h3>
+        <button type="button" onclick="closeLogModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="log-form" onsubmit="submitRunLog(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1.5">러너 선택</label>
+            <select id="log-member-id" required class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1.5">해당 주차</label>
+            <select id="log-week" required onchange="syncLogDateWithWeek()" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400">
+              <!-- JS로 동적 렌더링 -->
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1.5">달린 거리 (km)</label>
+            <input id="log-distance" type="number" step="0.01" min="0.1" max="200" required placeholder="예: 5.2"
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-base font-num font-extrabold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1.5">러닝 날짜</label>
+            <input id="log-date" type="date" value="2027-01-03" required
+              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+          </div>
+        </div>
+
+        <!-- 빠른 거리 입력 버튼 -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="quickSetDistance(3)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-bold text-slate-600 transition">+ 3km</button>
+          <button type="button" onclick="quickSetDistance(5)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-bold text-slate-600 transition">+ 5km</button>
+          <button type="button" onclick="quickSetDistance(7)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-bold text-slate-600 transition">+ 7km</button>
+          <button type="button" onclick="quickSetDistance(10)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-xs font-bold text-slate-600 transition">+ 10km</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1.5">한 줄 인증 메모 (코스/페이스 등)</label>
+          <input id="log-memo" type="text" maxlength="60" placeholder="예: 추위 뚫고 5km 완주! 페이스 5'40"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button type="button" onclick="closeLogModal()" class="btn-tap py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">취소</button>
+          <button type="submit" class="btn-tap py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-soft">인증 등록하기 ✅</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 모달 2: 멤버 추가 & 목표 거리 설정 -->
+  <!-- ========================================== -->
+  <div id="member-modal" onclick="closeMemberModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="member-modal-title" class="text-lg font-extrabold text-ink flex items-center gap-2">
+          <span>🎯</span> 목표 거리 설정
+        </h3>
+        <button type="button" onclick="closeMemberModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="member-form" onsubmit="submitMemberForm(event)" class="space-y-4">
+        <input id="member-edit-id" type="hidden" value="" />
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1.5">이름</label>
+          <input id="member-name-input" type="text" required maxlength="10" placeholder="예: 이문주"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-blue-400" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1.5">주간 목표 거리 (km)</label>
+          <input id="member-target-input" type="number" step="1" min="0" max="200" required placeholder="예: 20"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-base font-num font-extrabold text-ink focus:outline-none focus:ring-2 focus:ring-blue-400" />
+          <p class="text-[11px] text-muted mt-1">매주 확인 날짜(1/7, 1/14, 1/21) 기준 달성해야 하는 거리입니다.</p>
+        </div>
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input id="member-paid-input" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+          <span id="member-paid-label" class="text-xs font-bold text-ink">선입금 50,000원 (기본 회비) 입금 완료</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2">
+          <button type="button" onclick="closeMemberModal()" class="btn-tap py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">취소</button>
+          <button type="submit" class="btn-tap py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm">저장하기 💾</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 모달 3: 관리자 비밀번호 인증 -->
+  <!-- ========================================== -->
+  <div id="admin-modal" onclick="closeAdminModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-violet-100">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-ink flex items-center gap-2">
+          <span>🔐</span> 관리자 모드 인증
+        </h3>
+        <button type="button" onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed mb-4">
+        제목, 설명글, 참가자, 목표 날짜를 수정하려면 관리자 비밀번호를 입력해 주세요. (초기 비밀번호: <strong class="text-violet-700 font-num">1234</strong>)
+      </p>
+      <form onsubmit="verifyAdminPassword(event)" class="space-y-3">
+        <div>
+          <input id="admin-pw-input" type="password" inputmode="numeric" autocomplete="off" required placeholder="비밀번호 입력"
+            class="w-full px-4 py-3 rounded-2xl border border-violet-200 bg-slate-50 text-center text-base tracking-widest font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+          <p id="admin-pw-error" class="hidden mt-1.5 text-xs text-red-500 font-semibold text-center">비밀번호가 일치하지 않아요. 다시 확인해 주세요!</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="closeAdminModal()" class="btn-tap py-2.5 rounded-2xl bg-slate-100 text-slate-600 text-sm font-bold hover:bg-slate-200">취소</button>
+          <button type="submit" class="btn-tap py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-sm">잠금 해제 🔓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-24 opacity-0 pointer-events-none z-50 px-5 py-3 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-xl flex items-center gap-2 whitespace-nowrap">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg">알림</span>
+  </div>
+
+  <!-- Firebase 모듈 & 실시간 러닝 인증 앱 로직 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==========================================
+    // 상수 & 챌린지 기본 설정
+    // ==========================================
+    const DEFAULT_CONFIG = {
+      title: '27년 1월 러닝 인증',
+      subtitle: '전주 여행 회비 & 주간 마일리지 실시간 공유',
+      boardBadge: '🎒 전주 여행 공동 회비 현황판',
+      ruleNote: '선입금 5만원 (기본 회비) · 주간 목표 미도달 시 추가금 1만원씩 입금',
+      baseDeposit: 50000,
+      weeklyPenalty: 10000,
+      adminPassword: '1234',
+      weeks: [
+        { id: 'w1', label: '1주차', checkDateISO: '2027-01-07', settled: false },
+        { id: 'w2', label: '2주차', checkDateISO: '2027-01-14', settled: false },
+        { id: 'w3', label: '3주차', checkDateISO: '2027-01-21', settled: false },
+      ]
+    };
+
+    const DEFAULT_MEMBERS = [
+      { id: 'member_minyoung', name: '이민영', weeklyTarget: 30, depositPaid: true, order: 1, color: '#10B981' },
+      { id: 'member_ilyong',   name: '정일용', weeklyTarget: 20, depositPaid: true, order: 2, color: '#2563EB' },
+      { id: 'member_munju',    name: '이문주', weeklyTarget: 0,  depositPaid: false, order: 3, color: '#F97316' },
+    ];
+
+    const MEMBER_COLORS = ['#10B981', '#2563EB', '#F97316', '#8B5CF6', '#EC4899', '#0EA5E9'];
+
+    // 앱 전역 상태 (실시간 Firestore 스냅샷과 동기화)
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'running-cert-2027-01';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudConnected = false;
+
+    let appConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    let members = [...DEFAULT_MEMBERS];
+    let logs = [];
+    let selectedWeekFilter = 'all';
+    let pendingDeleteLogId = null;
+    let pendingDeleteMemberId = null;
+
+    // 관리자 모드 & 캘린더 상태
+    let isAdminMode = false;
+    let calYear = 2027;
+    let calMonth = 0; // 0 = 1월
+    let selectedCalDate = null;
+
+    // ==========================================
+    // Firebase 초기화 및 실시간 동기화
+    // ==========================================
+    async function initRealtimeApp() {
+      const uidEl = document.getElementById('current-user-id');
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+
+          isCloudConnected = true;
+          if (uidEl) uidEl.textContent = currentUser.uid.slice(0, 8);
+          updateSyncBadge('실시간 공유 중', true);
+          subscribeRealtimeData();
+          return;
+        }
+      } catch (err) {
+        console.warn('클라우드 연결 실패, 로컬 모드로 전환합니다:', err);
+      }
+
+      isCloudConnected = false;
+      if (uidEl) uidEl.textContent = '로컬 모드';
+      updateSyncBadge('로컬 체험 중', false);
+      renderAll();
+    }
+
+    function updateSyncBadge(text, live) {
+      const badge = document.getElementById('sync-status-badge');
+      if (!badge) return;
+      badge.className = live
+        ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0'
+        : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0';
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${live ? 'bg-emerald-500 live-dot' : 'bg-amber-500'}"></span>${text}`;
+    }
+
+    // 실시간 Firestore 구독
+    function subscribeRealtimeData() {
+      if (!currentUser || !db) return;
+
+      const membersCol = collection(db, 'artifacts', appId, 'public', 'data', 'running_members');
+      const logsCol = collection(db, 'artifacts', appId, 'public', 'data', 'running_logs');
+      const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'running_settings', 'config');
+
+      let seededOnce = false;
+
+      // 1) 멤버 목록 실시간 구독
+      onSnapshot(
+        membersCol,
+        async (snapshot) => {
+          if (snapshot.empty && !seededOnce) {
+            seededOnce = true;
+            for (const m of DEFAULT_MEMBERS) {
+              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'running_members', m.id), {
+                name: m.name,
+                weeklyTarget: m.weeklyTarget,
+                depositPaid: m.depositPaid,
+                order: m.order,
+                color: m.color,
+                updatedAt: Date.now()
+              });
+            }
+            return;
+          }
+
+          members = snapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.order || 99) - (b.order || 99));
+          renderAll();
+        },
+        (error) => {
+          console.error('멤버 실시간 구독 오류:', error);
+          showToast('멤버 데이터를 불러오는 중 오류가 발생했어요.', '⚠️');
+        }
+      );
+
+      // 2) 러닝 인증 기록 실시간 구독
+      onSnapshot(
+        logsCol,
+        (snapshot) => {
+          logs = snapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          renderAll();
+        },
+        (error) => {
+          console.error('러닝 기록 실시간 구독 오류:', error);
+          showToast('인증 기록을 불러오는 중 오류가 발생했어요.', '⚠️');
+        }
+      );
+
+      // 3) 앱 설정 및 주차별 정산/목표 날짜 실시간 구독
+      onSnapshot(
+        settingsDoc,
+        (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            const mergedWeeks = Array.isArray(data.weeks) && data.weeks.length > 0
+              ? normalizeWeeks(data.weeks)
+              : normalizeWeeks(DEFAULT_CONFIG.weeks.map((w) => ({
+                  ...w,
+                  settled: Boolean(data[w.id] ?? w.settled)
+                })));
+
+            appConfig = {
+              title: data.title || DEFAULT_CONFIG.title,
+              subtitle: data.subtitle ?? DEFAULT_CONFIG.subtitle,
+              boardBadge: data.boardBadge || DEFAULT_CONFIG.boardBadge,
+              ruleNote: data.ruleNote ?? DEFAULT_CONFIG.ruleNote,
+              baseDeposit: typeof data.baseDeposit === 'number' ? data.baseDeposit : DEFAULT_CONFIG.baseDeposit,
+              weeklyPenalty: typeof data.weeklyPenalty === 'number' ? data.weeklyPenalty : DEFAULT_CONFIG.weeklyPenalty,
+              adminPassword: data.adminPassword || DEFAULT_CONFIG.adminPassword,
+              weeks: mergedWeeks,
+            };
+          }
+          renderAll();
+        },
+        (error) => {
+          console.error('설정 구독 오류:', error);
+        }
+      );
+    }
+
+    // ==========================================
+    // 계산 & 날짜 포맷 헬퍼
+    // ==========================================
+    function formatMonthDay(iso) {
+      if (!iso) return '날짜 미정';
+      const parts = iso.split('-').map(Number);
+      if (parts.length < 3 || isNaN(parts[1]) || isNaN(parts[2])) return iso;
+      return `${parts[1]}월 ${parts[2]}일`;
+    }
+
+    function formatShortMD(iso) {
+      if (!iso) return '?';
+      const parts = iso.split('-').map(Number);
+      if (parts.length < 3 || isNaN(parts[1]) || isNaN(parts[2])) return iso;
+      return `${parts[1]}/${parts[2]}`;
+    }
+
+    function normalizeWeeks(rawWeeks) {
+      return [...rawWeeks]
+        .filter((w) => w && w.checkDateISO)
+        .sort((a, b) => a.checkDateISO.localeCompare(b.checkDateISO))
+        .map((w, idx) => ({
+          id: w.id || `w_${w.checkDateISO.replace(/-/g, '')}`,
+          label: `${idx + 1}주차`,
+          checkDateISO: w.checkDateISO,
+          settled: Boolean(w.settled),
+        }));
+    }
+
+    function findBestWeekForDate(isoDate) {
+      if (!appConfig.weeks.length) return '';
+      const found = appConfig.weeks.find((w) => isoDate <= w.checkDateISO);
+      return found ? found.id : appConfig.weeks[appConfig.weeks.length - 1].id;
+    }
+
+    async function persistAppConfig(nextConfig) {
+      appConfig = nextConfig;
+      if (isCloudConnected && currentUser && db) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'running_settings', 'config'), nextConfig, { merge: true });
+        } catch (err) {
+          console.error('설정 저장 실패:', err);
+          showToast('설정 저장에 실패했어요. 잠시 후 다시 시도해 주세요.', '⚠️');
+          return false;
+        }
+      } else {
+        renderAll();
+      }
+      return true;
+    }
+
+    function getMemberWeekDistance(memberId, weekId) {
+      return logs
+        .filter((l) => l.memberId === memberId && l.week === weekId)
+        .reduce((sum, l) => sum + (Number(l.distance) || 0), 0);
+    }
+
+    function getMemberTotalDistance(memberId) {
+      return logs
+        .filter((l) => l.memberId === memberId)
+        .reduce((sum, l) => sum + (Number(l.distance) || 0), 0);
+    }
+
+    function getMemberPenalty(member) {
+      // 목표가 설정(>0)되었고 정산 확정된 주차 중 미달한 주차마다 추가금 부과
+      let missed = 0;
+      appConfig.weeks.forEach((w) => {
+        if (w.settled && member.weeklyTarget > 0) {
+          const dist = getMemberWeekDistance(member.id, w.id);
+          if (dist < member.weeklyTarget) missed++;
+        }
+      });
+      return missed * (Number(appConfig.weeklyPenalty) || 0);
+    }
+
+    function formatWon(amount) {
+      return Number(amount || 0).toLocaleString('ko-KR') + '원';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==========================================
+    // UI 전체 렌더링
+    // ==========================================
+    function renderAll() {
+      // 선택된 주차 필터가 삭제되었으면 전체로 복귀
+      if (selectedWeekFilter !== 'all' && !appConfig.weeks.some((w) => w.id === selectedWeekFilter)) {
+        selectedWeekFilter = 'all';
+      }
+      renderBrandingAndAdminUI();
+      renderSummaryBoard();
+      renderWeekTabs();
+      renderMembersGrid();
+      renderCalendar();
+      renderLogsFeed();
+    }
+
+    function renderBrandingAndAdminUI() {
+      document.title = `${appConfig.title} 🏃‍♂️`;
+      document.getElementById('app-title').textContent = appConfig.title;
+      document.getElementById('app-subtitle').textContent = appConfig.subtitle;
+      document.getElementById('board-badge-text').textContent = appConfig.boardBadge;
+      document.getElementById('rule-note-text').textContent = appConfig.ruleNote;
+
+      const paidLabel = document.getElementById('member-paid-label');
+      if (paidLabel) {
+        paidLabel.textContent = `선입금 ${formatWon(appConfig.baseDeposit)} (기본 회비) 입금 완료`;
+      }
+
+      // 관리자 버튼 및 패널 동기화
+      const adminBtn = document.getElementById('admin-toggle-btn');
+      const adminPanel = document.getElementById('admin-panel');
+      if (adminBtn) {
+        adminBtn.className = isAdminMode
+          ? 'btn-tap inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold shadow-sm'
+          : 'btn-tap inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-bold';
+        adminBtn.innerHTML = isAdminMode
+          ? '<span>🔓</span><span class="hidden sm:inline">관리자 ON</span>'
+          : '<span>🔐</span><span class="hidden sm:inline">관리자</span>';
+      }
+      if (adminPanel) {
+        adminPanel.classList.toggle('hidden', !isAdminMode);
+      }
+
+      if (isAdminMode) {
+        // 입력 필드가 포커스 중이 아닐 때만 동기화
+        const activeId = document.activeElement?.id;
+        if (activeId !== 'cfg-title') document.getElementById('cfg-title').value = appConfig.title;
+        if (activeId !== 'cfg-subtitle') document.getElementById('cfg-subtitle').value = appConfig.subtitle;
+        if (activeId !== 'cfg-board-badge') document.getElementById('cfg-board-badge').value = appConfig.boardBadge;
+        if (activeId !== 'cfg-rule-note') document.getElementById('cfg-rule-note').value = appConfig.ruleNote;
+        if (activeId !== 'cfg-base-deposit') document.getElementById('cfg-base-deposit').value = appConfig.baseDeposit;
+        if (activeId !== 'cfg-weekly-penalty') document.getElementById('cfg-weekly-penalty').value = appConfig.weeklyPenalty;
+
+        // 관리자 목표 날짜 칩 목록 렌더링
+        const cpList = document.getElementById('admin-checkpoints-list');
+        if (cpList) {
+          cpList.innerHTML = appConfig.weeks.length
+            ? appConfig.weeks.map((w) => `
+                <div class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1.5 rounded-xl bg-white border border-violet-200 shadow-sm text-xs">
+                  <span class="font-bold text-violet-700">${w.label}</span>
+                  <input type="date" value="${w.checkDateISO}" onchange="updateCheckpointDate('${w.id}', this.value)"
+                    class="font-num font-semibold text-ink bg-transparent focus:outline-none" />
+                  <button type="button" onclick="removeCheckpoint('${w.id}')" class="w-5 h-5 rounded-full bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white text-[10px] font-bold flex items-center justify-center transition" title="목표일 삭제">✕</button>
+                </div>
+              `).join('')
+            : `<p class="text-xs text-muted">등록된 목표 확인 날짜가 없어요. 날짜를 추가하거나 아래 캘린더에서 눌러주세요.</p>`;
+        }
+      }
+    }
+
+    function renderSummaryBoard() {
+      const baseDeposit = Number(appConfig.baseDeposit) || 0;
+      const weeklyPenalty = Number(appConfig.weeklyPenalty) || 0;
+      const baseTotal = members.length * baseDeposit;
+      const paidCount = members.filter((m) => m.depositPaid).length;
+      const confirmedPenalty = members.reduce((sum, m) => sum + getMemberPenalty(m), 0);
+      const totalTeamKm = logs.reduce((sum, l) => sum + (Number(l.distance) || 0), 0);
+
+      document.getElementById('total-trip-fund').textContent = formatWon(baseTotal + confirmedPenalty);
+      document.getElementById('fund-base-total').textContent = formatWon(baseTotal);
+      document.getElementById('fund-paid-count').textContent = `${paidCount}/${members.length}명 입금`;
+      document.getElementById('fund-confirmed-penalty').textContent = formatWon(confirmedPenalty);
+      document.getElementById('team-total-km').textContent = `${totalTeamKm.toFixed(1)} km`;
+
+      // 확인 날짜 정산 카드 렌더링
+      const bar = document.getElementById('checkpoint-bar');
+      if (!appConfig.weeks.length) {
+        bar.innerHTML = `<div class="col-span-full text-xs text-slate-300 bg-white/5 rounded-2xl p-3 border border-white/10">설정된 목표 확인 날짜가 없습니다. 관리자 모드나 캘린더에서 목표 날짜를 추가해 주세요.</div>`;
+        return;
+      }
+
+      bar.innerHTML = appConfig.weeks.map((w) => {
+        const isSettled = Boolean(w.settled);
+        const passedCount = members.filter((m) => m.weeklyTarget > 0 && getMemberWeekDistance(m.id, w.id) >= m.weeklyTarget).length;
+        const missedCount = members.filter((m) => m.weeklyTarget > 0 && getMemberWeekDistance(m.id, w.id) < m.weeklyTarget).length;
+
+        return `
+          <button type="button" onclick="toggleWeekSettled('${w.id}')"
+            class="btn-tap text-left rounded-2xl p-3 border transition-all flex items-center justify-between gap-2 ${
+              isSettled
+                ? 'bg-amber-400/20 border-amber-300/60 text-white'
+                : 'bg-white/5 hover:bg-white/10 border-white/15 text-slate-200'
+            }">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold">${formatMonthDay(w.checkDateISO)} 확인</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded-full ${isSettled ? 'bg-amber-300 text-slate-900 font-bold' : 'bg-white/15 text-slate-200'}">
+                  ${isSettled ? '정산 확정' : '진행 중'}
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-1">
+                달성 ${passedCount}명 · 미달 ${missedCount}명
+                ${isSettled && missedCount > 0 ? `<span class="text-amber-300 font-bold">(+${formatWon(missedCount * weeklyPenalty)})</span>` : ''}
+              </p>
+            </div>
+            <span class="text-lg">${isSettled ? '🔒' : '⏱️'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderWeekTabs() {
+      const container = document.getElementById('week-tabs-container');
+      if (!container) return;
+
+      const tabs = [
+        { id: 'all', text: '전체 현황' },
+        ...appConfig.weeks.map((w) => ({ id: w.id, text: `${w.label} (~${formatShortMD(w.checkDateISO)})` }))
+      ];
+
+      container.innerHTML = tabs.map((t) => {
+        const active = t.id === selectedWeekFilter;
+        return `
+          <button type="button" data-week="${t.id}" onclick="selectWeekFilter('${t.id}')"
+            class="week-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+              active ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'
+            }">
+            ${t.text}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderMembersGrid() {
+      const grid = document.getElementById('members-grid');
+      if (!members.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-8 text-center text-sm text-muted border border-slate-200">참여 멤버를 추가해 주세요!</div>`;
+        return;
+      }
+
+      const penaltyShort = Math.round((Number(appConfig.weeklyPenalty) || 0) / 10000);
+      const penaltyLabel = penaltyShort > 0 ? `+${penaltyShort}만` : `+${formatWon(appConfig.weeklyPenalty)}`;
+
+      grid.innerHTML = members.map((m) => {
+        const totalKm = getMemberTotalDistance(m.id);
+        const penalty = getMemberPenalty(m);
+        const hasTarget = Number(m.weeklyTarget) > 0;
+        const accentColor = m.color || '#10B981';
+        const isConfirmingDel = pendingDeleteMemberId === m.id;
+
+        // 선택된 주차에 따른 진행률 표시 영역
+        let progressHTML = '';
+        if (selectedWeekFilter === 'all') {
+          progressHTML = `
+            <div class="space-y-2.5 mt-4">
+              ${appConfig.weeks.map((w) => {
+                const dist = getMemberWeekDistance(m.id, w.id);
+                const pct = hasTarget ? Math.min(100, Math.round((dist / m.weeklyTarget) * 100)) : 0;
+                const reached = hasTarget && dist >= m.weeklyTarget;
+                const isSettled = Boolean(w.settled);
+                let statusPill = `<span class="text-[10px] font-bold text-slate-400">진행중</span>`;
+                if (!hasTarget) {
+                  statusPill = `<span class="text-[10px] font-bold text-orange-500">목표 미설정</span>`;
+                } else if (reached) {
+                  statusPill = `<span class="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">달성 ✅</span>`;
+                } else if (isSettled) {
+                  statusPill = `<span class="px-1.5 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-bold">미달 ${penaltyLabel}</span>`;
+                }
+
+                return `
+                  <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                      <span class="font-bold text-slate-700">${w.label} <span class="text-[10px] font-normal text-slate-400">(${formatMonthDay(w.checkDateISO)})</span></span>
+                      <div class="flex items-center gap-1.5">
+                        <span class="font-num font-extrabold text-ink tabular-nums">${dist.toFixed(1)}<span class="text-[11px] font-medium text-slate-400">/${hasTarget ? m.weeklyTarget : '?'}km</span></span>
+                        ${statusPill}
+                      </div>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${reached ? '#10B981' : accentColor};"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        } else {
+          const wObj = appConfig.weeks.find((w) => w.id === selectedWeekFilter) || appConfig.weeks[0];
+          const dist = wObj ? getMemberWeekDistance(m.id, wObj.id) : 0;
+          const pct = hasTarget ? Math.min(100, Math.round((dist / m.weeklyTarget) * 100)) : 0;
+          const remain = hasTarget ? Math.max(0, m.weeklyTarget - dist) : 0;
+          const reached = hasTarget && dist >= m.weeklyTarget;
+          const isSettled = wObj ? Boolean(wObj.settled) : false;
+
+          progressHTML = wObj ? `
+            <div class="mt-4 bg-slate-50 rounded-2xl p-4 border border-slate-100">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-xs font-bold text-slate-600">${wObj.label} (${formatMonthDay(wObj.checkDateISO)} 확인)</span>
+                ${
+                  !hasTarget
+                    ? `<span class="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[11px] font-bold">목표 설정 필요</span>`
+                    : reached
+                      ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">목표 달성 🎉</span>`
+                      : isSettled
+                        ? `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-600 text-[11px] font-bold">미달 (+${formatWon(appConfig.weeklyPenalty)})</span>`
+                        : `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 text-[11px] font-bold">남은 거리 ${remain.toFixed(1)}km</span>`
+                }
+              </div>
+              <div class="flex items-baseline gap-1.5 mb-2.5">
+                <span class="font-num text-3xl font-extrabold text-ink tabular-nums">${dist.toFixed(1)}</span>
+                <span class="text-sm font-bold text-slate-400">/ ${hasTarget ? m.weeklyTarget : '?'} km (${pct}%)</span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background-color:${reached ? '#10B981' : accentColor};"></div>
+              </div>
+            </div>
+          ` : '';
+        }
+
+        return `
+          <article class="bg-white rounded-3xl p-5 border ${isAdminMode ? 'border-violet-200' : 'border-slate-200/80'} shadow-card flex flex-col justify-between">
+            <div>
+              <!-- 카드 상단: 이름, 목표, 선입금 뱃지 -->
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${accentColor};"></span>
+                    <h3 class="font-title text-xl text-ink whitespace-nowrap">${escapeHtml(m.name)}</h3>
+                    <button type="button" onclick="openMemberModal('${m.id}')" class="px-2 py-0.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold transition whitespace-nowrap" title="참가자 이름/목표 수정">
+                      ✏️ ${hasTarget ? `주 ${m.weeklyTarget}km` : '목표 입력'}
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-muted mt-1">누적 거리 <strong class="font-num text-ink">${totalKm.toFixed(1)} km</strong></p>
+                </div>
+
+                <!-- 선입금 납부 토글 -->
+                <button type="button" onclick="toggleDepositPaid('${m.id}')"
+                  class="btn-tap px-2.5 py-1 rounded-full text-[10px] font-bold border shrink-0 ${
+                    m.depositPaid
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-amber-50 hover:text-amber-700'
+                  }" title="클릭하여 선입금 납부 상태 변경">
+                  ${m.depositPaid ? '선입금 완료 ✓' : '선입금 미납'}
+                </button>
+              </div>
+
+              <!-- 관리자 모드 참가자 삭제 인라인 바 -->
+              ${isAdminMode ? `
+                <div class="mt-2.5 pt-2 border-t border-dashed border-violet-200 flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-bold text-violet-600">🛠️ 참가자 관리</span>
+                  <div class="flex items-center gap-1.5">
+                    ${isConfirmingDel ? `
+                      <button type="button" onclick="confirmDeleteMember('${m.id}')" class="px-2 py-0.5 rounded-lg bg-red-500 text-white text-[10px] font-bold">삭제 확인</button>
+                      <button type="button" onclick="cancelDeleteMember()" class="px-2 py-0.5 rounded-lg bg-slate-200 text-slate-600 text-[10px] font-bold">취소</button>
+                    ` : `
+                      <button type="button" onclick="openMemberModal('${m.id}')" class="px-2 py-0.5 rounded-lg bg-violet-50 hover:bg-violet-100 text-violet-700 text-[10px] font-bold">정보 수정</button>
+                      <button type="button" onclick="requestDeleteMember('${m.id}')" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold">삭제</button>
+                    `}
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- 목표 미설정 안내 -->
+              ${!hasTarget ? `
+                <button type="button" onclick="openMemberModal('${m.id}')" class="w-full mt-3 py-2 px-3 rounded-2xl bg-orange-50 hover:bg-orange-100 border border-dashed border-orange-300 text-orange-700 text-xs font-bold transition">
+                  🎯 아직 주간 목표 거리가 없어요! 눌러서 설정하기
+                </button>
+              ` : ''}
+
+              <!-- 진행률 영역 -->
+              ${progressHTML}
+            </div>
+
+            <!-- 카드 하단: 추가금 현황 + 빠른 인증 버튼 -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div class="text-xs">
+                <span class="text-muted">추가금: </span>
+                <strong class="font-num ${penalty > 0 ? 'text-red-600' : 'text-slate-700'}">${formatWon(penalty)}</strong>
+              </div>
+              <button type="button" onclick="openLogModal('${m.id}')" class="btn-tap px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition">
+                + 러닝 인증
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 3.5 인터랙티브 목표 캘린더 렌더링
+    // ==========================================
+    function changeCalendarMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function renderCalendar() {
+      const labelEl = document.getElementById('calendar-month-label');
+      const gridEl = document.getElementById('calendar-grid');
+      const modeBadge = document.getElementById('calendar-mode-badge');
+      const modeDesc = document.getElementById('calendar-mode-desc');
+      if (!gridEl || !labelEl) return;
+
+      labelEl.textContent = `${calYear}년 ${calMonth + 1}월`;
+
+      if (modeBadge) {
+        modeBadge.className = isAdminMode
+          ? 'px-2.5 py-0.5 rounded-full text-[11px] font-sans font-bold bg-violet-100 text-violet-700'
+          : 'px-2.5 py-0.5 rounded-full text-[11px] font-sans font-bold bg-slate-100 text-slate-600';
+        modeBadge.textContent = isAdminMode ? '관리자 편집: 날짜 클릭으로 목표일 설정' : '날짜를 눌러 기록 확인';
+      }
+      if (modeDesc) {
+        modeDesc.textContent = isAdminMode
+          ? '✨ 관리자 모드가 켜져 있어요! 원하는 날짜를 클릭하면 마일리지 확인 목표일로 바로 추가되거나 해제됩니다.'
+          : '🎯 표시된 날짜가 마일리지 확인 목표일입니다. 날짜를 누르면 그날의 러닝 기록을 보고 바로 인증할 수 있어요.';
+      }
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      // 날짜별 목표일 맵 & 러닝 로그 맵
+      const checkpointMap = {};
+      appConfig.weeks.forEach((w) => { checkpointMap[w.checkDateISO] = w; });
+
+      const logsByDate = {};
+      logs.forEach((l) => {
+        if (!l.date) return;
+        if (!logsByDate[l.date]) logsByDate[l.date] = [];
+        logsByDate[l.date].push(l);
+      });
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="h-16 sm:h-20 rounded-2xl bg-slate-50/40"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mm = String(calMonth + 1).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        const iso = `${calYear}-${mm}-${dd}`;
+        const cp = checkpointMap[iso];
+        const dayLogs = logsByDate[iso] || [];
+        const isSelected = selectedCalDate === iso;
+        const dow = (firstDay + day - 1) % 7;
+
+        const dayNumColor = dow === 0 ? 'text-rose-500' : dow === 6 ? 'text-blue-500' : 'text-slate-700';
+        let cellStyle = 'bg-slate-50/70 hover:bg-slate-100 border-slate-100';
+        if (cp) {
+          cellStyle = cp.settled
+            ? 'bg-amber-50 hover:bg-amber-100/80 border-amber-300'
+            : 'bg-emerald-50/90 hover:bg-emerald-100/70 border-emerald-300';
+        }
+        if (isSelected && !isAdminMode) {
+          cellStyle += ' ring-2 ring-slate-900';
+        }
+        if (isAdminMode) {
+          cellStyle += ' hover:border-violet-400 cursor-pointer';
+        }
+
+        // 그날 뛴 멤버 점 표시
+        const uniqueMemberColors = [...new Set(dayLogs.map((l) => {
+          const mem = members.find((m) => m.id === l.memberId);
+          return mem ? mem.color : '#10B981';
+        }))].slice(0, 4);
+
+        const dotsHTML = uniqueMemberColors.map((c) =>
+          `<span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full" style="background-color:${c};"></span>`
+        ).join('');
+
+        html += `
+          <button type="button" onclick="onCalendarDayClick('${iso}')"
+            class="btn-tap h-16 sm:h-20 rounded-2xl border p-1.5 sm:p-2 flex flex-col justify-between text-left transition ${cellStyle}">
+            <div class="flex items-center justify-between w-full">
+              <span class="font-num text-xs sm:text-sm font-bold ${dayNumColor}">${day}</span>
+              ${cp ? `<span class="text-[10px] sm:text-xs">${cp.settled ? '🔒' : '🎯'}</span>` : ''}
+            </div>
+            <div class="w-full space-y-1">
+              ${cp ? `<div class="truncate text-[9px] sm:text-[10px] font-bold px-1 py-0.5 rounded-md ${cp.settled ? 'bg-amber-200/80 text-amber-900' : 'bg-emerald-500 text-white'}">${cp.label} 확인</div>` : ''}
+              ${dayLogs.length ? `<div class="flex items-center gap-0.5">${dotsHTML}</div>` : ''}
+            </div>
+          </button>
+        `;
+      }
+
+      gridEl.innerHTML = html;
+      renderSelectedCalendarBar(logsByDate, checkpointMap);
+    }
+
+    function renderSelectedCalendarBar(logsByDate, checkpointMap) {
+      const bar = document.getElementById('calendar-selected-bar');
+      const info = document.getElementById('calendar-selected-info');
+      if (!bar || !info) return;
+
+      if (!selectedCalDate || isAdminMode) {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      const dayLogs = logsByDate[selectedCalDate] || [];
+      const cp = checkpointMap[selectedCalDate];
+      bar.classList.remove('hidden');
+
+      const cpTag = cp
+        ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${cp.settled ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}">${cp.label} 목표 확인일 ${cp.settled ? '(정산 완료)' : ''}</span>`
+        : '';
+
+      if (!dayLogs.length) {
+        info.innerHTML = `
+          <p class="font-bold text-ink">${formatMonthDay(selectedCalDate)} (${selectedCalDate}) ${cpTag}</p>
+          <p class="text-slate-500">이 날짜에 등록된 러닝 기록이 아직 없어요.</p>
+        `;
+      } else {
+        const summary = dayLogs.map((l) => {
+          const m = members.find((x) => x.id === l.memberId);
+          return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-slate-200 font-bold text-ink">${escapeHtml(m ? m.name : l.memberName)} <span class="text-emerald-600 font-num">${Number(l.distance).toFixed(1)}km</span></span>`;
+        }).join(' ');
+        info.innerHTML = `
+          <p class="font-bold text-ink">${formatMonthDay(selectedCalDate)} 러닝 기록 (${dayLogs.length}건) ${cpTag}</p>
+          <div class="flex flex-wrap gap-1.5 pt-0.5">${summary}</div>
+        `;
+      }
+    }
+
+    async function onCalendarDayClick(isoDate) {
+      if (isAdminMode) {
+        await toggleCheckpointDate(isoDate);
+      } else {
+        selectedCalDate = selectedCalDate === isoDate ? null : isoDate;
+        renderCalendar();
+      }
+    }
+
+    function openLogModalForSelectedDate() {
+      if (!selectedCalDate) return;
+      openLogModal('', selectedCalDate);
+    }
+
+    function renderLogsFeed() {
+      const filteredLogs = selectedWeekFilter === 'all'
+        ? logs
+        : logs.filter((l) => l.week === selectedWeekFilter);
+
+      document.getElementById('logs-count-badge').textContent = `${filteredLogs.length}건`;
+      const container = document.getElementById('logs-list');
+
+      if (!filteredLogs.length) {
+        container.innerHTML = `
+          <div class="py-10 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200">
+            <p class="text-sm font-bold text-slate-500">아직 등록된 러닝 인증이 없어요 👟</p>
+            <p class="text-xs text-slate-400 mt-1">첫 러닝을 달리고 '+ 러닝 인증' 버튼으로 기록을 공유해 보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filteredLogs.map((l) => {
+        const member = members.find((m) => m.id === l.memberId);
+        const memberName = member ? member.name : (l.memberName || '러너');
+        const memberColor = member ? member.color : '#10B981';
+        const weekObj = appConfig.weeks.find((w) => w.id === l.week);
+        const weekLabel = weekObj ? weekObj.label : '기록';
+        const isConfirming = pendingDeleteLogId === l.id;
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/70">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${memberColor};"></span>
+                <span class="font-title text-base text-ink whitespace-nowrap">${escapeHtml(memberName)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-num text-xs font-extrabold">+${Number(l.distance).toFixed(2).replace(/\.00$/, '')} km</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-500 text-[10px] font-bold">${weekLabel}</span>
+                <span class="text-[11px] text-slate-400 font-num">${escapeHtml(l.date || '')}</span>
+              </div>
+              ${l.memo ? `<p class="text-xs text-slate-600 mt-1 break-words">${escapeHtml(l.memo)}</p>` : ''}
+            </div>
+
+            <div class="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+              ${isConfirming ? `
+                <button type="button" onclick="confirmDeleteLog('${l.id}')" class="px-2.5 py-1 rounded-lg bg-red-500 text-white text-[11px] font-bold">삭제 확인</button>
+                <button type="button" onclick="cancelDeleteLog()" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-600 text-[11px] font-bold">취소</button>
+              ` : `
+                <button type="button" onclick="requestDeleteLog('${l.id}')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 text-xs font-bold transition" title="기록 삭제">
+                  🗑️
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 관리자 모드 인증 & 설정/목표일/참가자 관리 함수
+    // ==========================================
+    function handleAdminToggle() {
+      if (isAdminMode) {
+        lockAdminMode();
+      } else {
+        openAdminModal();
+      }
+    }
+
+    function openAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      const input = document.getElementById('admin-pw-input');
+      const err = document.getElementById('admin-pw-error');
+      if (input) input.value = '';
+      if (err) err.classList.add('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+      setTimeout(() => { if (input) input.focus(); }, 60);
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('admin-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function verifyAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('admin-pw-input');
+      const err = document.getElementById('admin-pw-error');
+      const entered = (input?.value || '').trim();
+      const currentPw = appConfig.adminPassword || '1234';
+
+      if (entered === currentPw) {
+        isAdminMode = true;
+        closeAdminModal();
+        renderAll();
+        showToast('관리자 모드가 열렸어요! 제목·참가자·목표 날짜를 자유롭게 수정하세요.', '🔓');
+      } else {
+        if (err) err.classList.remove('hidden');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+      }
+    }
+
+    function lockAdminMode() {
+      isAdminMode = false;
+      pendingDeleteMemberId = null;
+      toggleAdminPwForm(false);
+      renderAll();
+      showToast('관리자 모드를 잠갔어요.', '🔒');
+    }
+
+    function toggleAdminPwForm(forceState) {
+      const form = document.getElementById('admin-pw-form');
+      if (!form) return;
+      const show = typeof forceState === 'boolean' ? forceState : form.classList.contains('hidden');
+      form.classList.toggle('hidden', !show);
+      if (show) {
+        const input = document.getElementById('admin-new-pw');
+        if (input) { input.value = ''; input.focus(); }
+      }
+    }
+
+    async function saveNewAdminPassword(e) {
+      e.preventDefault();
+      if (!isAdminMode) return;
+      const nextPw = (document.getElementById('admin-new-pw')?.value || '').trim();
+      if (nextPw.length < 4) {
+        showToast('비밀번호는 4자리 이상으로 입력해 주세요.', '🔑');
+        return;
+      }
+      const ok = await persistAppConfig({ ...appConfig, adminPassword: nextPw });
+      if (ok) {
+        toggleAdminPwForm(false);
+        showToast('관리자 비밀번호가 변경되었어요!', '🔑');
+      }
+    }
+
+    async function saveAppConfigForm(e) {
+      e.preventDefault();
+      if (!isAdminMode) return;
+      const nextConfig = {
+        ...appConfig,
+        title: document.getElementById('cfg-title').value.trim() || DEFAULT_CONFIG.title,
+        subtitle: document.getElementById('cfg-subtitle').value.trim(),
+        boardBadge: document.getElementById('cfg-board-badge').value.trim() || DEFAULT_CONFIG.boardBadge,
+        ruleNote: document.getElementById('cfg-rule-note').value.trim(),
+        baseDeposit: Math.max(0, parseInt(document.getElementById('cfg-base-deposit').value, 10) || 0),
+        weeklyPenalty: Math.max(0, parseInt(document.getElementById('cfg-weekly-penalty').value, 10) || 0),
+      };
+      const ok = await persistAppConfig(nextConfig);
+      if (ok) showToast('제목·설명글·회비 설정이 실시간으로 반영됐어요!', '💾');
+    }
+
+    async function toggleCheckpointDate(isoDate) {
+      const exists = appConfig.weeks.find((w) => w.checkDateISO === isoDate);
+      let nextWeeks;
+      if (exists) {
+        nextWeeks = normalizeWeeks(appConfig.weeks.filter((w) => w.checkDateISO !== isoDate));
+        const ok = await persistAppConfig({ ...appConfig, weeks: nextWeeks });
+        if (ok) showToast(`${formatMonthDay(isoDate)} 목표 확인일을 해제했어요.`, '📅');
+      } else {
+        const newWeek = { id: `w_${isoDate.replace(/-/g, '')}_${Date.now().toString().slice(-3)}`, checkDateISO: isoDate, settled: false };
+        nextWeeks = normalizeWeeks([...appConfig.weeks, newWeek]);
+        const ok = await persistAppConfig({ ...appConfig, weeks: nextWeeks });
+        if (ok) showToast(`${formatMonthDay(isoDate)}을(를) 목표 확인일로 추가했어요! 🎯`, '🎯');
+      }
+    }
+
+    async function addCheckpointFromInput() {
+      const iso = document.getElementById('admin-new-checkpoint-date')?.value;
+      if (!iso) return;
+      if (appConfig.weeks.some((w) => w.checkDateISO === iso)) {
+        showToast('이미 등록된 목표 날짜예요!', '📅');
+        return;
+      }
+      const newWeek = { id: `w_${iso.replace(/-/g, '')}_${Date.now().toString().slice(-3)}`, checkDateISO: iso, settled: false };
+      const nextWeeks = normalizeWeeks([...appConfig.weeks, newWeek]);
+      const ok = await persistAppConfig({ ...appConfig, weeks: nextWeeks });
+      if (ok) {
+        const [y, m] = iso.split('-').map(Number);
+        calYear = y;
+        calMonth = m - 1;
+        renderCalendar();
+        showToast(`${formatMonthDay(iso)} 목표 확인일을 추가했어요! 🎯`, '🎯');
+      }
+    }
+
+    async function updateCheckpointDate(weekId, newIso) {
+      if (!newIso) return;
+      const nextWeeks = normalizeWeeks(appConfig.weeks.map((w) =>
+        w.id === weekId ? { ...w, checkDateISO: newIso } : w
+      ));
+      const ok = await persistAppConfig({ ...appConfig, weeks: nextWeeks });
+      if (ok) showToast(`목표 날짜를 ${formatMonthDay(newIso)}(으)로 변경했어요!`, '📅');
+    }
+
+    async function removeCheckpoint(weekId) {
+      const target = appConfig.weeks.find((w) => w.id === weekId);
+      const nextWeeks = normalizeWeeks(appConfig.weeks.filter((w) => w.id !== weekId));
+      const ok = await persistAppConfig({ ...appConfig, weeks: nextWeeks });
+      if (ok && target) showToast(`${formatMonthDay(target.checkDateISO)} 목표 날짜를 삭제했어요.`, '🗑️');
+    }
+
+    // 참가자 삭제 (인라인 확인)
+    function requestDeleteMember(memberId) {
+      pendingDeleteMemberId = memberId;
+      renderMembersGrid();
+    }
+
+    function cancelDeleteMember() {
+      pendingDeleteMemberId = null;
+      renderMembersGrid();
+    }
+
+    async function confirmDeleteMember(memberId) {
+      const target = members.find((m) => m.id === memberId);
+      pendingDeleteMemberId = null;
+      if (isCloudConnected && currentUser && db) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'running_members', memberId));
+        } catch (err) {
+          console.error('참가자 삭제 실패:', err);
+          showToast('참가자 삭제에 실패했어요.', '⚠️');
+          return;
+        }
+      } else {
+        members = members.filter((m) => m.id !== memberId);
+        renderAll();
+      }
+      if (target) showToast(`${target.name}님을 참가자 목록에서 삭제했어요.`, '🗑️');
+    }
+
+    // ==========================================
+    // 사용자 인터랙션 & Firestore 쓰기 함수
+    // ==========================================
+    function selectWeekFilter(weekId) {
+      selectedWeekFilter = weekId;
+      renderAll();
+    }
+
+    async function toggleWeekSettled(weekId) {
+      const target = appConfig.weeks.find((w) => w.id === weekId);
+      if (!target) return;
+      const nextVal = !target.settled;
+      const nextWeeks = appConfig.weeks.map((w) => w.id === weekId ? { ...w, settled: nextVal } : w);
+
+      const ok = await persistAppConfig({ ...appConfig, weeks: nextWeeks });
+      if (ok) {
+        showToast(nextVal ? `${formatMonthDay(target.checkDateISO)} 정산이 확정되었어요!` : `${formatMonthDay(target.checkDateISO)} 정산 확정을 해제했어요.`, nextVal ? '🔒' : '⏱️');
+      }
+    }
+
+    async function toggleDepositPaid(memberId) {
+      const target = members.find((m) => m.id === memberId);
+      if (!target) return;
+      const nextPaid = !target.depositPaid;
+
+      if (isCloudConnected && currentUser && db) {
+        try {
+          await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'running_members', memberId), {
+            depositPaid: nextPaid,
+            updatedAt: Date.now()
+          });
+        } catch (err) {
+          console.error('선입금 상태 변경 실패:', err);
+          showToast('상태 변경에 실패했어요.', '⚠️');
+          return;
+        }
+      } else {
+        target.depositPaid = nextPaid;
+        renderAll();
+      }
+      showToast(`${target.name}님 선입금 ${formatWon(appConfig.baseDeposit)} ${nextPaid ? '입금 완료 처리!' : '미납으로 변경했어요.'}`, nextPaid ? '💸' : '📝');
+    }
+
+    // 러닝 인증 모달 제어
+    function openLogModal(presetMemberId = '', presetDate = '') {
+      const select = document.getElementById('log-member-id');
+      select.innerHTML = members.map((m) => `<option value="${m.id}">${escapeHtml(m.name)} (목표 ${m.weeklyTarget || '?'}km)</option>`).join('');
+      if (presetMemberId) select.value = presetMemberId;
+
+      const weekSelect = document.getElementById('log-week');
+      weekSelect.innerHTML = appConfig.weeks.length
+        ? appConfig.weeks.map((w) => `<option value="${w.id}">${w.label} (~${formatShortMD(w.checkDateISO)})</option>`).join('')
+        : `<option value="w1">기본 주차</option>`;
+
+      if (presetDate) {
+        weekSelect.value = findBestWeekForDate(presetDate);
+        document.getElementById('log-date').value = presetDate;
+      } else {
+        weekSelect.value = selectedWeekFilter === 'all' ? (appConfig.weeks[0]?.id || 'w1') : selectedWeekFilter;
+        syncLogDateWithWeek();
+      }
+
+      document.getElementById('log-distance').value = '';
+      document.getElementById('log-memo').value = '';
+
+      const modal = document.getElementById('log-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('log-distance').focus(), 60);
+    }
+
+    function closeLogModal() {
+      const modal = document.getElementById('log-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function syncLogDateWithWeek() {
+      const wId = document.getElementById('log-week').value;
+      const wObj = appConfig.weeks.find((w) => w.id === wId);
+      if (wObj && wObj.checkDateISO) {
+        document.getElementById('log-date').value = wObj.checkDateISO;
+      }
+    }
+
+    function quickSetDistance(km) {
+      document.getElementById('log-distance').value = km;
+    }
+
+    async function submitRunLog(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('log-member-id').value;
+      const week = document.getElementById('log-week').value;
+      const distance = parseFloat(document.getElementById('log-distance').value);
+      const date = document.getElementById('log-date').value;
+      const memo = document.getElementById('log-memo').value.trim();
+
+      if (!memberId || isNaN(distance) || distance <= 0) return;
+
+      const member = members.find((m) => m.id === memberId);
+      const payload = {
+        memberId,
+        memberName: member ? member.name : '러너',
+        week,
+        distance: Math.round(distance * 100) / 100,
+        date,
+        memo,
+        createdAt: Date.now(),
+        createdBy: currentUser ? currentUser.uid : 'local'
+      };
+
+      if (isCloudConnected && currentUser && db) {
+        try {
+          await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'running_logs'), payload);
+        } catch (err) {
+          console.error('러닝 기록 저장 실패:', err);
+          showToast('기록 저장 중 오류가 발생했어요.', '⚠️');
+          return;
+        }
+      } else {
+        logs.unshift({ id: 'local_' + Date.now(), ...payload });
+        renderAll();
+      }
+
+      closeLogModal();
+      showToast(`${payload.memberName}님 ${payload.distance}km 러닝 인증 완료! 🔥`, '🏃‍♂️');
+    }
+
+    // 기록 삭제 (인라인 확인)
+    function requestDeleteLog(logId) {
+      pendingDeleteLogId = logId;
+      renderLogsFeed();
+    }
+
+    function cancelDeleteLog() {
+      pendingDeleteLogId = null;
+      renderLogsFeed();
+    }
+
+    async function confirmDeleteLog(logId) {
+      pendingDeleteLogId = null;
+      if (isCloudConnected && currentUser && db) {
+        try {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'running_logs', logId));
+        } catch (err) {
+          console.error('기록 삭제 실패:', err);
+          showToast('삭제에 실패했어요.', '⚠️');
+          return;
+        }
+      } else {
+        logs = logs.filter((l) => l.id !== logId);
+        renderAll();
+      }
+      showToast('러닝 기록을 삭제했어요.', '🗑️');
+    }
+
+    // 멤버 추가/목표 수정 모달
+    function openMemberModal(memberId = '') {
+      const editIdInput = document.getElementById('member-edit-id');
+      const nameInput = document.getElementById('member-name-input');
+      const targetInput = document.getElementById('member-target-input');
+      const paidInput = document.getElementById('member-paid-input');
+      const title = document.getElementById('member-modal-title');
+
+      if (memberId) {
+        const m = members.find((x) => x.id === memberId);
+        if (!m) return;
+        editIdInput.value = m.id;
+        nameInput.value = m.name;
+        targetInput.value = m.weeklyTarget || '';
+        paidInput.checked = Boolean(m.depositPaid);
+        title.innerHTML = `<span>🎯</span> ${escapeHtml(m.name)}님 목표 설정`;
+      } else {
+        editIdInput.value = '';
+        nameInput.value = '';
+        targetInput.value = 20;
+        paidInput.checked = false;
+        title.innerHTML = `<span>👤</span> 새 러닝 멤버 추가`;
+      }
+
+      const modal = document.getElementById('member-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => (memberId ? targetInput.focus() : nameInput.focus()), 60);
+    }
+
+    function closeMemberModal() {
+      const modal = document.getElementById('member-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function submitMemberForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('member-edit-id').value;
+      const name = document.getElementById('member-name-input').value.trim();
+      const weeklyTarget = Math.max(0, parseInt(document.getElementById('member-target-input').value, 10) || 0);
+      const depositPaid = document.getElementById('member-paid-input').checked;
+      if (!name) return;
+
+      if (editId) {
+        if (isCloudConnected && currentUser && db) {
+          try {
+            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'running_members', editId), {
+              name,
+              weeklyTarget,
+              depositPaid,
+              updatedAt: Date.now()
+            });
+          } catch (err) {
+            console.error('멤버 수정 실패:', err);
+            showToast('저장에 실패했어요.', '⚠️');
+            return;
+          }
+        } else {
+          const target = members.find((m) => m.id === editId);
+          if (target) {
+            target.name = name;
+            target.weeklyTarget = weeklyTarget;
+            target.depositPaid = depositPaid;
+          }
+          renderAll();
+        }
+        showToast(`${name}님 주간 목표가 ${weeklyTarget}km로 저장됐어요!`, '🎯');
+      } else {
+        const newColor = MEMBER_COLORS[members.length % MEMBER_COLORS.length];
+        const newPayload = {
+          name,
+          weeklyTarget,
+          depositPaid,
+          order: members.length + 1,
+          color: newColor,
+          updatedAt: Date.now()
+        };
+        if (isCloudConnected && currentUser && db) {
+          try {
+            await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'running_members'), newPayload);
+          } catch (err) {
+            console.error('멤버 추가 실패:', err);
+            showToast('멤버 추가에 실패했어요.', '⚠️');
+            return;
+          }
+        } else {
+          members.push({ id: 'member_' + Date.now(), ...newPayload });
+          renderAll();
+        }
+        showToast(`${name}님이 러닝 챌린지에 합류했어요!`, '🎉');
+      }
+
+      closeMemberModal();
+    }
+
+    // 공유 링크 복사 (iframe 호환 execCommand 사용)
+    function copyShareLink() {
+      const shareText = `[${appConfig.title}] ${appConfig.subtitle}: ${window.location.href}`;
+      const ta = document.createElement('textarea');
+      ta.value = shareText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('공유 링크를 복사했어요! 단톡방에 붙여넣어 함께 보세요.', '🔗');
+      } catch (err) {
+        showToast('복사에 실패했어요. 주소창 링크를 직접 복사해 주세요.', '😅');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // 토스트 알림
+    let toastTimer = null;
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2600);
+    }
+
+    // 전역 스코프 노출 (인라인 onclick 핸들러용)
+    window.selectWeekFilter = selectWeekFilter;
+    window.toggleWeekSettled = toggleWeekSettled;
+    window.toggleDepositPaid = toggleDepositPaid;
+    window.openLogModal = openLogModal;
+    window.closeLogModal = closeLogModal;
+    window.syncLogDateWithWeek = syncLogDateWithWeek;
+    window.quickSetDistance = quickSetDistance;
+    window.submitRunLog = submitRunLog;
+    window.requestDeleteLog = requestDeleteLog;
+    window.cancelDeleteLog = cancelDeleteLog;
+    window.confirmDeleteLog = confirmDeleteLog;
+    window.openMemberModal = openMemberModal;
+    window.closeMemberModal = closeMemberModal;
+    window.submitMemberForm = submitMemberForm;
+    window.copyShareLink = copyShareLink;
+    window.handleAdminToggle = handleAdminToggle;
+    window.openAdminModal = openAdminModal;
+    window.closeAdminModal = closeAdminModal;
+    window.verifyAdminPassword = verifyAdminPassword;
+    window.lockAdminMode = lockAdminMode;
+    window.toggleAdminPwForm = toggleAdminPwForm;
+    window.saveNewAdminPassword = saveNewAdminPassword;
+    window.saveAppConfigForm = saveAppConfigForm;
+    window.addCheckpointFromInput = addCheckpointFromInput;
+    window.updateCheckpointDate = updateCheckpointDate;
+    window.removeCheckpoint = removeCheckpoint;
+    window.requestDeleteMember = requestDeleteMember;
+    window.cancelDeleteMember = cancelDeleteMember;
+    window.confirmDeleteMember = confirmDeleteMember;
+    window.changeCalendarMonth = changeCalendarMonth;
+    window.onCalendarDayClick = onCalendarDayClick;
+    window.openLogModalForSelectedDate = openLogModalForSelectedDate;
+
+    // 앱 시작
+    window.addEventListener('DOMContentLoaded', () => {
+      initRealtimeApp();
+    });
+  </script>
+</body>
+</html>
