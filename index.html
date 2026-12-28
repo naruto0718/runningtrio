@@ -4,27 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>러닝 인증 챌린지</title>
-  <!-- 기본 설명 -->
-<meta name="description" content="실시간 러닝 기록" />
 
-<!-- 기본 설명 -->
-<meta name="description" content="실시간 러닝 기록" />
-
-<!-- Open Graph (카카오톡, 페이스북, 디스코드 등 미리보기) -->
-<meta property="og:type" content="website" />
-<meta property="og:title" content="러닝 인증 챌린지" />
-<meta property="og:description" content="실시간 러닝 기록" />
-<meta property="og:url" content="https://runningtrio.vercel.app/" />
-<!-- 캐시 우회용 버전 쿼리(?v=2) 추가: 카카오톡이 새 이미지를 즉시 불러오도록 유도 -->
-<meta property="og:image" content="https://runningtrio.vercel.app/og-image.png?v=2" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
-
-<!-- Twitter / X 미리보기 -->
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="러닝 인증 챌린지" />
-<meta name="twitter:description" content="실시간 러닝 기록" />
-<meta name="twitter:image" content="https://runningtrio.vercel.app/og-image.png?v=2" />
+  <!-- 기본 설명 & Open Graph 미리보기 메타 태그 -->
+  <meta name="description" content="실시간 러닝 기록" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="러닝 인증 챌린지" />
+  <meta property="og:description" content="실시간 러닝 기록" />
+  <meta property="og:url" content="https://runningtrio.vercel.app/" />
+  <!-- 캐시 우회용 버전 쿼리(?v=2) 추가: 카카오톡 썸네일 캐시 갱신용 -->
+  <meta property="og:image" content="https://runningtrio.vercel.app/og-image.png?v=2" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="러닝 인증 챌린지" />
+  <meta name="twitter:description" content="실시간 러닝 기록" />
+  <meta name="twitter:image" content="https://runningtrio.vercel.app/og-image.png?v=2" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -178,6 +172,84 @@
     .heart-pop {
       animation: heartPop 0.32s ease;
     }
+
+    /* 현재 최장 거리 1위 CHAMPION 왕관 & 빛나는 원형 프로필 효과 */
+    @keyframes crownFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0) rotate(-1.5deg); }
+      50% { transform: translateX(-50%) translateY(-3px) rotate(1.5deg); }
+    }
+    .leader-crown {
+      transform: translateX(-50%) rotate(-1.5deg);
+      animation: crownFloat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes leaderAuraPulse {
+      0%, 100% {
+        opacity: 0.72;
+        transform: scale(0.98);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.09);
+      }
+    }
+    .leader-aura-bg {
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.85) 0%, rgba(250, 204, 21, 0.52) 48%, rgba(245, 158, 11, 0) 76%);
+      animation: leaderAuraPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes leaderRingSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .leader-ring-spinner {
+      background: conic-gradient(from 0deg, #F59E0B, #FEF9C3, #FACC15, #FFFFFF, #F59E0B, #D97706, #FEF08A, #F59E0B);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.78), 0 0 32px rgba(245, 158, 11, 0.42);
+      animation: leaderRingSpin 4.2s linear infinite;
+    }
+
+    @keyframes leaderLightSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+      18% { opacity: 0.55; }
+      45% { transform: translateX(180%) skewX(-22deg); opacity: 0; }
+      100% { transform: translateX(180%) skewX(-22deg); opacity: 0; }
+    }
+    .leader-light-sweep {
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.68) 50%, rgba(255,255,255,0) 100%);
+      width: 55%;
+      animation: leaderLightSweep 3.8s ease-in-out infinite;
+    }
+
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.28; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+    .crown-sparkle {
+      animation: sparkleTwinkle 1.9s ease-in-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* 주간 1·2·3위 금·은·동 피니셔 메달 효과 */
+    .medal-badge {
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+    }
+    .medal-badge:hover {
+      transform: translateY(-3px) scale(1.09);
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.22));
+    }
+    .medal-active-week {
+      transform: translateY(-1px) scale(1.04);
+      filter: drop-shadow(0 4px 8px rgba(245, 158, 11, 0.35));
+    }
+
+    /* 프로필 이름 옆 상태 말풍선 */
+    .status-bubble {
+      transition: transform 0.14s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+    .status-bubble:hover {
+      transform: translateY(-1px);
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased pb-24">
@@ -261,7 +333,7 @@
     <div id="view-cert" class="space-y-6 view-fade-in">
 
       <!-- 0. 관리자 전용 설정 패널 (인증 후 표시) -->
-      <section id="admin-panel" class="hidden bg-gradient-to-br from-violet-50 via-white to-indigo-50/70 rounded-3xl p-5 sm:p-6 border-2 border-violet-200 shadow-card space-y-5">
+      <section id="admin-panel" class="hidden bg-gradient-to-br from-violet-50 via-white to-indigo-5/70 rounded-3xl p-5 sm:p-6 border-2 border-violet-200 shadow-card space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-violet-200/70">
           <div class="flex items-center gap-2.5">
             <span class="w-9 h-9 rounded-2xl bg-violet-600 text-white flex items-center justify-center text-base shadow-sm">🛠️</span>
@@ -432,8 +504,65 @@
             <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3 border border-white/10 text-center">
               <span class="block text-[10px] text-slate-300 mb-0.5">전체 러닝 합계</span>
               <strong id="team-total-km" class="font-num text-sm sm:text-base font-bold text-emerald-300 tabular-nums">0.0 km</strong>
-              <span class="block text-[10px] text-slate-300 mt-0.5">누적 합계</span>
+              <span id="team-total-km-sub" class="block text-[10px] text-emerald-200/90 mt-0.5 truncate">서울 출발 대기</span>
             </div>
+          </div>
+        </div>
+
+        <!-- 서울 출발 거리 환산 트래커 (평양 · 제주도 · 미국 등 직선거리 비교) -->
+        <div id="distance-journey-card" class="relative z-10 mt-5 pt-4 border-t border-white/10 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 min-w-0">
+              <span class="text-xs font-bold text-slate-100 flex items-center gap-1">
+                <span>🗺️</span> 서울에서 출발하면 지금 어디?
+              </span>
+              <span id="journey-current-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold">
+                📍 서울 출발선
+              </span>
+            </div>
+            <button id="journey-drawer-toggle-btn" type="button" onclick="toggleDistanceRouteDrawer()"
+              class="btn-tap px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold text-slate-100 transition">
+              전체 노선표 보기 ▼
+            </button>
+          </div>
+
+          <!-- 현재 구간 진행 바 & 대표 거점(평양·제주도·미국 LA) -->
+          <div class="bg-white/[0.07] rounded-2xl p-3.5 border border-white/10 space-y-2.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-1.5">
+              <p id="journey-headline" class="text-xs sm:text-sm font-bold text-white leading-snug">
+                첫 러닝 인증을 올리면 서울에서 출발해요!
+              </p>
+              <span id="journey-next-remain" class="font-num text-[11px] font-bold text-amber-300 tabular-nums shrink-0">한강 코스까지 10.0km</span>
+            </div>
+
+            <!-- 진행 트랙 & 달리는 아이콘 -->
+            <div class="pt-4 pb-1 px-1">
+              <div class="relative h-2.5 rounded-full bg-white/15 overflow-visible">
+                <div id="journey-progress-fill" class="h-full rounded-full bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 transition-all duration-700" style="width: 0%;"></div>
+                <span id="journey-runner-pin"
+                  class="absolute -top-[19px] -translate-x-1/2 text-base leading-none pointer-events-none select-none transition-all duration-700 drop-shadow-[0_2px_4px_rgba(0,0,0,0.5)]"
+                  style="left: 3%;">
+                  <span class="inline-block -scale-x-100">🏃</span>
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-[10px] font-bold mt-1.5 gap-2">
+                <span id="journey-prev-label" class="text-emerald-300 truncate">📍 서울 (0km)</span>
+                <span id="journey-pct-label" class="font-num text-slate-300 tabular-nums shrink-0">0%</span>
+                <span id="journey-next-label" class="text-slate-200 truncate text-right">🌉 한강 코스 (10km)</span>
+              </div>
+            </div>
+
+            <!-- 대표 비교 지표 (평양 · 제주도 · 미국 LA) -->
+            <div id="journey-featured-pills" class="grid grid-cols-3 gap-1.5 sm:gap-2 pt-2 border-t border-white/10"></div>
+          </div>
+
+          <!-- 접기/펼치기 전체 노선표 -->
+          <div id="distance-route-drawer" class="hidden rounded-2xl bg-slate-950/55 border border-white/10 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-200">서울시청 출발 직선거리 기준 전체 노선표</span>
+              <span id="journey-reached-count" class="px-2 py-0.5 rounded-full bg-white/10 text-emerald-300 font-num text-[10px] font-bold">0 / 22 거점 도달</span>
+            </div>
+            <div id="journey-route-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1"></div>
           </div>
         </div>
 
@@ -797,6 +926,12 @@
             class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         </div>
 
+        <div>
+          <label for="member-status-input" class="block text-xs font-bold text-muted mb-1">한 줄 상태창 <span class="font-normal text-slate-400">(선택 · 프로필 이름 옆에 표시)</span></label>
+          <input id="member-status-input" type="text" maxlength="22" placeholder="예: 곧 따라잡는다, 천천히 내 페이스로"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="member-target-input" class="block text-xs font-bold text-muted mb-1">주간 목표 (km)</label>
@@ -834,6 +969,59 @@
         <div class="grid grid-cols-2 gap-2.5 pt-2">
           <button type="button" onclick="closeMemberModal()" class="btn-tap py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">취소</button>
           <button id="member-submit-btn" type="submit" class="btn-tap py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 모달 2.5: 러너 상태창(기분·한마디) 빠른 설정 -->
+  <!-- ========================================== -->
+  <div id="status-modal" onclick="closeStatusModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="status-modal-avatar" class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-700 border-2 border-white ring-1 ring-emerald-200 shadow-sm flex items-center justify-center text-sm font-extrabold overflow-hidden shrink-0">
+            🏃
+          </div>
+          <div class="min-w-0">
+            <h3 id="status-modal-title" class="text-base font-extrabold text-ink truncate">상태 메시지 설정</h3>
+            <p class="text-[11px] text-muted">지금 러닝 기분을 이름 옆에 띄워보세요!</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeStatusModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <form onsubmit="submitStatusForm(event)" class="space-y-4">
+        <input id="status-member-id" type="hidden" value="" />
+
+        <!-- 빠른 선택 프리셋 -->
+        <div class="space-y-1.5">
+          <span class="block text-xs font-bold text-muted">빠른 기분 선택</span>
+          <div id="status-presets-grid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- 직접 입력 -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label for="status-custom-input" class="text-xs font-bold text-muted">직접 입력</label>
+            <span id="status-char-count" class="text-[10px] font-num font-bold text-slate-400">0 / 22</span>
+          </div>
+          <input id="status-custom-input" type="text" maxlength="22" placeholder="원하는 한마디를 적어보세요"
+            oninput="updateStatusCharCount()"
+            class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400 transition" />
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="status-clear-btn" type="button" onclick="clearMemberStatus()" class="hidden btn-tap px-3 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold shrink-0">
+            지우기
+          </button>
+          <button type="button" onclick="closeStatusModal()" class="btn-tap flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">
+            취소
+          </button>
+          <button type="submit" class="btn-tap flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm">
+            적용하기 ✨
+          </button>
         </div>
       </form>
     </div>
@@ -1053,8 +1241,8 @@
               전용 링크 코드 <span class="font-normal text-slate-400">(영문 소문자·숫자·하이픈, 비우면 자동 생성)</span>
             </label>
             <div class="flex items-center rounded-2xl border border-slate-200 bg-slate-50 overflow-hidden focus-within:ring-2 focus-within:ring-violet-400 focus-within:bg-white">
-              <span class="pl-3 pr-1 text-[11px] font-mono text-slate-400 select-none">?group=</span>
-              <input id="new-group-slug" type="text" maxlength="28" placeholder="office-run" oninput="sanitizeSlugInput(this)"
+              <span class="pl-3 pr-1 text-[11px] font-mono text-slate-400 select-none">/</span>
+              <input id="new-group-slug" type="text" maxlength="28" placeholder="yeosugo" oninput="sanitizeSlugInput(this)"
                 class="flex-1 py-2.5 pr-3 bg-transparent text-sm font-mono font-bold text-violet-700 focus:outline-none" />
             </div>
             <p id="new-group-error" class="hidden mt-1 text-[11px] font-bold text-rose-500"></p>
@@ -1103,6 +1291,52 @@
         <div class="grid grid-cols-2 gap-2.5 pt-2">
           <button type="button" onclick="closeCreateGroupModal()" class="btn-tap py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">취소</button>
           <button id="create-group-submit-btn" type="submit" class="btn-tap py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-sm">그룹 생성 &amp; 이동 🚀</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 모달 6.7: 그룹 전용 링크 코드 변경 (데이터 안전 이전) -->
+  <!-- ========================================== -->
+  <div id="rename-group-modal" onclick="closeRenameGroupModal()" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-violet-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-2xl bg-violet-100 flex items-center justify-center text-lg">✏️</span>
+          <div>
+            <h3 class="font-title text-lg text-ink">그룹 링크 주소 변경</h3>
+            <p id="rename-group-target-label" class="text-[11px] text-muted">모든 멤버·기록·추억 앨범이 그대로 이전됩니다.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeRenameGroupModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <form onsubmit="submitRenameGroup(event)" class="space-y-3.5">
+        <div>
+          <label for="rename-group-slug-input" class="block text-xs font-bold text-slate-600 mb-1">
+            새 링크 코드 <span class="font-normal text-slate-400">(영문 소문자·숫자·하이픈, 2자 이상)</span>
+          </label>
+          <div class="flex items-center rounded-2xl border border-violet-200 bg-slate-50 overflow-hidden focus-within:ring-2 focus-within:ring-violet-400 focus-within:bg-white">
+            <span class="pl-3 pr-1 text-[11px] font-mono text-slate-400 select-none">/</span>
+            <input id="rename-group-slug-input" type="text" required minlength="2" maxlength="28" placeholder="yeosugo"
+              oninput="sanitizeSlugInput(this); updateRenamePreviewUrl();"
+              class="flex-1 py-2.5 pr-3 bg-transparent text-sm font-mono font-bold text-violet-700 focus:outline-none" />
+          </div>
+          <p class="mt-1.5 text-[11px] text-slate-500 break-all">
+            변경 후 주소: <strong id="rename-group-preview-url" class="font-mono text-emerald-700"></strong>
+          </p>
+          <p id="rename-group-error" class="hidden mt-1 text-[11px] font-bold text-rose-500"></p>
+        </div>
+
+        <label class="flex items-start gap-2 p-3 rounded-2xl bg-violet-50/70 border border-violet-100 text-[11px] font-semibold text-slate-700 cursor-pointer select-none">
+          <input id="rename-keep-redirect" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-violet-600 rounded shrink-0" />
+          <span>예전 링크(<span id="rename-old-code-label" class="font-mono text-violet-700"></span>)로 들어온 사람도 새 주소로 자동 이동시키기</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="closeRenameGroupModal()" class="btn-tap py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">취소</button>
+          <button id="rename-group-submit-btn" type="submit" class="btn-tap py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-sm">링크 변경 &amp; 복사</button>
         </div>
       </form>
     </div>
@@ -1326,6 +1560,43 @@
       { key: 'etc', label: '기타 추억', emoji: '💫' }
     ];
 
+    const STATUS_PRESETS = [
+      { emoji: '😤', text: '말 시키지마' },
+      { emoji: '🔥', text: '곧 따라잡는다' },
+      { emoji: '😎', text: '따라올테면 따라와봐' },
+      { emoji: '🐢', text: '천천히 내 페이스로' },
+      { emoji: '⚡', text: '오늘 컨디션 최고!' },
+      { emoji: '🩹', text: '조금씩 회복 중' },
+      { emoji: '🚀', text: '전력 질주 모드' },
+      { emoji: '💪', text: '꾸준함이 답이다' }
+    ];
+
+    // 서울시청 출발 직선거리 기준 가상 거리 이정표
+    const DISTANCE_MILESTONES = [
+      { key: 'yeouido', km: 10, emoji: '🌉', name: '한강 코스', label: '여의도·반포 한강' },
+      { key: 'gwacheon', km: 15, emoji: '🌳', name: '과천', label: '서울 → 과천' },
+      { key: 'half', km: 21.1, emoji: '👟', name: '하프 완주', label: '하프 마라톤' },
+      { key: 'suwon', km: 34, emoji: '🏰', name: '수원', label: '서울 → 수원' },
+      { key: 'full', km: 42.2, emoji: '🏅', name: '풀코스', label: '마라톤 풀코스' },
+      { key: 'kaesong', km: 50, emoji: '🕊️', name: '개성', label: '서울 → 개성' },
+      { key: 'chuncheon', km: 75, emoji: '🍜', name: '춘천', label: '서울 → 춘천' },
+      { key: 'daejeon', km: 140, emoji: '🍞', name: '대전', label: '서울 → 대전' },
+      { key: 'pyongyang', km: 196, emoji: '🏛️', name: '평양', label: '서울 → 평양', featured: true },
+      { key: 'busan', km: 325, emoji: '🌊', name: '부산', label: '서울 → 부산' },
+      { key: 'jeju', km: 453, emoji: '🍊', name: '제주도', label: '서울 → 제주도', featured: true },
+      { key: 'osaka', km: 821, emoji: '🐙', name: '오사카', label: '서울 → 오사카' },
+      { key: 'tokyo', km: 1150, emoji: '🗼', name: '도쿄', label: '서울 → 도쿄' },
+      { key: 'taipei', km: 1485, emoji: '🧋', name: '타이베이', label: '서울 → 타이베이' },
+      { key: 'hongkong', km: 2094, emoji: '🌃', name: '홍콩', label: '서울 → 홍콩' },
+      { key: 'bangkok', km: 3723, emoji: '🐘', name: '방콕', label: '서울 → 방콕' },
+      { key: 'singapore', km: 4677, emoji: '🦁', name: '싱가포르', label: '서울 → 싱가포르' },
+      { key: 'hawaii', km: 7310, emoji: '🌺', name: '미국 하와이', label: '서울 → 하와이' },
+      { key: 'paris', km: 8967, emoji: '🥐', name: '파리', label: '서울 → 파리' },
+      { key: 'la', km: 9593, emoji: '🗽', name: '미국 LA', label: '서울 → 미국 LA', featured: true },
+      { key: 'newyork', km: 11048, emoji: '🍎', name: '미국 뉴욕', label: '서울 → 미국 뉴욕' },
+      { key: 'earth', km: 40075, emoji: '🌍', name: '지구 1바퀴', label: '지구 한 바퀴 (적도)' }
+    ];
+
     // ==========================================
     // 2. 공통 유틸리티 함수
     // ==========================================
@@ -1341,6 +1612,18 @@
     function formatWon(num) {
       const n = Math.round(Number(num) || 0);
       return `${n.toLocaleString('ko-KR')}원`;
+    }
+
+    function formatMilestoneKm(km) {
+      const n = Number(km) || 0;
+      if (n >= 1000) return `${Math.round(n).toLocaleString('ko-KR')}km`;
+      return `${Number.isInteger(n) ? n : n.toFixed(1)}km`;
+    }
+
+    function formatRemainKm(km) {
+      const n = Math.max(0, Number(km) || 0);
+      if (n >= 100) return `${Math.round(n).toLocaleString('ko-KR')}km`;
+      return `${n.toFixed(1)}km`;
     }
 
     function formatDateShort(dateStr) {
@@ -1479,6 +1762,7 @@
             weeklyTarget: 30,
             paidDeposit: false,
             colorIdx: 0,
+            status: '',
             avatar: '',
             avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 }
           },
@@ -1488,6 +1772,7 @@
             weeklyTarget: 20,
             paidDeposit: false,
             colorIdx: 1,
+            status: '',
             avatar: '',
             avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 }
           },
@@ -1497,6 +1782,7 @@
             weeklyTarget: 0,
             paidDeposit: false,
             colorIdx: 2,
+            status: '',
             avatar: '',
             avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 }
           }
@@ -1535,6 +1821,7 @@
             weeklyTarget: Math.max(0, Number(m.weeklyTarget) || 0),
             paidDeposit: Boolean(m.paidDeposit),
             colorIdx: Number.isFinite(Number(m.colorIdx)) ? Number(m.colorIdx) : (i % MEMBER_COLORS.length),
+            status: typeof m.status === 'string' ? m.status.trim().slice(0, 22) : '',
             avatar: typeof m.avatar === 'string' ? m.avatar : '',
             avatarCrop: normalizeCrop(m.avatarCrop)
           }))
@@ -1610,6 +1897,7 @@
     let selectedCalDate = null;
 
     let selectedWeekId = 'all';
+    let isDistanceDrawerOpen = false;
     let activeMainView = 'cert'; // 'cert' | 'album'
     let isAdminMode = false;
     let adminAccessScope = 'none'; // 'none' | 'super' | 'group'
@@ -1622,10 +1910,11 @@
     let pendingDeleteLogId = null;
     let pendingDeleteMemberId = null;
     let pendingDeleteGroupId = null;
+    let renameTargetGroupId = null;
     let newGroupMemberRows = [];
     let newGroupCheckpointDates = [];
 
-    // Firebase 상태
+    // Firebase 실시간 동기화 상태 변수
     let fbApp = null;
     let fbDb = null;
     let unsubscribeSnapshot = null;
@@ -1634,19 +1923,7 @@
     let isCloudConnected = false;
     let activeFirebaseConfig = null;
 
-    // 프로필 편집 & 크롭 모달 상태
-    let quickAvatarTargetMemberId = null;
-    let memberModalAvatarDraft = '';
-    let memberModalCropDraft = { x: 50, y: 50, zoom: 1, opacity: 0.38 };
-    let memberModalSelectedColorIdx = 0;
-    let cropTargetMode = 'quick'; // 'quick' | 'modal'
-    let cropTargetMemberId = null;
-    let cropPreviewMode = 'card'; // 'card' | 'circle'
-    let cropDraftImg = '';
-    let cropDraftValues = { x: 50, y: 50, zoom: 1, opacity: 0.38 };
-    let cropDragState = null;
-
-    // OCR & 러닝 인증 사진 상태
+    // 러닝 인증 사진 & OCR 상태 변수
     let logPhotoDataUrl = '';
     let logPhotoRawFile = null;
     let ocrWorkerPromise = null;
@@ -1666,21 +1943,46 @@
       error: ''
     };
 
-    // 추억 앨범 상태
+    // 멤버 추가/수정 & 프로필 크롭 편집기 상태 변수
+    let memberModalSelectedColorIdx = 0;
+    let memberModalAvatarDraft = '';
+    let memberModalCropDraft = { x: 50, y: 50, zoom: 1, opacity: 0.38 };
+    let statusTargetMemberId = null;
+    let quickAvatarTargetMemberId = null;
+    let cropTargetMode = 'quick'; // 'quick' | 'modal'
+    let cropTargetMemberId = null;
+    let cropDraftImg = '';
+    let cropDraftValues = { x: 50, y: 50, zoom: 1, opacity: 0.38 };
+    let cropPreviewMode = 'card'; // 'card' | 'circle'
+    let cropDragState = null;
+
+    // 추억 앨범 필터 · 보기 방식 · 모달 상태 변수
     let albumTagFilter = 'all';
     let albumMemberFilter = 'all';
     let albumSearchQuery = '';
     let albumSortOrder = 'newest';
     let albumGroupByMonth = true;
     let albumLayoutMode = 'grid'; // 'grid' | 'polaroid'
-    let memoryDraftPhotos = []; // [{ dataUrl, date }]
+    let memoryDraftPhotos = [];
     let memoryDraftMemberIds = [];
     let activeMemoryLightboxId = null;
     let memorySwipeStartX = null;
 
-    // ==========================================
-    // 5. 멀티 그룹 URL · 경로 헬퍼
-    // ==========================================
+    const RESERVED_GROUP_SLUGS = new Set([
+      DEFAULT_GROUP_ID,
+      FIRESTORE_DOC_ID,
+      REGISTRY_DOC_ID,
+      'index',
+      'favicon',
+      'robots',
+      'sitemap',
+      'og-image',
+      'api',
+      'admin',
+      'assets',
+      'static'
+    ]);
+
     function sanitizeGroupId(raw) {
       return String(raw || '')
         .toLowerCase()
@@ -1690,15 +1992,39 @@
         .slice(0, 28);
     }
 
+    function shouldUseCleanPathUrl() {
+      try {
+        if (!/^https?:$/.test(window.location.protocol)) return false;
+        const p = window.location.pathname || '/';
+        // 로컬 .html 파일 경로로 직접 연 경우에만 쿼리스트링 방식(?group=)으로 폴백
+        if (/\.html?$/i.test(p)) return false;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
     function getInitialGroupIdFromUrl() {
       try {
-        const raw = new URLSearchParams(window.location.search).get('group');
-        const safe = sanitizeGroupId(raw);
-        if (!safe || safe === DEFAULT_GROUP_ID) return DEFAULT_GROUP_ID;
-        return safe;
-      } catch (e) {
-        return DEFAULT_GROUP_ID;
-      }
+        // 1) 기존 쿼리스트링(?group=...) 우선 인식 (하위 호환)
+        const rawQuery = new URLSearchParams(window.location.search).get('group');
+        if (rawQuery) {
+          const safe = sanitizeGroupId(rawQuery);
+          if (!safe || safe === DEFAULT_GROUP_ID) return DEFAULT_GROUP_ID;
+          return safe;
+        }
+        // 2) 깔끔한 경로 방식(/yeosugo) 인식
+        if (shouldUseCleanPathUrl()) {
+          const cleanPath = (window.location.pathname || '/').replace(/^\/+|\/+$/g, '');
+          if (cleanPath && !cleanPath.includes('/') && !cleanPath.includes('.')) {
+            const safePath = sanitizeGroupId(cleanPath);
+            if (safePath && !RESERVED_GROUP_SLUGS.has(safePath)) {
+              return safePath;
+            }
+          }
+        }
+      } catch (e) {}
+      return DEFAULT_GROUP_ID;
     }
 
     function getGroupDocId(groupId) {
@@ -1718,11 +2044,18 @@
     }
 
     function buildGroupShareUrl(groupId, includeAlbumHash = false) {
-      const base = window.location.href.split('#')[0].split('?')[0];
+      const safeGroup = sanitizeGroupId(groupId);
+      const isCustomGroup = Boolean(safeGroup && safeGroup !== DEFAULT_GROUP_ID);
       const params = new URLSearchParams();
-      if (groupId && groupId !== DEFAULT_GROUP_ID) {
-        params.set('group', groupId);
+      let base = '';
+
+      if (shouldUseCleanPathUrl()) {
+        base = `${window.location.origin}${isCustomGroup ? `/${safeGroup}` : '/'}`;
+      } else {
+        base = window.location.href.split('#')[0].split('?')[0];
+        if (isCustomGroup) params.set('group', safeGroup);
       }
+
       try {
         if (activeFirebaseConfig && JSON.stringify(activeFirebaseConfig) !== JSON.stringify(CUSTOM_FIREBASE_CONFIG)) {
           const encoded = btoa(encodeURIComponent(JSON.stringify(activeFirebaseConfig)));
@@ -1732,6 +2065,89 @@
       const qs = params.toString();
       const hash = includeAlbumHash ? '#album' : '';
       return `${base}${qs ? `?${qs}` : ''}${hash}`;
+    }
+
+    function formatGroupPathLabel(groupId) {
+      if (!groupId || groupId === DEFAULT_GROUP_ID) return '/';
+      return shouldUseCleanPathUrl() ? `/${groupId}` : `?group=${groupId}`;
+    }
+
+    // ==========================================
+    // 5. 그룹 링크 공유 & 전체 그룹 현황 새로고침
+    // ==========================================
+    function copyGroupShareLink(groupId) {
+      const targetId = sanitizeGroupId(groupId) || DEFAULT_GROUP_ID;
+      const url = buildGroupShareUrl(targetId, activeMainView === 'album' && targetId === currentGroupId);
+      const label = targetId === DEFAULT_GROUP_ID ? '기본 그룹' : formatGroupPathLabel(targetId);
+      copyTextToClipboard(url, `${label} 전용 링크가 복사되었어요!`);
+    }
+
+    function copyShareLink() {
+      copyGroupShareLink(currentGroupId);
+    }
+
+    async function refreshAllGroupSummaries() {
+      if (isRefreshingRegistry) return;
+      isRefreshingRegistry = true;
+      renderAdminGroupsHub();
+
+      try {
+        if (!isCloudConnected || !fbDb) {
+          if (!groupNotFound) {
+            updateLocalRegistrySummary(currentGroupId, appState);
+          }
+          showToast('현재 로컬 모드여서 이 기기 기준으로 갱신했어요.', 'ℹ️');
+          return;
+        }
+
+        const regRef = doc(fbDb, FIRESTORE_COLLECTION, REGISTRY_DOC_ID);
+        const regSnap = await getDoc(regRef);
+        const regData = regSnap.exists() ? (regSnap.data() || {}) : {};
+        const ids = new Set([DEFAULT_GROUP_ID, ...Object.keys(regData.summaries || {})]);
+        const nextSummaries = { ...(regData.summaries || {}) };
+
+        for (const gid of ids) {
+          try {
+            const gSnap = await getDoc(doc(fbDb, FIRESTORE_COLLECTION, getGroupDocId(gid)));
+            if (gSnap.exists()) {
+              const gData = gSnap.data() || {};
+              if (gData.redirectTo) {
+                delete nextSummaries[gid];
+                continue;
+              }
+              const norm = normalizeState(gData);
+              nextSummaries[gid] = buildGroupSummaryFromState(gid, norm, gData.createdAt || nextSummaries[gid]?.createdAt);
+            } else if (gid !== DEFAULT_GROUP_ID) {
+              delete nextSummaries[gid];
+            }
+          } catch (err) {
+            console.warn(`그룹(${gid}) 현황 조회 생략:`, err);
+          }
+        }
+
+        groupsRegistry = {
+          superAdminPassword: regData.superAdminPassword || groupsRegistry.superAdminPassword || '',
+          summaries: nextSummaries
+        };
+        saveLocalRegistry();
+
+        const deletedIds = Object.keys(regData.summaries || {}).filter(id => !(id in nextSummaries));
+        const cloudPatch = { ...nextSummaries };
+        deletedIds.forEach(id => { cloudPatch[id] = deleteField(); });
+
+        await setDoc(regRef, {
+          summaries: cloudPatch,
+          updatedAt: Date.now()
+        }, { merge: true });
+
+        showToast('전체 그룹 현황을 최신 상태로 새로고침했어요!', '🔄');
+      } catch (err) {
+        console.error('전체 그룹 현황 새로고침 오류:', err);
+        showToast('현황 새로고침 중 오류가 발생했어요.', '⚠️');
+      } finally {
+        isRefreshingRegistry = false;
+        renderAdminGroupsHub();
+      }
     }
 
     function buildGroupSummaryFromState(groupId, stateObj, createdAtOverride = null) {
@@ -2100,8 +2516,17 @@
           updateSyncBadge('live', '실시간 공유 중');
 
           if (snap.exists()) {
+            const rawData = snap.data() || {};
+            // 예전 링크 코드에서 새 주소(/yeosugo 등)로 이전된 경우 자동 연결
+            if (rawData.redirectTo && typeof rawData.redirectTo === 'string') {
+              const nextSlug = sanitizeGroupId(rawData.redirectTo);
+              if (nextSlug && nextSlug !== targetGroupId) {
+                switchToGroup(nextSlug, `새 링크 주소(${formatGroupPathLabel(nextSlug)})로 자동 이동했어요!`);
+                return;
+              }
+            }
             groupNotFound = false;
-            appState = normalizeState(snap.data());
+            appState = normalizeState(rawData);
             saveLocalState(targetGroupId);
             if (!groupsRegistry.summaries?.[targetGroupId] && adminAccessScope === 'super') {
               pushGroupSummaryToCloud(targetGroupId, appState);
@@ -2363,7 +2788,7 @@
       if (curGroupPill) {
         curGroupPill.textContent = currentGroupId === DEFAULT_GROUP_ID
           ? `편집 중: ${cfg.title || '기본 그룹'} (기본)`
-          : `편집 중: ${cfg.title || currentGroupId} (?group=${currentGroupId})`;
+          : `편집 중: ${cfg.title || currentGroupId} (${formatGroupPathLabel(currentGroupId)})`;
       }
       if (panelDesc) {
         panelDesc.textContent = isSuper
@@ -2472,10 +2897,10 @@
                     ${isCurrent ? '<span class="px-1.5 py-0.5 rounded-full bg-violet-600 text-white text-[9px] font-bold shrink-0">현재 보기 중</span>' : ''}
                     ${isDefault ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold shrink-0">기본</span>' : ''}
                   </div>
-                  <p class="text-[11px] text-muted truncate">${escapeHtml(g.subtitle || (isDefault ? '루트 주소 기본 그룹' : `?group=${g.id}`))}</p>
+                  <p class="text-[11px] text-muted truncate">${escapeHtml(g.subtitle || (isDefault ? '루트 주소 기본 그룹' : formatGroupPathLabel(g.id)))}</p>
                 </div>
                 <span class="shrink-0 font-mono text-[10px] px-2 py-0.5 rounded-lg bg-white border border-slate-200 text-slate-500">
-                  ${isDefault ? '/' : `?group=${escapeHtml(g.id)}`}
+                  ${escapeHtml(formatGroupPathLabel(g.id))}
                 </span>
               </div>
 
@@ -2518,16 +2943,168 @@
                   </button>
                 </div>
                 ${!isDefault ? `
-                  <button type="button" onclick="requestDeleteGroup('${g.id}')"
-                    class="btn-tap px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold">
-                    삭제
-                  </button>
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="openRenameGroupModal('${g.id}')"
+                      class="btn-tap px-2 py-1.5 rounded-xl bg-white hover:bg-violet-50 border border-violet-200 text-violet-700 text-[10px] font-bold">
+                      ✏️ 링크 변경
+                    </button>
+                    <button type="button" onclick="requestDeleteGroup('${g.id}')"
+                      class="btn-tap px-2 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] font-bold">
+                      삭제
+                    </button>
+                  </div>
                 ` : '<span class="text-[10px] text-slate-400">보호됨</span>'}
               </div>
             `}
           </div>
         `;
       }).join('');
+    }
+
+    function toggleDistanceRouteDrawer() {
+      isDistanceDrawerOpen = !isDistanceDrawerOpen;
+      const drawer = document.getElementById('distance-route-drawer');
+      const btn = document.getElementById('journey-drawer-toggle-btn');
+      if (drawer) drawer.classList.toggle('hidden', !isDistanceDrawerOpen);
+      if (btn) btn.textContent = isDistanceDrawerOpen ? '노선표 접기 ▲' : '전체 노선표 보기 ▼';
+    }
+
+    function renderDistanceJourney(totalKmRaw) {
+      const totalKm = Math.max(0, Number(totalKmRaw) || 0);
+      const subEl = document.getElementById('team-total-km-sub');
+      const badgeEl = document.getElementById('journey-current-badge');
+      const headlineEl = document.getElementById('journey-headline');
+      const remainEl = document.getElementById('journey-next-remain');
+      const fillEl = document.getElementById('journey-progress-fill');
+      const pinEl = document.getElementById('journey-runner-pin');
+      const prevEl = document.getElementById('journey-prev-label');
+      const nextEl = document.getElementById('journey-next-label');
+      const pctEl = document.getElementById('journey-pct-label');
+      const featuredWrap = document.getElementById('journey-featured-pills');
+      const countEl = document.getElementById('journey-reached-count');
+      const gridEl = document.getElementById('journey-route-grid');
+
+      const earthKm = DISTANCE_MILESTONES[DISTANCE_MILESTONES.length - 1].km;
+      let prev = { km: 0, emoji: '📍', name: '서울', label: '서울 출발' };
+      let next = null;
+      let reachedCount = 0;
+
+      for (const ms of DISTANCE_MILESTONES) {
+        if (totalKm >= ms.km) {
+          prev = ms;
+          reachedCount++;
+        } else if (!next) {
+          next = ms;
+        }
+      }
+
+      let pct = 0;
+      if (!next) {
+        // 지구 한 바퀴(40,075km) 이상 완주
+        const laps = totalKm / earthKm;
+        const nextLapKm = (Math.floor(laps) + 1) * earthKm;
+        const lapPct = Math.round(((laps % 1) || 0) * 100);
+        pct = lapPct;
+
+        if (subEl) subEl.textContent = `지구 ${laps.toFixed(2)}바퀴`;
+        if (badgeEl) badgeEl.textContent = `🌍 지구 ${Math.floor(laps)}바퀴 돌파!`;
+        if (headlineEl) headlineEl.textContent = `지구 한 바퀴 완주! 현재 ${laps.toFixed(2)}바퀴째 순항 중`;
+        if (remainEl) remainEl.textContent = `다음 완주까지 ${formatRemainKm(nextLapKm - totalKm)}`;
+        if (prevEl) prevEl.textContent = `🌍 ${Math.floor(laps)}바퀴 (${formatMilestoneKm(Math.floor(laps) * earthKm)})`;
+        if (nextEl) nextEl.textContent = `🌍 ${Math.floor(laps) + 1}바퀴 (${formatMilestoneKm(nextLapKm)})`;
+        if (pctEl) pctEl.textContent = `${lapPct}%`;
+      } else {
+        const span = Math.max(0.1, next.km - prev.km);
+        pct = Math.min(100, Math.max(0, Math.round(((totalKm - prev.km) / span) * 100)));
+        const remain = Math.max(0, next.km - totalKm);
+
+        if (totalKm <= 0) {
+          if (subEl) subEl.textContent = '서울 출발 대기';
+          if (badgeEl) badgeEl.textContent = '📍 서울 출발선';
+          if (headlineEl) headlineEl.textContent = '첫 러닝 인증을 올리면 서울에서 출발해요!';
+          if (remainEl) remainEl.textContent = `${next.name}까지 ${formatRemainKm(remain)}`;
+        } else if (reachedCount === 0) {
+          if (subEl) subEl.textContent = `${next.name}까지 ${formatRemainKm(remain)}`;
+          if (badgeEl) badgeEl.textContent = `🏃 서울 출발!`;
+          if (headlineEl) headlineEl.textContent = `서울 출발! ${next.label}(${formatMilestoneKm(next.km)})를 향해 달리는 중`;
+          if (remainEl) remainEl.textContent = `${formatRemainKm(remain)} 남음`;
+        } else {
+          if (subEl) subEl.textContent = `${prev.name} 돌파!`;
+          if (badgeEl) badgeEl.textContent = `${prev.emoji} ${prev.name}(${formatMilestoneKm(prev.km)}) 돌파!`;
+          if (headlineEl) headlineEl.textContent = `${prev.label} 돌파! 다음 목적지는 ${next.name}(${formatMilestoneKm(next.km)})`;
+          if (remainEl) remainEl.textContent = `${formatRemainKm(remain)} 남음`;
+        }
+
+        if (prevEl) prevEl.textContent = `${prev.emoji} ${prev.name} (${formatMilestoneKm(prev.km)})`;
+        if (nextEl) nextEl.textContent = `${next.emoji} ${next.name} (${formatMilestoneKm(next.km)})`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+      }
+
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (pinEl) pinEl.style.left = `${Math.min(97, Math.max(3, pct))}%`;
+
+      // 대표 비교 거점 3종 (평양 · 제주도 · 미국 LA)
+      if (featuredWrap) {
+        const featured = DISTANCE_MILESTONES.filter(m => m.featured);
+        featuredWrap.innerHTML = featured.map(item => {
+          const ratio = totalKm / item.km;
+          const isReached = totalKm >= item.km;
+          const barPct = Math.min(100, Math.round(ratio * 100));
+          const displayPct = ratio * 100 >= 10 ? Math.round(ratio * 100) : Math.round(ratio * 1000) / 10;
+          const statusLabel = isReached
+            ? (ratio >= 2 ? `✓ ${ratio.toFixed(1)}배 돌파` : '✓ 도착 완료!')
+            : `${displayPct}% · ${formatRemainKm(item.km - totalKm)}`;
+
+          return `
+            <button type="button" onclick="toggleDistanceRouteDrawer()"
+              title="클릭하여 전체 노선표 보기"
+              class="btn-tap rounded-xl p-2 border text-left transition ${
+                isReached
+                  ? 'bg-emerald-500/20 border-emerald-400/45 text-white'
+                  : 'bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-slate-200'
+              }">
+              <div class="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-bold">
+                <span class="truncate">${item.emoji} ${escapeHtml(item.name)}</span>
+                <span class="font-num text-[9px] text-slate-300 shrink-0 hidden sm:inline">${formatMilestoneKm(item.km)}</span>
+              </div>
+              <div class="w-full h-1 rounded-full bg-white/15 overflow-hidden my-1.5">
+                <div class="h-full rounded-full transition-all duration-700 ${isReached ? 'bg-emerald-400' : 'bg-cyan-300'}" style="width:${barPct}%;"></div>
+              </div>
+              <span class="block font-num text-[9px] sm:text-[10px] font-bold truncate ${isReached ? 'text-emerald-300' : 'text-slate-300'}">${statusLabel}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // 접기/펼치기 전체 노선표
+      if (countEl) countEl.textContent = `${reachedCount} / ${DISTANCE_MILESTONES.length} 거점 도달`;
+      if (gridEl) {
+        gridEl.innerHTML = DISTANCE_MILESTONES.map(ms => {
+          const isReached = totalKm >= ms.km;
+          const isNext = next && next.key === ms.key;
+          const ratio = Math.min(100, Math.round((totalKm / ms.km) * 100));
+          return `
+            <div class="rounded-xl p-2.5 border text-left transition ${
+              isReached
+                ? 'bg-emerald-500/20 border-emerald-400/40'
+                : isNext
+                  ? 'bg-amber-400/15 border-amber-300/50 ring-1 ring-amber-300/30'
+                  : 'bg-white/[0.05] border-white/10'
+            }">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] font-bold text-white truncate">${ms.emoji} ${escapeHtml(ms.name)}</span>
+                <span class="text-[10px] shrink-0">${isReached ? '✅' : isNext ? '🎯' : ''}</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 mt-1 text-[10px] font-num">
+                <span class="text-slate-300 font-bold">${formatMilestoneKm(ms.km)}</span>
+                <span class="font-bold ${isReached ? 'text-emerald-300' : isNext ? 'text-amber-300' : 'text-slate-400'}">
+                  ${isReached ? '도착!' : `${ratio}%`}
+                </span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function renderSummaryBoard() {
@@ -2563,6 +3140,8 @@
       document.getElementById('fund-paid-count').textContent = `${paidCount}/${members.length}명 입금`;
       document.getElementById('fund-confirmed-penalty').textContent = formatWon(confirmedPenalty);
       document.getElementById('team-total-km').textContent = `${totalKm.toFixed(1)} km`;
+
+      renderDistanceJourney(totalKm);
 
       const cpBar = document.getElementById('checkpoint-bar');
       if (cpBar) {
@@ -2625,6 +3204,306 @@
       renderLogsFeed();
     }
 
+    // 주차별 1·2·3위 순위 계산 (해당 주차 거리 > 0km 대상, 동률 시 표준 경쟁 순위 1·1·3 부여)
+    function computeWeeklyRankings(members, cps, logs) {
+      const rankByWeekAndMember = {};
+      cps.forEach(cp => {
+        const entries = members.map(m => ({
+          memberId: m.id,
+          dist: logs.reduce((s, l) => (l.memberId === m.id && l.weekId === cp.id ? s + (Number(l.distance) || 0) : s), 0)
+        })).filter(e => e.dist > 0.0001)
+          .sort((a, b) => b.dist - a.dist);
+
+        const weekMap = {};
+        let currentRank = 0;
+        entries.forEach((entry, idx) => {
+          if (idx === 0 || Math.abs(entry.dist - entries[idx - 1].dist) > 0.001) {
+            currentRank = idx + 1;
+          }
+          if (currentRank <= 3) {
+            weekMap[entry.memberId] = { rank: currentRank, dist: entry.dist };
+          }
+        });
+        rankByWeekAndMember[cp.id] = weekMap;
+      });
+      return rankByWeekAndMember;
+    }
+
+    // 메달 클릭(모바일 터치 포함) 시 상세 토스트 안내
+    function showMedalDetail(msg, emoji) {
+      if (msg) showToast(msg, emoji || '🏅');
+    }
+
+    // 현재 최장 거리 1위 러너용 CHAMPION 왕관 SVG (첨부 픽셀아트 이미지 모티프 반영)
+    function buildLeaderCrownSvg(memberName, memberId, scopeLabel) {
+      const safeId = String(memberId || 'x').replace(/[^a-zA-Z0-9_]/g, '');
+      const goldId = `cr_g_${safeId}`;
+      const bandId = `cr_b_${safeId}`;
+      const glowId = `cr_gl_${safeId}`;
+      const redRibId = `cr_rr_${safeId}`;
+      return `
+        <svg viewBox="0 0 128 84"
+          class="leader-crown w-[86px] h-[56px] sm:w-[96px] sm:h-[63px] absolute -top-[40px] sm:-top-[45px] left-1/2 pointer-events-none z-30 drop-shadow-[0_4px_8px_rgba(120,53,15,0.48)]"
+          role="img" aria-label="${escapeHtml(memberName)} ${escapeHtml(scopeLabel)} 현재 1위 CHAMPION 왕관">
+          <title>${escapeHtml(memberName)} · ${escapeHtml(scopeLabel)} 현재 1위 (CHAMPION)</title>
+          <defs>
+            <linearGradient id="${goldId}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#FEF9C3" />
+              <stop offset="30%" stop-color="#FACC15" />
+              <stop offset="72%" stop-color="#EAB308" />
+              <stop offset="100%" stop-color="#B45309" />
+            </linearGradient>
+            <linearGradient id="${bandId}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#B45309" />
+              <stop offset="22%" stop-color="#F59E0B" />
+              <stop offset="50%" stop-color="#FDE047" />
+              <stop offset="78%" stop-color="#F59E0B" />
+              <stop offset="100%" stop-color="#92400E" />
+            </linearGradient>
+            <radialGradient id="${glowId}" cx="50%" cy="42%" r="55%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+              <stop offset="65%" stop-color="#FEF08A" stop-opacity="0.72" />
+              <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.1" />
+            </radialGradient>
+            <linearGradient id="${redRibId}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#DC2626" />
+              <stop offset="34%" stop-color="#DC2626" />
+              <stop offset="38%" stop-color="#FDE047" />
+              <stop offset="62%" stop-color="#F59E0B" />
+              <stop offset="66%" stop-color="#DC2626" />
+              <stop offset="100%" stop-color="#991B1B" />
+            </linearGradient>
+          </defs>
+
+          <!-- 좌/우 뒷 리본 꼬리 (블루·화이트·레드) -->
+          <g>
+            <path d="M29 55 L14 75 L22 72 L24 79 L36 62 Z" fill="#1D4ED8" stroke="#172554" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M30 57 L18 73.5" stroke="#FFFFFF" stroke-width="2.1" />
+            <path d="M32 58 L21.5 73" stroke="#DC2626" stroke-width="1.9" />
+            <path d="M99 55 L114 75 L106 72 L104 79 L92 62 Z" fill="#1D4ED8" stroke="#172554" stroke-width="1.5" stroke-linejoin="round" />
+            <path d="M98 57 L110 73.5" stroke="#FFFFFF" stroke-width="2.1" />
+            <path d="M96 58 L106.5 73" stroke="#DC2626" stroke-width="1.9" />
+          </g>
+
+          <!-- 좌/우 물결 리본 (레드·골드) -->
+          <path d="M27 48 C18 45, 11 49, 4 56 L11 58 L6 64 C14 60, 21 57, 29 56 Z" fill="url(#${redRibId})" stroke="#5C1A12" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M101 48 C110 45, 117 49, 124 56 L117 58 L122 64 C114 60, 107 57, 99 56 Z" fill="url(#${redRibId})" stroke="#5C1A12" stroke-width="1.5" stroke-linejoin="round" />
+
+          <!-- 왕관 안쪽 깊이감 스파이크 -->
+          <path d="M28 52 L24 27 L41 37 L47 22 L56 35 L64 25 L72 35 L81 22 L87 37 L104 27 L100 52 Z"
+            fill="#92400E" stroke="#5A2A08" stroke-width="1.4" stroke-linejoin="round" />
+
+          <!-- 메인 황금 왕관 바디 (5봉우리 + 중앙 챔피언 아치) -->
+          <path d="M26 57 L16 25 L34 39 L38 18 L50 36 L64 8 L78 36 L90 18 L94 39 L112 25 L102 57 Q64 67 26 57 Z"
+            fill="url(#${goldId})" stroke="#5C2E09" stroke-width="1.8" stroke-linejoin="round" />
+
+          <!-- 좌/우 및 중앙 날개 장식 -->
+          <path d="M32 23 L38 16 L44 23 L41 26 L38 23 L35 26 Z" fill="#FEF08A" stroke="#78350F" stroke-width="1" stroke-linejoin="round" />
+          <path d="M84 23 L90 16 L96 23 L93 26 L90 23 L87 26 Z" fill="#FEF08A" stroke="#78350F" stroke-width="1" stroke-linejoin="round" />
+          <path d="M57 17 L64 7 L71 17 L67 20 L64 16 L61 20 Z" fill="#FEF9C3" stroke="#78350F" stroke-width="1.1" stroke-linejoin="round" />
+
+          <!-- 중앙 후광 아치 & 트랙 라인 -->
+          <path d="M47 52 Q48 31 64 23 Q80 31 81 52 Z" fill="url(#${glowId})" />
+          <path d="M54 51 L62 44 M64 52 L67 44 M73 51 L71 44" stroke="#B45309" stroke-opacity="0.45" stroke-width="1.1" stroke-linecap="round" />
+
+          <!-- 중앙 러너 피니시 테이프 실루엣 -->
+          <g fill="#B45309" stroke="#5C2E09" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round">
+            <circle cx="65.5" cy="31.8" r="2.3" fill="#FEF08A" />
+            <path d="M64 34.5 L68 38 L66.5 43 L70.5 48 L68 49.2 L64 44.5 L60.5 49 L58.5 47.6 L62.2 42.6 L60.6 38.2 Z" fill="#F59E0B" />
+            <path d="M61.5 37 L56 39.5 M66.5 36.8 L72 35" stroke="#5C2E09" stroke-width="1.6" />
+            <!-- 피니시 테이프 -->
+            <path d="M55 40.5 Q62 39 70 40.5" fill="none" stroke="#FEF9C3" stroke-width="1.6" />
+          </g>
+
+          <!-- 중앙 월계수 화환 -->
+          <path d="M52 48 Q48 40 53 31" fill="none" stroke="#92400E" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2.2" />
+          <path d="M76 48 Q80 40 75 31" fill="none" stroke="#92400E" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2.2" />
+
+          <!-- 상단 별 장식 -->
+          <polygon points="64,21.5 65.2,24 67.8,24.3 65.8,26.1 66.3,28.7 64,27.3 61.7,28.7 62.2,26.1 60.2,24.3 62.8,24" fill="#FEF08A" stroke="#92400E" stroke-width="0.7" />
+          <polygon points="39,37 40,39.2 42.3,39.5 40.6,41.1 41,43.4 39,42.2 37,43.4 37.4,41.1 35.7,39.5 38,39.2" fill="#FEF08A" stroke="#92400E" stroke-width="0.7" />
+          <polygon points="89,37 90,39.2 92.3,39.5 90.6,41.1 91,43.4 89,42.2 87,43.4 87.4,41.1 85.7,39.5 88,39.2" fill="#FEF08A" stroke="#92400E" stroke-width="0.7" />
+
+          <!-- 하단 황금 밴드 -->
+          <path d="M26 50.5 Q64 60 102 50.5 L101 59.5 Q64 69 27 59.5 Z" fill="url(#${bandId})" stroke="#5C2E09" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M26.5 53 Q64 62 101.5 53" fill="none" stroke="#FEF9C3" stroke-opacity="0.7" stroke-width="0.9" />
+          <path d="M27.5 57.5 Q64 66.5 100.5 57.5" fill="none" stroke="#78350F" stroke-opacity="0.45" stroke-width="0.9" />
+          <!-- 밴드 위 월계수 잎 문양 -->
+          <path d="M35 55.2 Q43 57.4 51 58.6" fill="none" stroke="#78350F" stroke-width="1.7" stroke-dasharray="2.6 2.1" stroke-linecap="round" />
+          <path d="M77 58.6 Q85 57.4 93 55.2" fill="none" stroke="#78350F" stroke-width="1.7" stroke-dasharray="2.6 2.1" stroke-linecap="round" />
+
+          <!-- 보석 장식 (루비 레드 · 사파이어 블루) -->
+          <circle cx="39" cy="46.2" r="2.7" fill="#DC2626" stroke="#7F1D1D" stroke-width="0.9" />
+          <circle cx="38.2" cy="45.3" r="0.8" fill="#FECACA" />
+          <circle cx="89" cy="46.2" r="2.7" fill="#DC2626" stroke="#7F1D1D" stroke-width="0.9" />
+          <circle cx="88.2" cy="45.3" r="0.8" fill="#FECACA" />
+          <circle cx="29" cy="55.3" r="2.2" fill="#2563EB" stroke="#1E3A8A" stroke-width="0.8" />
+          <circle cx="99" cy="55.3" r="2.2" fill="#2563EB" stroke="#1E3A8A" stroke-width="0.8" />
+          <circle cx="48" cy="46.5" r="1.7" fill="#3B82F6" stroke="#1E3A8A" stroke-width="0.7" />
+          <circle cx="80" cy="46.5" r="1.7" fill="#3B82F6" stroke="#1E3A8A" stroke-width="0.7" />
+
+          <!-- 하단 CHAMPION 리본 배너 -->
+          <path d="M39 62.5 L45 64.5 L44 70.5 L38 68.5 L40.5 65.5 Z" fill="#D97706" stroke="#5C2E09" stroke-width="1" stroke-linejoin="round" />
+          <path d="M89 62.5 L83 64.5 L84 70.5 L90 68.5 L87.5 65.5 Z" fill="#D97706" stroke="#5C2E09" stroke-width="1" stroke-linejoin="round" />
+          <path d="M43 60.5 Q64 66 85 60.5 L84 69 Q64 74.5 44 69 Z" fill="#FCD34D" stroke="#5C2E09" stroke-width="1.3" stroke-linejoin="round" />
+          <text x="64" y="68.8" text-anchor="middle" fill="#632E08" font-family="Inter, 'Noto Sans KR', sans-serif" font-size="7.1" font-weight="900" letter-spacing="0.35">CHAMPION</text>
+
+          <!-- 반짝이는 픽셀 4각 스파클 -->
+          <path class="crown-sparkle" style="animation-delay:0s;" d="M16 17 L17.1 21 L21 22 L17.1 23 L16 27 L14.9 23 L11 22 L14.9 21 Z" fill="#FFFBEB" />
+          <path class="crown-sparkle" style="animation-delay:0.6s;" d="M58 10 L58.9 13 L62 14 L58.9 15 L58 18 L57.1 15 L54 14 L57.1 13 Z" fill="#FEF9C3" />
+          <path class="crown-sparkle" style="animation-delay:1.1s;" d="M112 17 L113.1 21 L117 22 L113.1 23 L112 27 L110.9 23 L107 22 L110.9 21 Z" fill="#FFFBEB" />
+          <path class="crown-sparkle" style="animation-delay:0.35s;" d="M77 16 L77.7 18.2 L80 19 L77.7 19.8 L77 22 L76.3 19.8 L74 19 L76.3 18.2 Z" fill="#FEF08A" />
+        </svg>
+      `;
+    }
+
+    // 주간 1·2·3위 금·은·동 피니셔 메달 배지 SVG (첨부 픽셀아트 이미지 디자인 반영)
+    function buildRankMedalHtml(info, idx, memberId, isActiveWeek) {
+      const rankThemes = {
+        1: {
+          rankName: '금메달',
+          shortLabel: '금',
+          emoji: '🥇',
+          ribOuter: '#DC2626',
+          ribEdge: '#7F1D1D',
+          ribInner: '#FFFFFF',
+          ribCenter: '#FACC15',
+          mLight: '#FEF08A',
+          mMid: '#F59E0B',
+          mDark: '#B45309',
+          mStroke: '#78350F',
+          dishLight: '#FFF7C2',
+          dishMid: '#FBBF24',
+          dishDark: '#C2740A',
+          textFill: '#6B340B',
+          runnerFill: '#92400E',
+          pillCls: 'bg-amber-50/[0.96] border-amber-300 text-amber-800'
+        },
+        2: {
+          rankName: '은메달',
+          shortLabel: '은',
+          emoji: '🥈',
+          ribOuter: '#1E3A8A',
+          ribEdge: '#172554',
+          ribInner: '#BFDBFE',
+          ribCenter: '#FFFFFF',
+          mLight: '#F8FAFC',
+          mMid: '#CBD5E1',
+          mDark: '#64748B',
+          mStroke: '#334155',
+          dishLight: '#FFFFFF',
+          dishMid: '#E2E8F0',
+          dishDark: '#94A3B8',
+          textFill: '#1E293B',
+          runnerFill: '#475569',
+          pillCls: 'bg-slate-50/[0.96] border-slate-300 text-slate-700'
+        },
+        3: {
+          rankName: '동메달',
+          shortLabel: '동',
+          emoji: '🥉',
+          ribOuter: '#166534',
+          ribEdge: '#052E16',
+          ribInner: '#15803D',
+          ribCenter: '#F59E0B',
+          mLight: '#FED7AA',
+          mMid: '#CD7F32',
+          mDark: '#8A4016',
+          mStroke: '#54250C',
+          dishLight: '#FFE4C4',
+          dishMid: '#D98A4E',
+          dishDark: '#9A481E',
+          textFill: '#4A1D08',
+          runnerFill: '#6E2E0E',
+          pillCls: 'bg-orange-50/[0.96] border-orange-300 text-orange-800'
+        }
+      };
+
+      const th = rankThemes[info.rank] || rankThemes[3];
+      const safeMember = String(memberId || 'm').replace(/[^a-zA-Z0-9_]/g, '');
+      const safeWeek = String(info.id || 'w').replace(/[^a-zA-Z0-9_]/g, '');
+      const uid = `md_${safeMember}_${safeWeek}_r${info.rank}_${idx}`;
+      const statusWord = info.settled ? '확정' : '현재';
+      const tooltip = `${info.label} ${statusWord} ${info.rank}위 · ${th.rankName} (${info.dist.toFixed(1)}km)`;
+
+      return `
+        <button type="button"
+          data-medal-msg="${escapeHtml(tooltip)}"
+          data-medal-emoji="${th.emoji}"
+          onclick="showMedalDetail(this.dataset.medalMsg, this.dataset.medalEmoji)"
+          title="${escapeHtml(tooltip)}"
+          class="medal-badge ${isActiveWeek ? 'medal-active-week' : ''} flex flex-col items-center focus:outline-none cursor-pointer">
+          <svg viewBox="0 0 64 82" class="w-10 h-[51px] sm:w-[44px] sm:h-[56px] drop-shadow-sm" aria-label="${escapeHtml(tooltip)}">
+            <defs>
+              <linearGradient id="${uid}_rim" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${th.mLight}" />
+                <stop offset="48%" stop-color="${th.mMid}" />
+                <stop offset="100%" stop-color="${th.mDark}" />
+              </linearGradient>
+              <radialGradient id="${uid}_dish" cx="42%" cy="38%" r="60%">
+                <stop offset="0%" stop-color="${th.dishLight}" />
+                <stop offset="65%" stop-color="${th.dishMid}" />
+                <stop offset="100%" stop-color="${th.dishDark}" />
+              </radialGradient>
+              <path id="${uid}_arc" d="M 13.5 52 A 18.5 18.5 0 1 1 50.5 52" fill="none" />
+            </defs>
+
+            <!-- 리본 (금: 빨강+금 / 은: 네이비+화이트 / 동: 초록+브론즈) -->
+            <g stroke="${th.ribEdge}" stroke-width="1.2" stroke-linejoin="round">
+              <!-- 좌측 리본 -->
+              <polygon points="8,0 24,0 35,28 21,28" fill="${th.ribOuter}" />
+              <polygon points="12.5,0 19.5,0 30,28 24.8,28" fill="${th.ribInner}" stroke="none" />
+              <polygon points="14,0 18,0 28.5,28 26.2,28" fill="${th.ribCenter}" stroke="none" />
+              <!-- 우측 리본 -->
+              <polygon points="56,0 40,0 29,28 43,28" fill="${th.ribOuter}" />
+              <polygon points="51.5,0 44.5,0 34,28 39.2,28" fill="${th.ribInner}" stroke="none" />
+              <polygon points="50,0 46,0 35.5,28 37.8,28" fill="${th.ribCenter}" stroke="none" />
+            </g>
+
+            <!-- 메달 고리 브래킷 -->
+            <path d="M22 25.5 H42 V32 H38.5 V29 H25.5 V32 H22 Z" fill="url(#${uid}_rim)" stroke="${th.mStroke}" stroke-width="1.4" stroke-linejoin="round" />
+
+            <!-- 메달 외곽 원판 -->
+            <circle cx="32" cy="53" r="24" fill="url(#${uid}_rim)" stroke="${th.mStroke}" stroke-width="1.8" />
+            <circle cx="32" cy="53" r="21" fill="none" stroke="${th.mLight}" stroke-opacity="0.7" stroke-width="1" />
+            <!-- 중앙 움푹한 접시 영역 -->
+            <circle cx="32" cy="53" r="15.2" fill="url(#${uid}_dish)" stroke="${th.mStroke}" stroke-width="1.2" />
+
+            <!-- 상단 곡선 FINISHER 문구 -->
+            <text fill="${th.textFill}" font-family="Inter, sans-serif" font-size="5.3" font-weight="900" letter-spacing="0.35">
+              <textPath href="#${uid}_arc" startOffset="50%" text-anchor="middle">FINISHER</textPath>
+            </text>
+
+            <!-- 트랙 라인 & 미니 러너 실루엣 -->
+            <path d="M20 62 L29 55 M31 65 L35 55 M40 62 L39 56" stroke="${th.mStroke}" stroke-opacity="0.35" stroke-width="1" />
+            <circle cx="31.5" cy="44.2" r="2.1" fill="${th.runnerFill}" />
+            <path d="M29.8 46.8 L33 50 L31.2 54.8 L35 59.8 L32.6 61 L29 56.2 L25.8 60.4 L23.8 59.2 L27.2 54.5 L25.8 50.4 Z" fill="${th.runnerFill}" />
+            <path d="M26.5 49 L22 51.5 M31.5 48.8 L36.5 47" stroke="${th.runnerFill}" stroke-width="1.8" stroke-linecap="round" />
+            <!-- 피니시 테이프 -->
+            <path d="M21 51 Q28 49.5 34.5 51.2" fill="none" stroke="${th.mLight}" stroke-width="1.4" stroke-linecap="round" />
+            <!-- 미니 날개 달린 러닝화 포인트 -->
+            <path d="M36.5 56.5 Q40 53.5 43.2 56.2 L42.5 58.6 H36 Z" fill="${th.mLight}" stroke="${th.mStroke}" stroke-width="0.7" />
+
+            <!-- 좌/우 월계수 가지 -->
+            <path d="M21 63 Q14.5 54 19 44" fill="none" stroke="${th.mStroke}" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="2.4 2" stroke-linecap="round" />
+            <path d="M43 63 Q49.5 54 45 44" fill="none" stroke="${th.mStroke}" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="2.4 2" stroke-linecap="round" />
+
+            <!-- 하단 RUN 문구 -->
+            <text x="32" y="72.5" text-anchor="middle" fill="${th.textFill}" font-family="Inter, sans-serif" font-size="6.1" font-weight="900" letter-spacing="0.45">RUN</text>
+            <circle cx="20.5" cy="70.2" r="1.1" fill="${th.mLight}" stroke="${th.mStroke}" stroke-width="0.5" />
+            <circle cx="43.5" cy="70.2" r="1.1" fill="${th.mLight}" stroke="${th.mStroke}" stroke-width="0.5" />
+
+            <!-- 테두리 반짝임 스파클 -->
+            <path d="M12.5 39 L13.4 42.2 L16.5 43 L13.4 43.8 L12.5 47 L11.6 43.8 L8.5 43 L11.6 42.2 Z" fill="#FFFFFF" opacity="0.92" />
+            <path d="M51 39.5 L51.7 42 L54 42.6 L51.7 43.2 L51 45.7 L50.3 43.2 L48 42.6 L50.3 42 Z" fill="#FFFFFF" opacity="0.86" />
+          </svg>
+          <span class="px-1.5 -mt-1 rounded-md border text-[9px] font-extrabold leading-tight shadow-sm whitespace-nowrap ${th.pillCls}">
+            ${escapeHtml(info.label)} ${th.shortLabel}
+          </span>
+        </button>
+      `;
+    }
+
     function renderMembersGrid() {
       const grid = document.getElementById('members-grid');
       if (!grid) return;
@@ -2643,30 +3522,66 @@
         return;
       }
 
-      grid.innerHTML = members.map(m => {
+      // 주차별 1·2·3위 금·은·동 순위 집계
+      const weeklyRankings = computeWeeklyRankings(members, cps, logs);
+
+      // 현재 보고 있는 탭 기준(전체 누적 또는 선택 주차) 최장 거리 계산
+      const activeWeekObj = cps.find(c => c.id === selectedWeekId);
+      const leaderScopeLabel = selectedWeekId === 'all' ? '전체 누적' : (activeWeekObj?.label || '해당 주차');
+      const memberDisplayDists = members.map(m => {
+        if (selectedWeekId === 'all') {
+          return logs.reduce((s, l) => (l.memberId === m.id ? s + (Number(l.distance) || 0) : s), 0);
+        }
+        return logs.reduce((s, l) => (l.memberId === m.id && l.weekId === selectedWeekId ? s + (Number(l.distance) || 0) : s), 0);
+      });
+      const maxDisplayDist = Math.max(0, ...memberDisplayDists);
+
+      grid.innerHTML = members.map((m, mArrIdx) => {
         const color = getMemberColor(m.colorIdx);
         const target = Number(m.weeklyTarget) || 0;
         const crop = normalizeCrop(m.avatarCrop);
         const hasAvatar = Boolean(m.avatar);
-
-        let displayDist = 0;
-        let displayTarget = 0;
-        if (selectedWeekId === 'all') {
-          displayDist = logs.reduce((s, l) => (l.memberId === m.id ? s + (Number(l.distance) || 0) : s), 0);
-          displayTarget = target * cps.length;
-        } else {
-          displayDist = logs.reduce((s, l) => (l.memberId === m.id && l.weekId === selectedWeekId ? s + (Number(l.distance) || 0) : s), 0);
-          displayTarget = target;
-        }
+        const displayDist = memberDisplayDists[mArrIdx];
+        const displayTarget = selectedWeekId === 'all' ? target * cps.length : target;
+        const isLeader = maxDisplayDist > 0 && Math.abs(displayDist - maxDisplayDist) < 0.001;
 
         const pct = displayTarget > 0 ? Math.min(100, Math.round((displayDist / displayTarget) * 100)) : 0;
         const isDone = displayTarget > 0 && displayDist >= displayTarget;
         let myPenalty = 0;
+        const rankMedals = [];
+        let goldCount = 0;
+        let silverCount = 0;
+        let bronzeCount = 0;
 
         const weekBoxes = cps.map(cp => {
           const wDist = logs.reduce((s, l) => (l.memberId === m.id && l.weekId === cp.id ? s + (Number(l.distance) || 0) : s), 0);
           const wDone = target > 0 && wDist >= target;
+          const wRankInfo = weeklyRankings[cp.id]?.[m.id] || null;
+
+          if (wRankInfo) {
+            rankMedals.push({
+              id: cp.id,
+              label: cp.label,
+              rank: wRankInfo.rank,
+              dist: wRankInfo.dist,
+              settled: cp.settled
+            });
+            if (wRankInfo.rank === 1) goldCount++;
+            else if (wRankInfo.rank === 2) silverCount++;
+            else if (wRankInfo.rank === 3) bronzeCount++;
+          }
+
           if (cp.settled && target > 0 && !wDone) myPenalty += penaltyUnit;
+
+          const wRankText = wRankInfo
+            ? (wRankInfo.rank === 1 ? '🥇1위' : wRankInfo.rank === 2 ? '🥈2위' : '🥉3위')
+            : '';
+          const wRankCls = wRankInfo
+            ? (wRankInfo.rank === 1 ? 'text-amber-700' : wRankInfo.rank === 2 ? 'text-slate-600' : 'text-orange-700')
+            : '';
+          const wStatusText = target <= 0 ? '자유' : wDone ? '달성' : cp.settled ? '미달' : '진행';
+          const wStatusCls = wDone ? 'text-emerald-600' : cp.settled && target > 0 ? 'text-rose-500' : 'text-slate-400';
+
           return `
             <div class="rounded-xl p-2 border backdrop-blur-[2px] ${
               wDone
@@ -2675,72 +3590,119 @@
                   ? 'bg-rose-50/[0.92] border-rose-200'
                   : 'bg-white/[0.88] border-slate-200/80'
             }">
-              <div class="flex items-center justify-between text-[10px] font-bold">
-                <span class="text-slate-500">${escapeHtml(cp.label)}</span>
-                <span class="${wDone ? 'text-emerald-600' : cp.settled && target > 0 ? 'text-rose-500' : 'text-slate-400'}">
-                  ${target <= 0 ? '자유' : wDone ? '달성' : cp.settled ? '미달' : '진행'}
-                </span>
+              <div class="flex items-center justify-between text-[9.5px] font-bold gap-0.5">
+                <span class="text-slate-500 truncate">${escapeHtml(cp.label)}</span>
+                ${wRankText
+                  ? `<span class="${wRankCls} shrink-0">${wRankText}</span>`
+                  : `<span class="${wStatusCls} shrink-0">${wStatusText}</span>`}
               </div>
-              <span class="block font-num text-xs font-extrabold text-ink tabular-nums mt-0.5">${wDist.toFixed(1)} km</span>
+              <div class="flex items-baseline justify-between gap-0.5 mt-0.5">
+                <span class="font-num text-xs font-extrabold text-ink tabular-nums">${wDist.toFixed(1)}<span class="text-[9px] font-bold text-slate-500 ml-0.5">km</span></span>
+                ${wRankText ? `<span class="text-[9px] font-bold ${wStatusCls} shrink-0">${wStatusText}</span>` : ''}
+              </div>
             </div>
           `;
         }).join('');
 
+        const medalTallyParts = [];
+        if (goldCount > 0) medalTallyParts.push(`🥇${goldCount}`);
+        if (silverCount > 0) medalTallyParts.push(`🥈${silverCount}`);
+        if (bronzeCount > 0) medalTallyParts.push(`🥉${bronzeCount}`);
+        const statusText = (m.status || '').trim();
+
         return `
-          <article class="relative bg-white rounded-3xl p-5 border border-slate-200/80 shadow-card overflow-hidden flex flex-col justify-between gap-4">
+          <article class="relative bg-white rounded-3xl px-4 pb-5 pt-12 sm:pt-[54px] border ${
+            isLeader
+              ? 'border-amber-300 ring-2 ring-amber-200/80 shadow-[0_14px_34px_-12px_rgba(245,158,11,0.38)]'
+              : 'border-slate-200/80 shadow-card'
+          } flex flex-col justify-between gap-4">
             ${hasAvatar ? `
-              <img src="${escapeHtml(m.avatar)}" alt="" aria-hidden="true"
-                class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
-                style="${buildAvatarImageStyle(crop)}" />
-              <div class="absolute inset-0 pointer-events-none" style="${buildCardVeilStyle(crop.opacity)}"></div>
+              <div class="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
+                <img src="${escapeHtml(m.avatar)}" alt="" aria-hidden="true"
+                  class="absolute inset-0 w-full h-full object-cover select-none"
+                  style="${buildAvatarImageStyle(crop)}" />
+                <div class="absolute inset-0" style="${buildCardVeilStyle(crop.opacity)}"></div>
+              </div>
             ` : ''}
 
-            <div class="relative z-10 space-y-4">
-              <!-- 상단 프로필 & 이름 -->
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
+            <div class="relative z-10 space-y-3.5">
+              <!-- 상단 행: 좌측 원형 프로필(1위 CHAMPION 왕관 + 발광 효과) + 우상단(주간 1·2·3위 금·은·동 메달 랙) -->
+              <div class="flex items-start justify-between gap-2.5">
+                <div class="relative shrink-0 w-16 h-16 sm:w-[72px] sm:h-[72px]">
+                  ${isLeader ? `
+                    <div class="leader-aura-bg absolute -inset-3 rounded-full pointer-events-none z-0"></div>
+                    <div class="leader-ring-spinner absolute -inset-[3.5px] rounded-full pointer-events-none z-0"></div>
+                    <span class="crown-sparkle absolute -left-2.5 top-2.5 text-amber-300 text-xs pointer-events-none z-20 drop-shadow-[0_0_5px_rgba(251,191,36,0.95)]" style="animation-delay:0.25s;">✦</span>
+                    <span class="crown-sparkle absolute -right-2 top-3.5 text-yellow-200 text-[11px] pointer-events-none z-20 drop-shadow-[0_0_5px_rgba(251,191,36,0.95)]" style="animation-delay:1.05s;">✦</span>
+                    ${buildLeaderCrownSvg(m.name, m.id, leaderScopeLabel)}
+                  ` : ''}
                   <button type="button" onclick="onAvatarButtonClick('${m.id}')" title="${hasAvatar ? '사진 위치·선명도 조정' : '프로필 사진 등록'}"
-                    class="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border-[3px] border-white ring-2 ${color.ring} shadow-md shrink-0 flex items-center justify-center ${color.softBg} ${color.text} text-xl font-extrabold hover:scale-105 transition">
+                    class="relative z-10 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border-[3px] border-white ${
+                      isLeader
+                        ? 'shadow-[0_0_18px_rgba(250,204,21,0.75),0_0_8px_rgba(255,255,255,0.9)]'
+                        : `ring-2 ${color.ring} shadow-md`
+                    } flex items-center justify-center ${color.softBg} ${color.text} text-xl font-extrabold hover:scale-105 transition">
                     ${hasAvatar
                       ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)} 프로필" class="w-full h-full object-cover pointer-events-none" style="${buildAvatarImageStyle(crop)}" />`
                       : `<span>${escapeHtml(m.name.slice(0, 1))}</span>`}
+                    ${isLeader ? `<span class="leader-light-sweep absolute inset-0 pointer-events-none"></span>` : ''}
                     <span class="absolute bottom-0 inset-x-0 bg-slate-900/55 text-white text-[9px] font-bold py-0.5 leading-none">${hasAvatar ? '조정' : '📷'}</span>
                   </button>
-
-                  <div class="min-w-0">
-                    <h3 class="font-title text-xl text-ink truncate runner-text-halo">${escapeHtml(m.name)}</h3>
-                    <p class="text-[11px] font-bold text-slate-600 runner-text-halo">
-                      ${target > 0 ? `주간 목표 ${target}km` : '목표 미설정'}
-                    </p>
-                    <div class="flex flex-wrap items-center gap-1 mt-1.5">
-                      <button type="button" onclick="openMemberModal('${m.id}')"
-                        class="btn-tap px-2 py-0.5 rounded-lg bg-white/[0.92] hover:bg-white border border-slate-200/90 text-[10px] font-bold text-slate-700 shadow-sm">
-                        ✏️ 수정
-                      </button>
-                      ${hasAvatar ? `
-                        <button type="button" onclick="openCropModalForMember('${m.id}')"
-                          class="btn-tap px-2 py-0.5 rounded-lg bg-white/[0.92] hover:bg-white border border-violet-200 text-[10px] font-bold text-violet-700 shadow-sm">
-                          📐 위치
-                        </button>
-                      ` : `
-                        <button type="button" onclick="triggerQuickAvatarUpload('${m.id}')"
-                          class="btn-tap px-2 py-0.5 rounded-lg bg-white/[0.92] hover:bg-white border border-slate-200 text-[10px] font-bold text-slate-600 shadow-sm">
-                          📷 사진
-                        </button>
-                      `}
-                    </div>
-                  </div>
                 </div>
 
-                ${myPenalty > 0 ? `
-                  <span class="px-2 py-1 rounded-xl bg-rose-500 text-white font-num text-[10px] font-extrabold shadow-sm shrink-0">
-                    +${formatWon(myPenalty)}
-                  </span>
-                ` : isDone ? `
-                  <span class="px-2 py-1 rounded-xl bg-emerald-500 text-white text-[10px] font-extrabold shadow-sm shrink-0">
-                    달성 🎉
-                  </span>
-                ` : ''}
+                <!-- 우상단 빈공간: 주간 1·2·3위 금·은·동 메달 랙 + 추가금 + 관리 버튼 -->
+                <div class="flex-1 min-w-0 flex flex-col items-end justify-between gap-1.5 min-h-[64px] sm:min-h-[72px]">
+                  <div class="flex flex-wrap items-start justify-end gap-1" aria-label="주간 순위 메달 ${rankMedals.length}개">
+                    ${rankMedals.map((rm, rmIdx) => buildRankMedalHtml(rm, rmIdx, m.id, selectedWeekId === rm.id)).join('')}
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-end gap-1 mt-auto">
+                    ${myPenalty > 0 ? `
+                      <span class="px-2 py-0.5 rounded-lg bg-rose-500 text-white font-num text-[10px] font-extrabold shadow-sm shrink-0">
+                        +${formatWon(myPenalty)}
+                      </span>
+                    ` : ''}
+                    <button type="button" onclick="openMemberModal('${m.id}')"
+                      class="btn-tap px-2 py-0.5 rounded-lg bg-white/[0.92] hover:bg-white border border-slate-200/90 text-[10px] font-bold text-slate-700 shadow-sm">
+                      ✏️ 수정
+                    </button>
+                    ${hasAvatar ? `
+                      <button type="button" onclick="openCropModalForMember('${m.id}')"
+                        class="btn-tap px-2 py-0.5 rounded-lg bg-white/[0.92] hover:bg-white border border-violet-200 text-[10px] font-bold text-violet-700 shadow-sm">
+                        📐 위치
+                      </button>
+                    ` : `
+                      <button type="button" onclick="triggerQuickAvatarUpload('${m.id}')"
+                        class="btn-tap px-2 py-0.5 rounded-lg bg-white/[0.92] hover:bg-white border border-slate-200 text-[10px] font-bold text-slate-600 shadow-sm">
+                        📷 사진
+                      </button>
+                    `}
+                  </div>
+                </div>
+              </div>
+
+              <!-- 이름 + 상태창(기분 말풍선) + 순위/메달 요약 -->
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="font-title text-xl text-ink leading-tight runner-text-halo">${escapeHtml(m.name)}</h3>
+                  <button type="button" onclick="openStatusModal('${m.id}')" title="클릭하여 상태 메시지 변경"
+                    class="status-bubble inline-flex items-center gap-1 max-w-full px-2.5 py-0.5 rounded-full text-[11px] leading-snug shadow-sm ${
+                      statusText
+                        ? 'bg-white/[0.95] border border-emerald-200 text-slate-700 font-bold hover:border-emerald-400'
+                        : 'bg-white/[0.82] border border-dashed border-slate-300 text-slate-400 font-semibold hover:text-emerald-600 hover:border-emerald-300'
+                    }">
+                    ${statusText
+                      ? `<span class="truncate max-w-[165px]">${escapeHtml(statusText)}</span>`
+                      : `<span>+ 상태</span>`}
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <p class="text-[11px] font-bold text-slate-600 runner-text-halo">
+                    ${target > 0 ? `주간 목표 ${target}km` : '목표 미설정'}
+                  </p>
+                  ${isLeader ? `<span class="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-100 to-yellow-100 border border-amber-300 text-amber-900 text-[9px] font-extrabold leading-none shadow-sm">👑 현재 1위</span>` : ''}
+                  ${medalTallyParts.length > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-white/[0.92] border border-amber-200 text-slate-700 font-num text-[9px] font-extrabold leading-none shadow-sm">${medalTallyParts.join(' ')}</span>` : ''}
+                </div>
               </div>
 
               <!-- 진행률 영역 -->
@@ -2755,7 +3717,7 @@
                   </span>
                 </div>
                 <div class="w-full h-2.5 rounded-full bg-white/[0.88] border border-slate-200/70 overflow-hidden shadow-inner">
-                  <div class="h-full rounded-full transition-all duration-500 ${color.bg}" style="width:${displayTarget > 0 ? pct : 0}%;"></div>
+                  <div class="h-full rounded-full transition-all duration-500 ${isLeader ? 'bg-gradient-to-r from-amber-400 to-orange-500' : color.bg}" style="width:${displayTarget > 0 ? pct : 0}%;"></div>
                 </div>
               </div>
 
@@ -3881,6 +4843,7 @@
       const titleEl = document.getElementById('member-modal-title');
       const idInput = document.getElementById('member-id-input');
       const nameInput = document.getElementById('member-name-input');
+      const statusInput = document.getElementById('member-status-input');
       const targetInput = document.getElementById('member-target-input');
       const paidInput = document.getElementById('member-paid-input');
       const delZone = document.getElementById('member-delete-zone');
@@ -3896,6 +4859,7 @@
         titleEl.innerHTML = '<span>✏️</span> 참가자 정보 수정';
         idInput.value = m.id;
         nameInput.value = m.name;
+        if (statusInput) statusInput.value = m.status || '';
         targetInput.value = m.weeklyTarget || 0;
         paidInput.checked = Boolean(m.paidDeposit);
         memberModalSelectedColorIdx = m.colorIdx || 0;
@@ -3906,6 +4870,7 @@
         titleEl.innerHTML = '<span>👤</span> 참가자 추가';
         idInput.value = '';
         nameInput.value = '';
+        if (statusInput) statusInput.value = '';
         targetInput.value = 20;
         paidInput.checked = false;
         memberModalSelectedColorIdx = appState.members.length % MEMBER_COLORS.length;
@@ -3952,6 +4917,7 @@
       e.preventDefault();
       const id = document.getElementById('member-id-input').value;
       const name = document.getElementById('member-name-input').value.trim();
+      const status = (document.getElementById('member-status-input')?.value || '').trim().slice(0, 22);
       const weeklyTarget = Math.max(0, parseFloat(document.getElementById('member-target-input').value) || 0);
       const paidDeposit = document.getElementById('member-paid-input').checked;
       if (!name) return;
@@ -3960,6 +4926,7 @@
         const m = appState.members.find(x => x.id === id);
         if (m) {
           m.name = name;
+          m.status = status;
           m.weeklyTarget = weeklyTarget;
           m.paidDeposit = paidDeposit;
           m.colorIdx = memberModalSelectedColorIdx;
@@ -3971,6 +4938,7 @@
         appState.members.push({
           id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
           name,
+          status,
           weeklyTarget,
           paidDeposit,
           colorIdx: memberModalSelectedColorIdx,
@@ -4014,6 +4982,113 @@
       m.paidDeposit = !m.paidDeposit;
       persistState();
       showToast(`${m.name}님 선입금 상태: ${m.paidDeposit ? '완료 ✅' : '미입금'}`, m.paidDeposit ? '💰' : 'ℹ️');
+    }
+
+    // ==========================================
+    // 12.2 러너 상태창(프리셋 + 직접 입력) 모달
+    // ==========================================
+    function openStatusModal(memberId) {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      statusTargetMemberId = memberId;
+
+      const color = getMemberColor(m.colorIdx);
+      const crop = normalizeCrop(m.avatarCrop);
+      const avatarWrap = document.getElementById('status-modal-avatar');
+      const titleEl = document.getElementById('status-modal-title');
+      const idEl = document.getElementById('status-member-id');
+      const inputEl = document.getElementById('status-custom-input');
+      const clearBtn = document.getElementById('status-clear-btn');
+
+      if (avatarWrap) {
+        avatarWrap.className = `w-10 h-10 rounded-full ${color.softBg} ${color.text} border-2 border-white ring-1 ${color.ring} shadow-sm flex items-center justify-center text-sm font-extrabold overflow-hidden shrink-0`;
+        avatarWrap.innerHTML = m.avatar
+          ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" style="${buildAvatarImageStyle(crop)}" />`
+          : `<span>${escapeHtml(m.name.slice(0, 1))}</span>`;
+      }
+      if (titleEl) titleEl.textContent = `${m.name}님 상태창`;
+      if (idEl) idEl.value = m.id;
+      if (inputEl) inputEl.value = m.status || '';
+      clearBtn?.classList.toggle('hidden', !m.status);
+
+      renderStatusPresets();
+      updateStatusCharCount();
+
+      const modal = document.getElementById('status-modal');
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+      setTimeout(() => inputEl?.focus(), 60);
+    }
+
+    function closeStatusModal() {
+      statusTargetMemberId = null;
+      const modal = document.getElementById('status-modal');
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+    }
+
+    function renderStatusPresets() {
+      const wrap = document.getElementById('status-presets-grid');
+      const inputEl = document.getElementById('status-custom-input');
+      if (!wrap) return;
+      const curVal = (inputEl?.value || '').trim();
+
+      wrap.innerHTML = STATUS_PRESETS.map((p, idx) => {
+        const fullText = `${p.emoji} ${p.text}`;
+        const active = curVal === fullText || curVal === p.text;
+        return `
+          <button type="button" onclick="selectStatusPreset(${idx})"
+            class="btn-tap px-2.5 py-1.5 rounded-full text-xs font-bold border transition ${
+              active
+                ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
+                : 'bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700 border-slate-200 hover:border-emerald-200'
+            }">
+            ${p.emoji} ${escapeHtml(p.text)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectStatusPreset(idx) {
+      const preset = STATUS_PRESETS[idx];
+      const inputEl = document.getElementById('status-custom-input');
+      if (!preset || !inputEl) return;
+      inputEl.value = `${preset.emoji} ${preset.text}`.slice(0, 22);
+      renderStatusPresets();
+      updateStatusCharCount();
+    }
+
+    function updateStatusCharCount() {
+      const inputEl = document.getElementById('status-custom-input');
+      const countEl = document.getElementById('status-char-count');
+      const len = (inputEl?.value || '').length;
+      if (countEl) countEl.textContent = `${len} / 22`;
+      renderStatusPresets();
+    }
+
+    function submitStatusForm(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('status-member-id')?.value || statusTargetMemberId;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      const nextStatus = (document.getElementById('status-custom-input')?.value || '').trim().slice(0, 22);
+      m.status = nextStatus;
+      closeStatusModal();
+      persistState();
+      showToast(
+        nextStatus ? `${m.name}님 상태: "${nextStatus}"` : `${m.name}님 상태 메시지를 비웠어요.`,
+        nextStatus ? '💬' : '✨'
+      );
+    }
+
+    function clearMemberStatus() {
+      const memberId = document.getElementById('status-member-id')?.value || statusTargetMemberId;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.status = '';
+      closeStatusModal();
+      persistState();
+      showToast(`${m.name}님 상태 메시지를 지웠어요.`, '🗑️');
     }
 
     function onAvatarButtonClick(memberId) {
@@ -4381,7 +5456,7 @@
       showToast('그룹 제목·설명·회비 설정이 실시간 저장되었어요!', '💾');
     }
 
-    function switchToGroup(targetGroupId) {
+    function switchToGroup(targetGroupId, customToastMsg = null) {
       const safeId = sanitizeGroupId(targetGroupId) || DEFAULT_GROUP_ID;
       pendingDeleteGroupId = null;
       selectedWeekId = 'all';
@@ -4415,56 +5490,11 @@
         renderAll();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast(`${appState.config?.title || (safeId === DEFAULT_GROUP_ID ? '기본 그룹' : safeId)} 화면으로 전환했어요!`, '🗂️');
-    }
-
-    function copyGroupShareLink(groupId) {
-      const targetId = groupId || currentGroupId;
-      const includeAlbum = targetId === currentGroupId && activeMainView === 'album';
-      const url = buildGroupShareUrl(targetId, includeAlbum);
-      const name = groupsRegistry?.summaries?.[targetId]?.name || (targetId === currentGroupId ? appState.config?.title : targetId);
-      copyTextToClipboard(url, `[${name}] 전용 링크가 복사되었어요! 해당 단톡방에 공유하세요.`);
-    }
-
-    function copyShareLink() {
-      copyGroupShareLink(currentGroupId);
-    }
-
-    async function refreshAllGroupSummaries() {
-      if (!isCloudConnected || !fbDb) {
-        updateLocalRegistrySummary(currentGroupId, appState);
-        renderAdminGroupsHub();
-        showToast('로컬 캐시 기준으로 목록을 새로고침했어요.', 'ℹ️');
-        return;
-      }
-      isRefreshingRegistry = true;
-      renderAdminGroupsHub();
-      try {
-        const ids = new Set([DEFAULT_GROUP_ID, currentGroupId, ...Object.keys(groupsRegistry.summaries || {})]);
-        const freshSummaries = {};
-        await Promise.all([...ids].map(async (gid) => {
-          try {
-            const snap = await getDoc(doc(fbDb, FIRESTORE_COLLECTION, getGroupDocId(gid)));
-            if (snap.exists()) {
-              freshSummaries[gid] = buildGroupSummaryFromState(gid, normalizeState(snap.data()));
-            }
-          } catch (ex) {
-            console.warn(`그룹(${gid}) 현황 조회 실패:`, ex);
-          }
-        }));
-        groupsRegistry.summaries = freshSummaries;
-        saveLocalRegistry();
-        await setDoc(doc(fbDb, FIRESTORE_COLLECTION, REGISTRY_DOC_ID), {
-          summaries: freshSummaries,
-          updatedAt: Date.now()
-        }, { merge: true });
-        showToast(`전체 ${Object.keys(freshSummaries).length}개 그룹 현황을 최신으로 맞췄어요!`, '🔄');
-      } catch (err) {
-        console.error('그룹 현황 새로고침 오류:', err);
-        showToast('새로고침 중 오류가 발생했어요.', '⚠️');
-      } finally {
-        isRefreshingRegistry = false;
-        renderAdminGroupsHub();
+      if (customToastMsg !== false) {
+        showToast(
+          customToastMsg || `${appState.config?.title || (safeId === DEFAULT_GROUP_ID ? '기본 그룹' : safeId)} 화면으로 전환했어요!`,
+          '🗂️'
+        );
       }
     }
 
@@ -4602,8 +5632,7 @@
       if (!slug) {
         slug = `crew-${Date.now().toString(36).slice(-4)}${Math.random().toString(36).slice(2, 4)}`;
       }
-      const reserved = new Set([DEFAULT_GROUP_ID, FIRESTORE_DOC_ID, REGISTRY_DOC_ID]);
-      if (reserved.has(slug) || groupsRegistry.summaries?.[slug]) {
+      if (RESERVED_GROUP_SLUGS.has(slug) || groupsRegistry.summaries?.[slug]) {
         if (errEl) {
           errEl.textContent = '이미 사용 중이거나 예약된 링크 코드예요. 다른 영문 코드를 입력해 주세요.';
           errEl.classList.remove('hidden');
@@ -4617,6 +5646,7 @@
         weeklyTarget: Math.max(0, Number(r.weeklyTarget) || 0),
         paidDeposit: false,
         colorIdx: i % MEMBER_COLORS.length,
+        status: '',
         avatar: '',
         avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 }
       }));
@@ -4730,49 +5760,288 @@
       }
     }
 
+    function openRenameGroupModal(groupId) {
+      if (!groupId || groupId === DEFAULT_GROUP_ID) return;
+      renameTargetGroupId = groupId;
+      const summary = groupsRegistry.summaries?.[groupId];
+      const name = summary?.name || (groupId === currentGroupId ? appState.config?.title : groupId);
+
+      const modal = document.getElementById('rename-group-modal');
+      const targetLabel = document.getElementById('rename-group-target-label');
+      const oldCodeLabel = document.getElementById('rename-old-code-label');
+      const slugInput = document.getElementById('rename-group-slug-input');
+      const redirectChk = document.getElementById('rename-keep-redirect');
+      const errEl = document.getElementById('rename-group-error');
+      const submitBtn = document.getElementById('rename-group-submit-btn');
+
+      if (targetLabel) targetLabel.textContent = `[${name}] · 모든 기록과 추억 앨범이 그대로 이전됩니다.`;
+      if (oldCodeLabel) oldCodeLabel.textContent = groupId;
+      if (slugInput) slugInput.value = '';
+      if (redirectChk) redirectChk.checked = true;
+      errEl?.classList.add('hidden');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '링크 변경 & 복사';
+      }
+      updateRenamePreviewUrl();
+
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+      setTimeout(() => slugInput?.focus(), 60);
+    }
+
+    function closeRenameGroupModal() {
+      renameTargetGroupId = null;
+      const modal = document.getElementById('rename-group-modal');
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+    }
+
+    function updateRenamePreviewUrl() {
+      const previewEl = document.getElementById('rename-group-preview-url');
+      const slugInput = document.getElementById('rename-group-slug-input');
+      if (!previewEl) return;
+      const safe = sanitizeGroupId(slugInput?.value || '') || 'yeosugo';
+      previewEl.textContent = buildGroupShareUrl(safe);
+    }
+
+    async function submitRenameGroup(e) {
+      e.preventDefault();
+      const oldId = renameTargetGroupId;
+      if (!oldId || oldId === DEFAULT_GROUP_ID) return;
+
+      const errEl = document.getElementById('rename-group-error');
+      const submitBtn = document.getElementById('rename-group-submit-btn');
+      const newSlug = sanitizeGroupId(document.getElementById('rename-group-slug-input')?.value || '');
+      const keepRedirect = Boolean(document.getElementById('rename-keep-redirect')?.checked);
+      errEl?.classList.add('hidden');
+
+      const showErr = (msg) => {
+        if (errEl) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        }
+      };
+
+      if (!newSlug || newSlug.length < 2) {
+        showErr('영문 소문자·숫자·하이픈으로 2자 이상 입력해 주세요.');
+        return;
+      }
+      if (newSlug === oldId) {
+        showErr('현재 사용 중인 링크 코드와 같아요.');
+        return;
+      }
+      if (RESERVED_GROUP_SLUGS.has(newSlug) || groupsRegistry.summaries?.[newSlug]) {
+        showErr('이미 사용 중이거나 예약된 코드예요. 다른 코드를 입력해 주세요.');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '이전 준비 중...';
+
+      try {
+        let sourceState = null;
+        let sourceMemories = [];
+        let prevCreatedAt = groupsRegistry.summaries?.[oldId]?.createdAt || Date.now();
+
+        if (oldId === currentGroupId && !groupNotFound) {
+          sourceState = normalizeState(appState);
+          sourceMemories = appMemories.map(normalizeMemoryItem);
+        } else {
+          try {
+            const rawLocal = localStorage.getItem(getLocalStateKey(oldId));
+            if (rawLocal) sourceState = normalizeState(JSON.parse(rawLocal));
+            const rawLocalMem = localStorage.getItem(getLocalMemoriesKey(oldId));
+            if (rawLocalMem) sourceMemories = JSON.parse(rawLocalMem).filter(x => x && x.photo).map(normalizeMemoryItem);
+          } catch (ex) {}
+        }
+
+        const oldDocRef = fbDb ? doc(fbDb, FIRESTORE_COLLECTION, getGroupDocId(oldId)) : null;
+        const newDocRef = fbDb ? doc(fbDb, FIRESTORE_COLLECTION, getGroupDocId(newSlug)) : null;
+
+        if (isCloudConnected && fbDb) {
+          // 새 코드가 이미 활성 그룹으로 존재하지 않는지 한 번 더 확인
+          const existingNewSnap = await getDoc(newDocRef);
+          if (existingNewSnap.exists() && !existingNewSnap.data()?.redirectTo) {
+            showErr('클라우드에 이미 같은 코드의 그룹이 존재해요.');
+            submitBtn.disabled = false;
+            submitBtn.textContent = '링크 변경 & 복사';
+            return;
+          }
+
+          // 가장 최신 원본 그룹 데이터와 추억 사진 전체 조회
+          const oldSnap = await getDoc(oldDocRef);
+          if (oldSnap.exists() && !oldSnap.data()?.redirectTo) {
+            sourceState = normalizeState(oldSnap.data());
+            prevCreatedAt = oldSnap.data()?.createdAt || prevCreatedAt;
+          }
+          const oldMemSnap = await getDocs(collection(fbDb, getGroupMemoriesCollectionName(oldId)));
+          const cloudMems = [];
+          oldMemSnap.forEach(d => {
+            const data = d.data();
+            if (data && data.photo) cloudMems.push(normalizeMemoryItem({ ...data, id: d.id }));
+          });
+          if (cloudMems.length > 0 || sourceMemories.length === 0) {
+            sourceMemories = cloudMems;
+          }
+        }
+
+        if (!sourceState) {
+          showErr('기존 그룹 데이터를 찾지 못했어요. 새로고침 후 다시 시도해 주세요.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = '링크 변경 & 복사';
+          return;
+        }
+
+        // 1) 로컬 캐시 먼저 새 코드로 복사
+        localStorage.setItem(getLocalStateKey(newSlug), JSON.stringify(sourceState));
+        try {
+          localStorage.setItem(getLocalMemoriesKey(newSlug), JSON.stringify(sourceMemories));
+        } catch (ex) {}
+
+        // 2) 클라우드 데이터 안전 이전 (새 문서 생성 → 사진 복사 → 레지스트리 갱신 → 구 문서 처리)
+        if (isCloudConnected && fbDb) {
+          await setDoc(newDocRef, {
+            ...sourceState,
+            groupId: newSlug,
+            renamedFrom: oldId,
+            createdAt: prevCreatedAt,
+            updatedAt: Date.now(),
+            updatedBy: clientSessionId
+          });
+
+          const newMemColName = getGroupMemoriesCollectionName(newSlug);
+          for (let i = 0; i < sourceMemories.length; i++) {
+            submitBtn.textContent = `추억 이전 중... (${i + 1}/${sourceMemories.length})`;
+            const mem = sourceMemories[i];
+            await setDoc(doc(fbDb, newMemColName, mem.id), mem);
+          }
+
+          const newSummary = buildGroupSummaryFromState(newSlug, sourceState, prevCreatedAt);
+          if (!groupsRegistry.summaries) groupsRegistry.summaries = {};
+          groupsRegistry.summaries[newSlug] = newSummary;
+          delete groupsRegistry.summaries[oldId];
+          saveLocalRegistry();
+
+          await setDoc(doc(fbDb, FIRESTORE_COLLECTION, REGISTRY_DOC_ID), {
+            summaries: {
+              [newSlug]: newSummary,
+              [oldId]: deleteField()
+            },
+            updatedAt: Date.now()
+          }, { merge: true });
+
+          // 기존 링크 자동 이동 유지 여부 처리
+          if (keepRedirect) {
+            await setDoc(oldDocRef, {
+              redirectTo: newSlug,
+              movedAt: Date.now(),
+              updatedAt: Date.now()
+            });
+          } else {
+            await deleteDoc(oldDocRef);
+          }
+
+          // 새 컬렉션으로 모두 복사된 뒤 구 추억 문서 정리
+          if (sourceMemories.length > 0) {
+            try {
+              const oldMemSnap = await getDocs(collection(fbDb, getGroupMemoriesCollectionName(oldId)));
+              await Promise.all(oldMemSnap.docs.map(d => deleteDoc(d.ref)));
+            } catch (cleanupErr) {
+              console.warn('구 추억 문서 정리 생략:', cleanupErr);
+            }
+          }
+        } else {
+          if (!groupsRegistry.summaries) groupsRegistry.summaries = {};
+          groupsRegistry.summaries[newSlug] = buildGroupSummaryFromState(newSlug, sourceState, prevCreatedAt);
+          delete groupsRegistry.summaries[oldId];
+          saveLocalRegistry();
+        }
+
+        // 구 로컬 캐시 정리
+        try {
+          localStorage.removeItem(getLocalStateKey(oldId));
+          localStorage.removeItem(getLocalMemoriesKey(oldId));
+        } catch (ex) {}
+
+        const wasCurrent = oldId === currentGroupId;
+        closeRenameGroupModal();
+        if (wasCurrent) {
+          switchToGroup(newSlug, `링크가 ${formatGroupPathLabel(newSlug)}(으)로 변경되고 복사되었어요!`);
+        } else {
+          renderAdminGroupsHub();
+          showToast(`링크가 ${formatGroupPathLabel(newSlug)}(으)로 변경되고 복사되었어요!`, '✏️');
+        }
+        copyTextToClipboard(buildGroupShareUrl(newSlug), `새 링크(${formatGroupPathLabel(newSlug)})가 복사되었어요!`);
+      } catch (err) {
+        console.error('그룹 링크 변경 오류:', err);
+        showErr(`변경 실패: ${err.message || '잠시 후 다시 시도해 주세요.'}`);
+        submitBtn.disabled = false;
+        submitBtn.textContent = '링크 변경 & 복사';
+      }
+    }
+
     // ==========================================
-    // 14. 별도 추억 앨범 기능 (필터 · 다중 업로드 · 뷰어 · 댓글)
+    // 14. 별도 「추억 앨범」 뷰 렌더링 & 필터링
     // ==========================================
     function getFilteredMemories() {
       const q = albumSearchQuery.trim().toLowerCase();
-      return [...appMemories]
-        .filter(m => {
-          if (albumTagFilter !== 'all' && m.tag !== albumTagFilter) return false;
-          if (albumMemberFilter !== 'all' && !m.memberIds.includes(albumMemberFilter)) return false;
-          if (q) {
-            const hay = `${m.title} ${m.location} ${m.memo}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          return true;
-        })
-        .sort((a, b) => {
-          if (albumSortOrder === 'oldest') return (a.date || '').localeCompare(b.date || '') || a.createdAt - b.createdAt;
-          if (albumSortOrder === 'likes') return (b.likedBy.length - a.likedBy.length) || (b.date || '').localeCompare(a.date || '');
-          return (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt;
-        });
+      const filtered = appMemories.filter(m => {
+        if (albumTagFilter !== 'all' && m.tag !== albumTagFilter) return false;
+        if (albumMemberFilter !== 'all' && !(m.memberIds || []).includes(albumMemberFilter)) return false;
+        if (q) {
+          const hay = `${m.title || ''} ${m.location || ''} ${m.memo || ''} ${m.date || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      return filtered.sort((a, b) => {
+        if (albumSortOrder === 'oldest') {
+          return (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0);
+        }
+        if (albumSortOrder === 'likes') {
+          return (b.likedBy.length - a.likedBy.length) || (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0);
+        }
+        return (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0);
+      });
     }
 
     function renderAlbumView() {
-      const heroBadge = document.getElementById('album-hero-badge');
-      if (heroBadge) {
-        const names = appState.members.map(m => m.name).filter(Boolean).join(' · ');
-        heroBadge.textContent = `🎞️ ${names || '러닝 크루'} 추억 아카이브`;
+      const badgeEl = document.getElementById('album-hero-badge');
+      const countEl = document.getElementById('album-stat-count');
+      const daysEl = document.getElementById('album-stat-days');
+      const likesEl = document.getElementById('album-stat-likes');
+      const tagWrap = document.getElementById('album-tag-filters');
+      const memberWrap = document.getElementById('album-member-filters');
+      const sortSel = document.getElementById('album-sort-select');
+      const groupBtn = document.getElementById('album-group-btn');
+      const gridBtn = document.getElementById('album-layout-grid-btn');
+      const polBtn = document.getElementById('album-layout-polaroid-btn');
+      const gallery = document.getElementById('album-gallery-container');
+
+      const memberNames = appState.members.map(m => m.name).filter(Boolean);
+      if (badgeEl) {
+        badgeEl.textContent = memberNames.length > 0
+          ? `🎞️ ${memberNames.join(' · ')} 추억 아카이브`
+          : '🎞️ 러닝 크루 추억 아카이브';
       }
 
-      const uniqueDays = new Set(appMemories.map(m => m.date).filter(Boolean)).size;
+      const uniqueDays = new Set(appMemories.map(m => m.date).filter(Boolean));
       const totalLikes = appMemories.reduce((s, m) => s + (m.likedBy?.length || 0), 0);
-      document.getElementById('album-stat-count').textContent = `${appMemories.length}장`;
-      document.getElementById('album-stat-days').textContent = `${uniqueDays}일`;
-      document.getElementById('album-stat-likes').textContent = `${totalLikes}개`;
+      if (countEl) countEl.textContent = `${appMemories.length}장`;
+      if (daysEl) daysEl.textContent = `${uniqueDays.size}일`;
+      if (likesEl) likesEl.textContent = `${totalLikes}개`;
 
-      const tagWrap = document.getElementById('album-tag-filters');
       if (tagWrap) {
         tagWrap.innerHTML = MEMORY_TAGS.map(t => {
           const active = albumTagFilter === t.key;
           return `
             <button type="button" onclick="setAlbumTagFilter('${t.key}')"
               class="btn-tap whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
-                active ? 'bg-slate-900 text-white border-slate-900 shadow-sm' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                active
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                  : 'bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200'
               }">
               ${t.emoji} ${t.label}
             </button>
@@ -4780,39 +6049,32 @@
         }).join('');
       }
 
-      const memberWrap = document.getElementById('album-member-filters');
       if (memberWrap) {
-        const chips = [
-          `<button type="button" onclick="setAlbumMemberFilter('all')"
-            class="btn-tap px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
-              albumMemberFilter === 'all' ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-            }">전체 러너</button>`,
-          ...appState.members.map(m => {
-            const active = albumMemberFilter === m.id;
-            const crop = normalizeCrop(m.avatarCrop);
-            return `
-              <button type="button" onclick="setAlbumMemberFilter('${m.id}')"
-                class="btn-tap inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
-                  active ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                }">
-                ${m.avatar ? `<img src="${escapeHtml(m.avatar)}" alt="" class="w-4 h-4 rounded-full object-cover" style="${buildAvatarImageStyle(crop)}" />` : ''}
-                <span>${escapeHtml(m.name)}</span>
-              </button>
-            `;
-          })
+        const pills = [
+          { id: 'all', name: '전체 러너' },
+          ...appState.members.map(m => ({ id: m.id, name: m.name }))
         ];
-        memberWrap.innerHTML = chips.join('');
+        memberWrap.innerHTML = pills.map(p => {
+          const active = albumMemberFilter === p.id;
+          return `
+            <button type="button" onclick="setAlbumMemberFilter('${p.id}')"
+              class="btn-tap px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${
+                active
+                  ? 'bg-emerald-500 text-white border-emerald-500 shadow-sm'
+                  : 'bg-white hover:bg-slate-50 text-slate-600 border-slate-200'
+              }">
+              ${p.id === 'all' ? '👥 ' : '@'}${escapeHtml(p.name)}
+            </button>
+          `;
+        }).join('');
       }
 
-      const groupBtn = document.getElementById('album-group-btn');
+      if (sortSel) sortSel.value = albumSortOrder;
       if (groupBtn) {
         groupBtn.className = albumGroupByMonth
           ? 'btn-tap px-3 py-1.5 rounded-xl border text-xs font-bold transition bg-emerald-50 text-emerald-700 border-emerald-200'
-          : 'btn-tap px-3 py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-600 border-slate-200';
+          : 'btn-tap px-3 py-1.5 rounded-xl border text-xs font-bold transition bg-white text-slate-500 border-slate-200 hover:bg-slate-50';
       }
-
-      const gridBtn = document.getElementById('album-layout-grid-btn');
-      const polBtn = document.getElementById('album-layout-polaroid-btn');
       if (gridBtn && polBtn) {
         if (albumLayoutMode === 'polaroid') {
           polBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-ink shadow-sm transition';
@@ -4823,51 +6085,70 @@
         }
       }
 
-      const container = document.getElementById('album-gallery-container');
-      if (!container) return;
+      if (!gallery) return;
       const list = getFilteredMemories();
 
-      if (list.length === 0) {
-        container.innerHTML = `
+      if (appMemories.length === 0) {
+        gallery.innerHTML = `
           <div class="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300 space-y-3">
-            <div class="text-4xl">📷</div>
-            <p class="text-sm font-bold text-slate-700">${appMemories.length === 0 ? '아직 등록된 추억 사진이 없어요!' : '조건에 맞는 사진이 없어요.'}</p>
-            <p class="text-xs text-muted">${appMemories.length === 0 ? '함께 달린 날, 대회, 뒷풀이 등 소중한 순간을 첫 번째로 올려보세요.' : '필터나 검색어를 바꿔서 확인해 보세요.'}</p>
-            ${appMemories.length === 0 ? `<button type="button" onclick="openMemoryModal()" class="btn-tap px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">+ 추억 사진 올리기</button>` : ''}
+            <div class="text-4xl">🎞️</div>
+            <p class="font-title text-xl text-ink">아직 담긴 추억 사진이 없어요</p>
+            <p class="text-xs sm:text-sm text-muted">함께 뛴 날, 대회 완주, 코스 풍경, 뒷풀이 사진을 올려 우리만의 앨범을 채워보세요!</p>
+            <button type="button" onclick="openMemoryModal()" class="btn-tap px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold shadow-sm">
+              📸 첫 추억 사진 올리기
+            </button>
           </div>
         `;
         return;
       }
 
-      const renderCards = (items) => {
-        const cls = albumLayoutMode === 'polaroid'
-          ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-2 py-2'
-          : 'grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4';
-        return `<div class="${cls}">${items.map((m, idx) => buildMemoryCardHtml(m, idx)).join('')}</div>`;
-      };
-
-      if (albumGroupByMonth) {
-        const groups = {};
-        list.forEach(m => {
-          const ym = (m.date || getTodayDateStr()).slice(0, 7);
-          if (!groups[ym]) groups[ym] = [];
-          groups[ym].push(m);
-        });
-        container.innerHTML = Object.entries(groups).map(([ym, items]) => {
-          const [y, mo] = ym.split('-');
-          return `
-            <div class="space-y-3">
-              <div class="flex items-center gap-2 px-1">
-                <h3 class="font-title text-lg text-ink">${y}년 ${Number(mo)}월</h3>
-                <span class="px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600 font-num text-[10px] font-bold">${items.length}장</span>
-              </div>
-              ${renderCards(items)}
-            </div>
-          `;
-        }).join('');
-      } else {
-        container.innerHTML = renderCards(list);
+      if (list.length === 0) {
+        gallery.innerHTML = `
+          <div class="bg-white rounded-3xl p-10 text-center border border-dashed border-slate-300 space-y-2">
+            <p class="text-sm font-bold text-slate-700">조건에 맞는 추억 사진이 없어요.</p>
+            <p class="text-xs text-muted">태그·러너 필터나 검색어를 초기화해 보세요.</p>
+          </div>
+        `;
+        return;
       }
+
+      const gridCls = albumLayoutMode === 'polaroid'
+        ? 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-2 py-2'
+        : 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4';
+
+      if (!albumGroupByMonth) {
+        gallery.innerHTML = `<div class="${gridCls}">${list.map((m, idx) => buildMemoryCardHtml(m, idx)).join('')}</div>`;
+        return;
+      }
+
+      const groups = new Map();
+      list.forEach(m => {
+        const ym = /^\d{4}-\d{2}/.test(m.date || '') ? m.date.slice(0, 7) : '날짜 미상';
+        if (!groups.has(ym)) groups.set(ym, []);
+        groups.get(ym).push(m);
+      });
+
+      const sections = [];
+      let runningIdx = 0;
+      groups.forEach((items, ym) => {
+        let label = ym;
+        if (/^\d{4}-\d{2}$/.test(ym)) {
+          const [y, mo] = ym.split('-');
+          label = `${y}년 ${Number(mo)}월`;
+        }
+        sections.push(`
+          <div class="space-y-3">
+            <div class="flex items-center gap-2 px-1">
+              <h3 class="font-title text-lg sm:text-xl text-ink">📅 ${escapeHtml(label)}</h3>
+              <span class="px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700 font-num text-[10px] font-bold">${items.length}장</span>
+            </div>
+            <div class="${gridCls}">
+              ${items.map(m => buildMemoryCardHtml(m, runningIdx++)).join('')}
+            </div>
+          </div>
+        `);
+      });
+      gallery.innerHTML = sections.join('');
     }
 
     function buildMemoryCardHtml(m, idx) {
@@ -5285,7 +6566,8 @@
       addNewGroupMemberRow, removeNewGroupMemberRow, updateNewGroupMemberRow,
       addNewGroupCheckpointRow, removeNewGroupCheckpointRow, updateNewGroupCheckpointRow,
       requestDeleteGroup, cancelDeleteGroup, confirmDeleteGroup,
-      toggleCheckpointSettled, selectWeekTab,
+      openRenameGroupModal, closeRenameGroupModal, updateRenamePreviewUrl, submitRenameGroup,
+      toggleCheckpointSettled, selectWeekTab, toggleDistanceRouteDrawer, showMedalDetail,
       openLogModal, openLogModalForSelectedDate, closeLogModal, syncLogDateWithWeek,
       quickAddDistance, clearBadge, submitRunLog, toggleAutoSubmitPref,
       handleLogPhotoChange, clearLogPhoto, rerunLogPhotoOcr,
@@ -5293,6 +6575,7 @@
       openMemberModal, closeMemberModal, selectMemberColor, submitMemberForm,
       handleMemberModalAvatarChange, clearMemberModalAvatar,
       requestDeleteMemberFromModal, cancelDeleteMember, confirmDeleteMember, toggleMemberPaid,
+      openStatusModal, closeStatusModal, selectStatusPreset, updateStatusCharCount, submitStatusForm, clearMemberStatus,
       onAvatarButtonClick, triggerQuickAvatarUpload, handleQuickAvatarChange,
       openCropModalForMember, openCropModalFromMemberForm, closeAvatarCropModal,
       setCropPreviewMode, updateCropFromSliders, resetCropValues, handleCropFileChange, saveAvatarCrop,
