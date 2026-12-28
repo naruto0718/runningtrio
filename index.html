@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>27년 1월 러닝 인증 🏃‍♂️ | 전주 여행 챌린지</title>
+  <title>러닝 인증 챌린지</title>
 
   <!-- 기본 설명 & Open Graph 미리보기 메타 태그 -->
-  <meta name="description" content="이민영·정일용·이문주 러닝 크루의 실시간 주간 목표 마일리지 인증 및 기록 공유 웹앱" />
+  <meta name="description" content="실시간 러닝 기록" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="러닝 인증 🏃‍♂️ | 이민영·정일용·이문주 러닝 크루" />
-  <meta property="og:description" content="주간 목표 마일리지 인증, 인터랙티브 러닝 캘린더, 실시간 기록 공유 &amp; 모임 회비 정산" />
+  <meta property="og:title" content="러닝 인증 챌린지" />
+  <meta property="og:description" content="실시간 러닝 기록" />
   <meta property="og:url" content="https://runningtrio.vercel.app/" />
   <meta property="og:image" content="https://runningtrio.vercel.app/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="러닝 인증 🏃‍♂️ | 이민영·정일용·이문주 러닝 크루" />
-  <meta name="twitter:description" content="주간 목표 마일리지 인증, 인터랙티브 러닝 캘린더, 실시간 기록 공유 &amp; 모임 회비 정산" />
+  <meta name="twitter:title" content="러닝 인증 챌린지" />
+  <meta name="twitter:description" content="실시간 러닝 기록" />
   <meta name="twitter:image" content="https://runningtrio.vercel.app/og-image.png" />
 
   <!-- Tailwind CSS -->
@@ -187,14 +187,14 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 id="app-title" class="text-base sm:text-lg font-extrabold tracking-tight text-ink truncate">27년 1월 러닝 인증</h1>
+            <h1 id="app-title" class="text-base sm:text-lg font-extrabold tracking-tight text-ink truncate">러닝 인증 챌린지</h1>
             <button type="button" id="sync-status-badge" onclick="openSyncModal()" title="클릭하여 실시간 동기화 설정"
               class="btn-tap inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 cursor-pointer">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 live-dot"></span>
               연결 중
             </button>
           </div>
-          <p id="app-subtitle" class="text-[11px] text-muted truncate">전주 여행 회비 &amp; 주간 마일리지 실시간 공유</p>
+          <p id="app-subtitle" class="text-[11px] text-muted truncate">실시간 러닝 기록</p>
         </div>
       </div>
 
@@ -391,7 +391,7 @@
         </div>
       </section>
 
-      <!-- 1. 전주 여행 회비 & 챌린지 규칙 요약 보드 -->
+      <!-- 1. 모임 회비 & 챌린지 규칙 요약 보드 -->
       <section class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white rounded-3xl p-5 sm:p-6 shadow-card relative overflow-hidden">
         <div class="absolute -top-10 -right-10 w-44 h-44 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none"></div>
         <div class="absolute -bottom-12 -left-8 w-40 h-40 rounded-full bg-blue-400/15 blur-2xl pointer-events-none"></div>
@@ -399,14 +399,14 @@
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div>
             <span id="board-badge-text" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-emerald-300 mb-2.5">
-              🎒 전주 여행 공동 회비 현황판
+              🎒 모임 공동 회비 현황판
             </span>
             <div class="flex items-baseline gap-2.5">
               <h2 id="total-trip-fund" class="font-num text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">150,000원</h2>
               <span class="text-xs text-slate-300">누적 예상 총액</span>
             </div>
             <p id="rule-note-text" class="text-xs text-slate-300 mt-2 leading-relaxed">
-              선입금 5만원 (기본 회비) · 주간 목표 미도달 시 추가금 1만원씩 입금
+              기본 선입금 · 주간 목표 미도달 시 추가금 자동 정산
             </p>
           </div>
 
@@ -528,7 +528,7 @@
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div class="space-y-2">
             <span id="album-hero-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-amber-200">
-              🎞️ 이민영 · 정일용 · 이문주 추억 아카이브
+              🎞️ 러닝 크루 추억 아카이브
             </span>
             <h2 class="font-title text-2xl sm:text-3xl tracking-tight leading-snug">
               우리들의 러닝 추억 앨범
@@ -610,7 +610,7 @@
 
     <!-- 하단 접속자 ID 안내 -->
     <footer class="text-center text-[11px] text-slate-400 pt-2">
-      <p><span id="footer-challenge-title">함께 달리는 27년 1월 러닝 인증</span> · 내 접속 ID: <span id="current-user-id" class="font-mono text-slate-500">확인 중...</span></p>
+      <p><span id="footer-challenge-title">러닝 인증 챌린지</span> · 내 접속 ID: <span id="current-user-id" class="font-mono text-slate-500">확인 중...</span></p>
     </footer>
   </main>
 
@@ -2324,10 +2324,10 @@
         if (footerEl) footerEl.textContent = '러닝 인증 챌린지';
         document.title = '그룹을 찾을 수 없음 | 러닝 인증';
       } else {
-        if (titleEl) titleEl.textContent = cfg.title || '27년 1월 러닝 인증';
+        if (titleEl) titleEl.textContent = cfg.title || '러닝 인증 챌린지';
         if (subEl) subEl.textContent = cfg.subtitle || '';
-        if (footerEl) footerEl.textContent = `함께 달리는 ${cfg.title || '러닝 인증'}`;
-        document.title = `${cfg.title || '27년 1월 러닝 인증'} 🏃‍♂️`;
+        if (footerEl) footerEl.textContent = `함께 달리는 ${cfg.title || '러닝 인증 챌린지'}`;
+        document.title = `${cfg.title || '러닝 인증 챌린지'}`;
       }
 
       const adminBtn = document.getElementById('admin-toggle-btn');
