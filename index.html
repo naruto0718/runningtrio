@@ -114,6 +114,16 @@
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
+    /* 프로필 비밀번호 오류 흔들림 */
+    @keyframes pinShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .pin-shake {
+      animation: pinShake 0.34s ease;
+    }
+
     /* 프로필 사진 위치·확대 조정 스테이지 */
     .avatar-crop-stage {
       touch-action: none;
@@ -230,7 +240,7 @@
       transform-origin: center;
     }
 
-    /* 주간 1·2·3위 금·은·동 피니셔 메달 효과 */
+    /* 주간/월별 1·2·3위 금·은·동 피니셔 메달 효과 */
     .medal-badge {
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
     }
@@ -402,6 +412,33 @@
           <div id="admin-groups-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
 
+        <!-- (0.5) 목표 진행 방식 선택 (주간 목표 ↔ 월별 목표) -->
+        <div class="bg-white rounded-2xl p-4 border border-violet-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-title text-base text-ink flex items-center gap-2">
+              <span>⏱️</span> 목표 진행 방식
+              <span id="admin-goal-mode-badge" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-sans text-[10px] font-bold">주간 목표</span>
+            </h3>
+            <p class="text-[11px] text-muted mt-0.5">주간 단위가 빡빡할 땐 월별 목표로 바꿔 여유롭게 진행해 보세요. 기존 기록과 설정은 모두 보존됩니다!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="inline-flex items-center bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
+              <button id="admin-mode-weekly-btn" type="button" onclick="switchGoalMode('weekly')"
+                class="btn-tap px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white text-ink shadow-sm">
+                📅 주간 목표
+              </button>
+              <button id="admin-mode-monthly-btn" type="button" onclick="switchGoalMode('monthly')"
+                class="btn-tap px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-500">
+                🗓️ 월별 목표
+              </button>
+            </div>
+            <button id="admin-apply-x4-btn" type="button" onclick="applyWeeklyToMonthlyTargets()"
+              class="hidden btn-tap px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-bold">
+              주간×4 자동 채우기
+            </button>
+          </div>
+        </div>
+
         <!-- (1) 제목 · 설명글 · 회비 규칙 수정 폼 -->
         <form id="admin-config-form" onsubmit="saveAppConfigForm(event)" class="space-y-3.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -431,7 +468,7 @@
                 class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-num font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
             </div>
             <div>
-              <label for="cfg-weekly-penalty" class="block text-xs font-bold text-slate-600 mb-1">주간 미도달 추가금 (원)</label>
+              <label id="cfg-penalty-label" for="cfg-weekly-penalty" class="block text-xs font-bold text-slate-600 mb-1">주간 미도달 추가금 (원)</label>
               <input id="cfg-weekly-penalty" type="number" step="1000" min="0" required
                 class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm font-num font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
             </div>
@@ -451,18 +488,25 @@
           </div>
         </form>
 
-        <!-- (2) 목표 확인 날짜 빠른 관리 -->
+        <!-- (2) 목표 확인 날짜 / 월별 마감일 빠른 관리 -->
         <div class="pt-4 border-t border-violet-200/70">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
             <div>
-              <h3 class="font-title text-base text-ink">📅 목표 확인 날짜 관리</h3>
-              <p class="text-[11px] text-muted">아래 캘린더에서 날짜를 클릭하거나 여기서 직접 날짜를 추가·삭제할 수 있어요.</p>
+              <h3 id="admin-cp-heading" class="font-title text-base text-ink">📅 목표 확인 날짜 관리</h3>
+              <p id="admin-cp-desc" class="text-[11px] text-muted">아래 캘린더에서 날짜를 클릭하거나 여기서 직접 날짜를 추가·삭제할 수 있어요.</p>
             </div>
-            <div class="flex items-center gap-2">
+            <div id="admin-add-weekly-cp-wrap" class="flex items-center gap-2">
               <input id="admin-new-checkpoint-date" type="date" value="2027-01-28"
                 class="px-3 py-1.5 rounded-xl border border-violet-200 bg-white text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
               <button type="button" onclick="addCheckpointFromInput()" class="btn-tap px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">
                 + 목표일 추가
+              </button>
+            </div>
+            <div id="admin-add-monthly-cp-wrap" class="hidden flex items-center gap-2">
+              <input id="admin-new-checkpoint-month" type="month" value="2027-02"
+                class="px-3 py-1.5 rounded-xl border border-violet-200 bg-white text-xs font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+              <button type="button" onclick="addMonthlyCheckpointFromInput()" class="btn-tap px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold">
+                + 월 추가
               </button>
             </div>
           </div>
@@ -477,15 +521,20 @@
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div>
-            <span id="board-badge-text" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-emerald-300 mb-2.5">
-              🎒 모임 공동 회비 현황판
-            </span>
+            <div class="flex flex-wrap items-center gap-2 mb-2.5">
+              <span id="board-badge-text" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-emerald-300">
+                🎒 모임 공동 회비 현황판
+              </span>
+              <span id="board-goal-mode-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-bold text-emerald-200">
+                📅 주간 목표
+              </span>
+            </div>
             <div class="flex items-baseline gap-2.5">
               <h2 id="total-trip-fund" class="font-num text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums">150,000원</h2>
               <span class="text-xs text-slate-300">누적 예상 총액</span>
             </div>
             <p id="rule-note-text" class="text-xs text-slate-300 mt-2 leading-relaxed">
-              기본 선입금 · 주간 목표 미도달 시 추가금 자동 정산
+              기본 선입금 · 목표 미도달 시 추가금 자동 정산
             </p>
           </div>
 
@@ -566,21 +615,35 @@
           </div>
         </div>
 
-        <!-- 마일리지 확인 날짜 정산 상태 바 -->
+        <!-- 마일리지 확인 날짜 / 월별 마감일 정산 상태 바 -->
         <div class="relative z-10 mt-5 pt-4 border-t border-white/10">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <span class="text-xs font-bold text-slate-200">📅 마일리지 확인 날짜 (클릭하여 정산 확정 토글)</span>
-            <span class="text-[11px] text-slate-400">확정된 주차의 미달 인원만 추가금이 자동 합산돼요</span>
+            <span id="checkpoint-bar-title" class="text-xs font-bold text-slate-200">📅 마일리지 확인 날짜 (클릭하여 정산 확정 토글)</span>
+            <span id="checkpoint-bar-desc" class="text-[11px] text-slate-400">확정된 주차의 미달 인원만 추가금이 자동 합산돼요</span>
           </div>
           <div id="checkpoint-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
         </div>
       </section>
 
-      <!-- 2. 주차 필터 탭 & 멤버 추가 버튼 -->
-      <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div id="week-tabs-container" class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto"></div>
+      <!-- 2. 목표 주기 전환(주간 ↔ 월별) · 기간 필터 탭 & 멤버 추가 버튼 -->
+      <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <!-- 주간 / 월별 목표 즉시 전환 스위치 -->
+          <div class="inline-flex items-center bg-white p-1 rounded-2xl border border-slate-200 shadow-sm shrink-0" role="group" aria-label="목표 주기 선택">
+            <button id="goal-mode-weekly-btn" type="button" onclick="switchGoalMode('weekly')"
+              class="btn-tap whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-white shadow-sm">
+              주간 목표
+            </button>
+            <button id="goal-mode-monthly-btn" type="button" onclick="switchGoalMode('monthly')"
+              class="btn-tap whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-500 hover:bg-slate-100">
+              월별 목표
+            </button>
+          </div>
 
-        <button type="button" onclick="openMemberModal()" class="btn-tap self-start sm:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-sm">
+          <div id="week-tabs-container" class="flex items-center gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto max-w-full"></div>
+        </div>
+
+        <button type="button" onclick="openMemberModal()" class="btn-tap self-start lg:self-auto inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-sm shrink-0">
           <span>👤</span> + 멤버 추가 / 목표 관리
         </button>
       </section>
@@ -670,7 +733,7 @@
               우리들의 러닝 추억 앨범
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl">
-              주간 목표 인증과는 별도로, 함께 땀 흘리고 웃었던 순간·대회·풍경·뒷풀이 사진을 자유롭게 모아두는 우리만의 사진첩이에요.
+              목표 인증과는 별도로, 함께 땀 흘리고 웃었던 순간·대회·풍경·뒷풀이 사진을 자유롭게 모아두는 우리만의 사진첩이에요.
             </p>
             <div class="pt-1 flex flex-wrap items-center gap-2">
               <button type="button" onclick="openMemoryModal()"
@@ -763,7 +826,7 @@
       </div>
 
       <form onsubmit="submitRunLog(event)" class="space-y-4">
-        <!-- 러너 & 해당 주차 -->
+        <!-- 러너 & 해당 주차/월 -->
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label for="log-member-select" class="block text-xs font-bold text-muted mb-1">러너 선택</label>
@@ -771,7 +834,7 @@
               class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400"></select>
           </div>
           <div>
-            <label for="log-week-select" class="block text-xs font-bold text-muted mb-1">해당 주차</label>
+            <label id="log-period-select-label" for="log-week-select" class="block text-xs font-bold text-muted mb-1">해당 주차</label>
             <select id="log-week-select" required onchange="syncLogDateWithWeek()"
               class="w-full px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400"></select>
           </div>
@@ -865,7 +928,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="log-date" class="block text-xs font-bold text-muted mb-1">러닝 날짜</label>
-            <input id="log-date" type="date" required
+            <input id="log-date" type="date" required onchange="syncPeriodSelectWithLogDate()"
               class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
           <div>
@@ -932,23 +995,83 @@
             class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="member-target-input" class="block text-xs font-bold text-muted mb-1">주간 목표 (km)</label>
+        <!-- 주간 목표 / 월별 목표 동시 설정 -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div id="member-weekly-target-wrap" class="p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <label for="member-target-input" class="text-[11px] font-bold text-slate-600 whitespace-nowrap">주간 목표 (km)</label>
+              <span id="member-weekly-active-tag" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-bold shrink-0">적용중</span>
+            </div>
             <input id="member-target-input" type="number" step="0.5" min="0" max="500" placeholder="0 = 미설정"
-              class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm font-num font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-num font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
           </div>
-          <div class="flex flex-col justify-end">
-            <label class="inline-flex items-center gap-2 px-3 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-bold text-ink cursor-pointer">
-              <input id="member-paid-input" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
-              <span>선입금 완료</span>
-            </label>
+          <div id="member-monthly-target-wrap" class="p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1">
+            <div class="flex items-center justify-between gap-1">
+              <label for="member-monthly-target-input" class="text-[11px] font-bold text-slate-600 whitespace-nowrap">월별 목표 (km)</label>
+              <span id="member-monthly-active-tag" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-bold shrink-0">적용중</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <input id="member-monthly-target-input" type="number" step="0.5" min="0" max="2000" placeholder="0 = 미설정"
+                class="w-full min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-num font-bold text-ink focus:outline-none focus:ring-2 focus:ring-emerald-400" />
+              <button type="button" onclick="fillMemberMonthlyFromWeekly()" title="주간 목표 × 4 자동 입력"
+                class="btn-tap shrink-0 px-1.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-extrabold">
+                ×4
+              </button>
+            </div>
           </div>
         </div>
+
+        <label class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-slate-50 text-xs font-bold text-ink cursor-pointer">
+          <input id="member-paid-input" type="checkbox" class="w-4 h-4 accent-emerald-500 rounded" />
+          <span>선입금 회비 입금 완료</span>
+        </label>
 
         <div>
           <label class="block text-xs font-bold text-muted mb-1.5">러너 대표 컬러</label>
           <div id="member-color-picker" class="flex items-center gap-2 flex-wrap"></div>
+        </div>
+
+        <!-- 프로필 비밀번호 설정 (신규 추가 시) -->
+        <div id="member-new-pin-wrap" class="p-3 rounded-2xl bg-violet-50/60 border border-violet-200/80 space-y-1.5">
+          <label for="member-new-pin-input" class="block text-xs font-bold text-violet-900 flex items-center gap-1">
+            <span>🔐</span> 프로필 비밀번호 <span class="font-normal text-violet-600/80">(선택 · 4~16자)</span>
+          </label>
+          <div class="relative">
+            <input id="member-new-pin-input" type="password" maxlength="16" autocomplete="new-password" placeholder="설정 시 본인(또는 관리자)만 수정 가능"
+              class="w-full pl-3.5 pr-10 py-2 rounded-xl border border-violet-200 bg-white text-xs sm:text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+            <button type="button" onclick="togglePinInputVisibility('member-new-pin-input', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-slate-400 hover:text-slate-700" title="비밀번호 보기/숨기기">👁️</button>
+          </div>
+        </div>
+
+        <!-- 프로필 비밀번호 관리 (기존 멤버 수정 시) -->
+        <div id="member-pin-manage-wrap" class="hidden p-3 rounded-2xl bg-violet-50/60 border border-violet-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-sm">🔐</span>
+              <span class="text-xs font-bold text-violet-950 whitespace-nowrap">프로필 잠금</span>
+              <span id="member-pin-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600 whitespace-nowrap">미설정</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="member-pin-action-btn" type="button" onclick="openPinModalFromMemberForm()"
+                class="btn-tap px-2.5 py-1 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-[11px] font-bold shadow-sm">
+                비밀번호 설정
+              </button>
+              <button id="member-pin-admin-reset-btn" type="button" onclick="requestAdminResetMemberPin()"
+                class="hidden btn-tap px-2 py-1 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-bold">
+                초기화
+              </button>
+            </div>
+          </div>
+          <p class="text-[10.5px] text-violet-800/80 leading-snug">
+            비밀번호를 걸면 본인 또는 관리자만 프로필·사진·상태창을 수정할 수 있어요.
+          </p>
+          <div id="member-pin-admin-reset-confirm" class="hidden p-2.5 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+            <span class="text-[10.5px] font-bold text-rose-700">분실 비밀번호를 초기화할까요?</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="confirmAdminResetMemberPin()" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">초기화</button>
+              <button type="button" onclick="cancelAdminResetMemberPin()" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">취소</button>
+            </div>
+          </div>
         </div>
 
         <!-- 인라인 참가자 삭제 영역 (수정 모드에서만 표시) -->
@@ -1024,6 +1147,129 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 모달 2.7: 개인 프로필 비밀번호 인증 / 설정 / 관리 -->
+  <!-- ========================================== -->
+  <div id="profile-pin-modal" onclick="closeProfilePinModal()" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl border border-violet-100 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="pin-modal-avatar" class="w-11 h-11 rounded-full bg-violet-100 text-violet-700 border-2 border-white ring-1 ring-violet-200 shadow-sm flex items-center justify-center text-sm font-extrabold overflow-hidden shrink-0">
+            🔐
+          </div>
+          <div class="min-w-0">
+            <h3 id="pin-modal-title" class="font-title text-lg text-ink truncate">프로필 비밀번호 확인</h3>
+            <p id="pin-modal-subtitle" class="text-[11px] text-muted truncate">본인 확인 후 수정할 수 있어요.</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeProfilePinModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">✕</button>
+      </div>
+
+      <!-- (1) 잠금 해제 인증 폼 -->
+      <form id="pin-verify-form" onsubmit="submitVerifyProfilePin(event)" class="hidden space-y-3.5">
+        <div class="space-y-1.5">
+          <label for="pin-verify-input" class="block text-xs font-bold text-muted">비밀번호 입력</label>
+          <div class="relative">
+            <input id="pin-verify-input" type="password" maxlength="16" autocomplete="current-password" required placeholder="내 프로필 비밀번호"
+              class="w-full pl-4 pr-11 py-3 rounded-2xl border border-violet-200 bg-slate-50 focus:bg-white text-center text-base tracking-widest font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400 transition" />
+            <button type="button" onclick="togglePinInputVisibility('pin-verify-input', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-base text-slate-400 hover:text-slate-700" title="보기/숨기기">👁️</button>
+          </div>
+          <p id="pin-verify-error" class="hidden text-xs text-rose-500 font-bold text-center"></p>
+        </div>
+
+        <label class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-violet-50/70 border border-violet-100 text-xs font-bold text-violet-900 cursor-pointer select-none">
+          <input id="pin-verify-remember" type="checkbox" checked class="w-4 h-4 accent-violet-600 rounded" />
+          <span>이 기기에서 잠금 해제 유지</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeProfilePinModal()" class="btn-tap py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">취소</button>
+          <button type="submit" class="btn-tap py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-sm font-bold shadow-sm">잠금 해제 🔓</button>
+        </div>
+
+        <p class="text-[10.5px] text-center text-slate-400 leading-snug pt-0.5">
+          비밀번호를 잊으셨다면 그룹 관리자에게 초기화를 요청해 주세요.
+        </p>
+      </form>
+
+      <!-- (2) 새 비밀번호 설정 폼 -->
+      <form id="pin-set-form" onsubmit="submitSetProfilePin(event)" class="hidden space-y-3.5">
+        <div class="space-y-2.5">
+          <div>
+            <label for="pin-set-input" class="block text-xs font-bold text-muted mb-1">새 비밀번호 (4~16자)</label>
+            <div class="relative">
+              <input id="pin-set-input" type="password" minlength="4" maxlength="16" autocomplete="new-password" required placeholder="숫자·영문 조합 자유 입력"
+                class="w-full pl-3.5 pr-10 py-2.5 rounded-2xl border border-violet-200 bg-slate-50 focus:bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+              <button type="button" onclick="togglePinInputVisibility('pin-set-input', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-base text-slate-400 hover:text-slate-700" title="보기/숨기기">👁️</button>
+            </div>
+          </div>
+          <div>
+            <label for="pin-set-confirm-input" class="block text-xs font-bold text-muted mb-1">비밀번호 한 번 더 확인</label>
+            <div class="relative">
+              <input id="pin-set-confirm-input" type="password" minlength="4" maxlength="16" autocomplete="new-password" required placeholder="동일하게 다시 입력"
+                class="w-full pl-3.5 pr-10 py-2.5 rounded-2xl border border-violet-200 bg-slate-50 focus:bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+              <button type="button" onclick="togglePinInputVisibility('pin-set-confirm-input', this)" class="absolute right-3 top-1/2 -translate-y-1/2 text-base text-slate-400 hover:text-slate-700" title="보기/숨기기">👁️</button>
+            </div>
+          </div>
+          <p id="pin-set-error" class="hidden text-xs text-rose-500 font-bold text-center"></p>
+        </div>
+
+        <label class="flex items-center gap-2 px-3 py-2.5 rounded-2xl bg-emerald-50/70 border border-emerald-100 text-xs font-bold text-emerald-900 cursor-pointer select-none">
+          <input id="pin-set-remember" type="checkbox" checked class="w-4 h-4 accent-emerald-500 rounded" />
+          <span>이 기기에서 잠금 해제 유지</span>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeProfilePinModal()" class="btn-tap py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">취소</button>
+          <button type="submit" class="btn-tap py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-sm">비밀번호 잠금 🔒</button>
+        </div>
+      </form>
+
+      <!-- (3) 비밀번호 변경 · 해제 · 다시 잠그기 패널 -->
+      <div id="pin-manage-panel" class="hidden space-y-3.5">
+        <div id="pin-manage-status-pill" class="rounded-2xl px-3 py-2 text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800 text-center">
+          ✅ 본인 인증됨 (이 기기에서 수정 가능)
+        </div>
+
+        <form id="pin-change-form" onsubmit="submitChangeProfilePin(event)" class="space-y-2.5 pt-1">
+          <span class="block text-xs font-bold text-ink">새 비밀번호로 변경</span>
+          <div class="relative">
+            <input id="pin-change-input" type="password" minlength="4" maxlength="16" autocomplete="new-password" required placeholder="새 비밀번호 (4~16자)"
+              class="w-full pl-3.5 pr-10 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+            <button type="button" onclick="togglePinInputVisibility('pin-change-input', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-slate-400 hover:text-slate-700">👁️</button>
+          </div>
+          <div class="relative">
+            <input id="pin-change-confirm-input" type="password" minlength="4" maxlength="16" autocomplete="new-password" required placeholder="새 비밀번호 확인"
+              class="w-full pl-3.5 pr-10 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
+            <button type="button" onclick="togglePinInputVisibility('pin-change-confirm-input', this)" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-sm text-slate-400 hover:text-slate-700">👁️</button>
+          </div>
+          <p id="pin-change-error" class="hidden text-xs text-rose-500 font-bold text-center"></p>
+          <button type="submit" class="w-full btn-tap py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-bold shadow-sm">
+            비밀번호 변경하기
+          </button>
+        </form>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <button id="pin-relock-btn" type="button" onclick="relockMemberOnThisDevice()"
+            class="w-full btn-tap py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
+            🔒 이 기기에서 다시 잠그기
+          </button>
+          <button id="pin-remove-btn" type="button" onclick="requestRemoveProfilePin()"
+            class="w-full btn-tap py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
+            🔓 비밀번호 잠금 완전히 해제하기
+          </button>
+          <div id="pin-remove-confirm" class="hidden p-2.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-rose-700">잠금을 완전히 해제할까요?</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="confirmRemoveProfilePin()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-bold">해제</button>
+              <button type="button" onclick="cancelRemoveProfilePin()" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">취소</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1233,9 +1479,27 @@
           </div>
           <div class="sm:col-span-2">
             <label for="new-group-subtitle" class="block text-xs font-bold text-slate-600 mb-1">한 줄 설명글</label>
-            <input id="new-group-subtitle" type="text" maxlength="60" placeholder="예: 주 15km 달성 챌린지 · 회식비 적립"
+            <input id="new-group-subtitle" type="text" maxlength="60" placeholder="예: 매월 50km 도전 · 회식비 적립"
               class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
           </div>
+
+          <!-- 목표 주기 선택 (주간 vs 월별) -->
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">목표 진행 방식</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="new-group-mode-weekly" type="button" onclick="setNewGroupGoalMode('weekly')"
+                class="btn-tap p-2.5 rounded-2xl border-2 text-left transition border-violet-500 bg-violet-50 text-violet-900">
+                <span class="block text-xs font-extrabold">📅 주간 목표</span>
+                <span class="block text-[10px] opacity-75 mt-0.5">매주 정산 · 꾸준히 달리기</span>
+              </button>
+              <button id="new-group-mode-monthly" type="button" onclick="setNewGroupGoalMode('monthly')"
+                class="btn-tap p-2.5 rounded-2xl border-2 text-left transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-white">
+                <span class="block text-xs font-extrabold">🗓️ 월별 목표</span>
+                <span class="block text-[10px] opacity-75 mt-0.5">한 달 합산 · 여유롭게 도전</span>
+              </button>
+            </div>
+          </div>
+
           <div class="sm:col-span-2">
             <label for="new-group-slug" class="block text-xs font-bold text-slate-600 mb-1">
               전용 링크 코드 <span class="font-normal text-slate-400">(영문 소문자·숫자·하이픈, 비우면 자동 생성)</span>
@@ -1253,7 +1517,7 @@
               class="w-full px-3.5 py-2 rounded-2xl border border-slate-200 bg-white text-sm font-num font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
           </div>
           <div>
-            <label for="new-group-penalty" class="block text-xs font-bold text-slate-600 mb-1">주간 미도달 추가금 (원)</label>
+            <label id="new-group-penalty-label" for="new-group-penalty" class="block text-xs font-bold text-slate-600 mb-1">주간 미도달 추가금 (원)</label>
             <input id="new-group-penalty" type="number" step="1000" min="0" value="10000"
               class="w-full px-3.5 py-2 rounded-2xl border border-slate-200 bg-white text-sm font-num font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
           </div>
@@ -1269,7 +1533,7 @@
         <!-- 초기 참가자 구성 -->
         <div class="pt-3 border-t border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-ink">초기 참가자 <span class="font-normal text-slate-400">(생성 후에도 언제든 추가·수정 가능)</span></label>
+            <label id="new-group-members-label" class="text-xs font-bold text-ink">초기 참가자 <span class="font-normal text-slate-400">(주간 목표 km)</span></label>
             <button type="button" onclick="addNewGroupMemberRow()" class="btn-tap px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-bold">
               + 인원 추가
             </button>
@@ -1277,11 +1541,11 @@
           <div id="new-group-members-list" class="space-y-2"></div>
         </div>
 
-        <!-- 초기 목표 확인 날짜 -->
+        <!-- 초기 목표 확인 날짜 / 월 -->
         <div class="pt-3 border-t border-slate-100 space-y-2.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-ink">목표 확인 날짜</label>
-            <button type="button" onclick="addNewGroupCheckpointRow()" class="btn-tap px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold">
+            <label id="new-group-cp-label" class="text-xs font-bold text-ink">목표 확인 날짜</label>
+            <button id="new-group-cp-add-btn" type="button" onclick="addNewGroupCheckpointRow()" class="btn-tap px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold">
               + 날짜 추가
             </button>
           </div>
@@ -1495,7 +1759,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- Firebase v11 실시간 동기화 + OCR + 멀티 그룹 전체 스크립트 -->
+  <!-- Firebase v11 실시간 동기화 + OCR + 멀티 그룹 + 주간/월별 + 개인 프로필 잠금 스크립트 -->
   <!-- ========================================================= -->
   <script type="module">
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1539,6 +1803,7 @@
     const LOCAL_MEMORIES_STORAGE_KEY = 'running_trio_local_memories_v1';
     const LOCAL_FB_CONFIG_KEY = 'running_trio_custom_fb_config_v1';
     const LOCAL_CLIENT_ID_KEY = 'running_trio_client_id_v1';
+    const LOCAL_PROFILE_UNLOCKS_KEY = 'running_trio_profile_unlocks_v1';
     const OCR_AUTO_SUBMIT_KEY = 'running_trio_ocr_auto_submit_v1';
 
     const MEMBER_COLORS = [
@@ -1632,6 +1897,23 @@
       return `${Number(m)}월 ${Number(d)}일`;
     }
 
+    function formatMonthLabel(ymStr, multiYear = false) {
+      if (!ymStr || !/^\d{4}-\d{2}/.test(ymStr)) return ymStr || '';
+      const [y, m] = ymStr.slice(0, 7).split('-').map(Number);
+      return multiYear ? `${String(y).slice(2)}년 ${m}월` : `${m}월`;
+    }
+
+    function endOfMonthDateStr(year, monthIdx0) {
+      const dt = new Date(year, monthIdx0 + 1, 0);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function addMonthsToYm(ymStr, monthsDelta) {
+      const [y, m] = ymStr.slice(0, 7).split('-').map(Number);
+      const dt = new Date(y, (m - 1) + monthsDelta, 1);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    }
+
     function getTodayDateStr() {
       const now = new Date();
       return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -1658,19 +1940,14 @@
       const str = String(raw || '').trim();
       if (!str) return 0;
       let m;
-      // 1시간 12분 30초
       m = str.match(/(\d+)\s*시간\s*(\d+)?\s*분?\s*(\d+)?\s*초?/);
       if (m) return (Number(m[1]) || 0) * 3600 + (Number(m[2]) || 0) * 60 + (Number(m[3]) || 0);
-      // 53분 16초
       m = str.match(/(\d+)\s*분(?:\s*(\d+)\s*초)?/);
       if (m) return (Number(m[1]) || 0) * 60 + (Number(m[2]) || 0);
-      // 1:05:22
       m = str.match(/^(\d{1,2}):(\d{2}):(\d{2})$/);
       if (m) return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
-      // 53:16
       m = str.match(/^(\d{1,3}):(\d{2})$/);
       if (m) return Number(m[1]) * 60 + Number(m[2]);
-      // 숫자만 입력 (분으로 간주)
       m = str.match(/^(\d+(?:\.\d+)?)$/);
       if (m) return Math.round(Number(m[1]) * 60);
       return 0;
@@ -1695,6 +1972,27 @@
       } catch (e) {
         return `u_${Math.random().toString(36).slice(2, 10)}`;
       }
+    }
+
+    // 프로필 비밀번호용 결정적 솔트 해시 (https / http / file:// 모든 환경 동일 동작)
+    function hashProfilePin(pin, memberId) {
+      const raw = String(pin || '');
+      if (!raw) return '';
+      const salted = `rt_pin_v1|${memberId || ''}|${raw}`;
+      const mix = (seed, str) => {
+        let h = seed >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193) >>> 0;
+        }
+        h ^= h >>> 16;
+        h = Math.imul(h, 0x85ebca6b) >>> 0;
+        h ^= h >>> 13;
+        h = Math.imul(h, 0xc2b2ae35) >>> 0;
+        h ^= h >>> 16;
+        return (h >>> 0).toString(16).padStart(8, '0');
+      };
+      return `h1_${mix(0x811c9dc5, salted)}${mix(0x9e3779b9, salted.split('').reverse().join(''))}${mix(0x27d4eb2f, `${raw.length}:${salted}`)}${mix(0x165667b1, `${salted}:${raw}`)}`;
     }
 
     let toastTimer = null;
@@ -1741,17 +2039,125 @@
     }
 
     // ==========================================
+    // 2.5 목표 주기(주간 / 월별) 공통 헬퍼
+    // ==========================================
+    function reindexMonthlyCheckpoints(list) {
+      const sorted = sortCheckpoints(list);
+      const years = new Set(sorted.map(cp => (cp.date || '').slice(0, 4)).filter(Boolean));
+      const multiYear = years.size > 1;
+      return sorted.map((cp, idx) => {
+        if (/^\d{4}-\d{2}/.test(cp.date || '')) {
+          return {
+            ...cp,
+            label: formatMonthLabel(cp.date, multiYear)
+          };
+        }
+        return { ...cp, label: cp.label || `${idx + 1}개월` };
+      });
+    }
+
+    function buildDefaultMonthlyCheckpoints(weeklyCps = [], logs = []) {
+      const ymSet = new Set();
+      (weeklyCps || []).forEach(cp => {
+        if (/^\d{4}-\d{2}/.test(cp?.date || '')) ymSet.add(cp.date.slice(0, 7));
+      });
+      (logs || []).forEach(l => {
+        if (/^\d{4}-\d{2}/.test(l?.date || '')) ymSet.add(l.date.slice(0, 7));
+      });
+      if (ymSet.size === 0) {
+        ymSet.add(getTodayDateStr().slice(0, 7));
+      }
+      const list = [...ymSet].sort().map(ym => {
+        const [y, m] = ym.split('-').map(Number);
+        return {
+          id: `m_${y}_${String(m).padStart(2, '0')}`,
+          label: `${m}월`,
+          date: endOfMonthDateStr(y, m - 1),
+          settled: false
+        };
+      });
+      return reindexMonthlyCheckpoints(list);
+    }
+
+    function getActiveGoalMode(stateObj = appState) {
+      return stateObj?.config?.goalMode === 'monthly' ? 'monthly' : 'weekly';
+    }
+
+    function getActiveCheckpoints(stateObj = appState) {
+      if (getActiveGoalMode(stateObj) === 'monthly') {
+        const mCps = Array.isArray(stateObj?.monthlyCheckpoints) && stateObj.monthlyCheckpoints.length > 0
+          ? stateObj.monthlyCheckpoints
+          : buildDefaultMonthlyCheckpoints(stateObj?.checkpoints, stateObj?.logs);
+        return reindexMonthlyCheckpoints(mCps);
+      }
+      return sortCheckpoints(stateObj?.checkpoints || []);
+    }
+
+    function getMemberTarget(member, stateObj = appState) {
+      if (!member) return 0;
+      return getActiveGoalMode(stateObj) === 'monthly'
+        ? Math.max(0, Number(member.monthlyTarget) || 0)
+        : Math.max(0, Number(member.weeklyTarget) || 0);
+    }
+
+    function getLogMonthKey(log) {
+      if (log?.date && /^\d{4}-\d{2}/.test(log.date)) return log.date.slice(0, 7);
+      return '';
+    }
+
+    function doesLogMatchPeriod(log, cp, goalMode) {
+      if (!cp) return false;
+      if (goalMode === 'monthly') {
+        const lYm = getLogMonthKey(log);
+        const cpYm = (cp.date || '').slice(0, 7);
+        if (lYm && cpYm) return lYm === cpYm;
+      }
+      return log.weekId === cp.id;
+    }
+
+    function getLogDistanceForPeriod(logs, memberId, cp, goalMode) {
+      if (!cp) return 0;
+      return (logs || []).reduce((sum, l) => {
+        if (l.memberId !== memberId) return sum;
+        return doesLogMatchPeriod(l, cp, goalMode) ? sum + (Number(l.distance) || 0) : sum;
+      }, 0);
+    }
+
+    function findMatchingPeriodForDate(dateStr, cps, goalMode) {
+      if (!cps || cps.length === 0) return null;
+      if (goalMode === 'monthly') {
+        const ym = (dateStr || '').slice(0, 7);
+        return cps.find(c => (c.date || '').slice(0, 7) === ym) || cps[cps.length - 1];
+      }
+      return cps.find(c => dateStr <= c.date) || cps[cps.length - 1];
+    }
+
+    function getDisplayRuleNote(cfg, goalMode) {
+      const note = String(cfg?.ruleNote || '');
+      if (!note) {
+        const base = formatWon(cfg?.baseDeposit || 0);
+        const pen = formatWon(cfg?.weeklyPenalty || 0);
+        return `선입금 ${base} (기본 회비) · ${goalMode === 'monthly' ? '월별' : '주간'} 목표 미도달 시 추가금 ${pen}씩 입금`;
+      }
+      if (goalMode === 'monthly') {
+        return note.replace(/주간\s*목표/g, '월별 목표');
+      }
+      return note.replace(/월별\s*목표/g, '주간 목표');
+    }
+
+    // ==========================================
     // 3. 기본 상태 데이터 & 정규화 (이민영·정일용·이문주)
     // ==========================================
     function createDefaultState() {
       return {
         config: {
           title: '27년 1월 러닝 인증',
-          subtitle: '전주 여행 회비 & 주간 마일리지 실시간 공유',
+          subtitle: '전주 여행 회비 & 마일리지 실시간 공유',
           boardBadge: '🎒 전주 여행 공동 회비 현황판',
           ruleNote: '선입금 5만원 (기본 회비) · 주간 목표 미도달 시 추가금 1만원씩 입금',
           baseDeposit: 50000,
           weeklyPenalty: 10000,
+          goalMode: 'weekly',
           adminPassword: '1234',
           groupAdminPassword: ''
         },
@@ -1760,37 +2166,46 @@
             id: 'm_minyeong',
             name: '이민영',
             weeklyTarget: 30,
+            monthlyTarget: 120,
             paidDeposit: false,
             colorIdx: 0,
             status: '',
             avatar: '',
-            avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 }
+            avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 },
+            profilePinHash: ''
           },
           {
             id: 'm_ilyong',
             name: '정일용',
             weeklyTarget: 20,
+            monthlyTarget: 80,
             paidDeposit: false,
             colorIdx: 1,
             status: '',
             avatar: '',
-            avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 }
+            avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 },
+            profilePinHash: ''
           },
           {
             id: 'm_moonju',
             name: '이문주',
             weeklyTarget: 0,
+            monthlyTarget: 0,
             paidDeposit: false,
             colorIdx: 2,
             status: '',
             avatar: '',
-            avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 }
+            avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 },
+            profilePinHash: ''
           }
         ],
         checkpoints: [
           { id: 'w1', label: '1주차', date: '2027-01-07', settled: false },
           { id: 'w2', label: '2주차', date: '2027-01-14', settled: false },
           { id: 'w3', label: '3주차', date: '2027-01-21', settled: false }
+        ],
+        monthlyCheckpoints: [
+          { id: 'm_2027_01', label: '1월', date: '2027-01-31', settled: false }
         ],
         logs: []
       };
@@ -1814,18 +2229,25 @@
       const def = createDefaultState();
       if (!raw || typeof raw !== 'object') return def;
       const cfg = raw.config && typeof raw.config === 'object' ? raw.config : {};
+      const goalMode = cfg.goalMode === 'monthly' ? 'monthly' : 'weekly';
+
       const members = Array.isArray(raw.members) && raw.members.length > 0
         ? raw.members.map((m, i) => ({
             id: m.id || `m_${i}_${Date.now()}`,
             name: String(m.name || `러너 ${i + 1}`),
             weeklyTarget: Math.max(0, Number(m.weeklyTarget) || 0),
+            monthlyTarget: m.monthlyTarget !== undefined && m.monthlyTarget !== null
+              ? Math.max(0, Number(m.monthlyTarget) || 0)
+              : 0,
             paidDeposit: Boolean(m.paidDeposit),
             colorIdx: Number.isFinite(Number(m.colorIdx)) ? Number(m.colorIdx) : (i % MEMBER_COLORS.length),
             status: typeof m.status === 'string' ? m.status.trim().slice(0, 22) : '',
             avatar: typeof m.avatar === 'string' ? m.avatar : '',
-            avatarCrop: normalizeCrop(m.avatarCrop)
+            avatarCrop: normalizeCrop(m.avatarCrop),
+            profilePinHash: typeof m.profilePinHash === 'string' ? m.profilePinHash : ''
           }))
         : def.members;
+
       const checkpoints = sortCheckpoints(
         Array.isArray(raw.checkpoints) && raw.checkpoints.length > 0
           ? raw.checkpoints.map((cp, i) => ({
@@ -1836,6 +2258,7 @@
             }))
           : def.checkpoints
       );
+
       const logs = Array.isArray(raw.logs)
         ? raw.logs.filter(l => l && l.memberId).map(l => ({
             id: l.id || `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -1852,6 +2275,17 @@
           }))
         : [];
 
+      const monthlyCheckpoints = reindexMonthlyCheckpoints(
+        Array.isArray(raw.monthlyCheckpoints) && raw.monthlyCheckpoints.length > 0
+          ? raw.monthlyCheckpoints.map((cp, i) => ({
+              id: cp.id || `m_${i + 1}`,
+              label: String(cp.label || `${i + 1}개월`),
+              date: cp.date || endOfMonthDateStr(2027, i % 12),
+              settled: Boolean(cp.settled)
+            }))
+          : buildDefaultMonthlyCheckpoints(checkpoints, logs)
+      );
+
       return {
         config: {
           title: String(cfg.title || def.config.title),
@@ -1860,11 +2294,13 @@
           ruleNote: cfg.ruleNote !== undefined ? String(cfg.ruleNote) : def.config.ruleNote,
           baseDeposit: cfg.baseDeposit !== undefined ? Math.max(0, Number(cfg.baseDeposit) || 0) : def.config.baseDeposit,
           weeklyPenalty: cfg.weeklyPenalty !== undefined ? Math.max(0, Number(cfg.weeklyPenalty) || 0) : def.config.weeklyPenalty,
+          goalMode,
           adminPassword: cfg.adminPassword !== undefined ? String(cfg.adminPassword) : def.config.adminPassword,
           groupAdminPassword: cfg.groupAdminPassword !== undefined ? String(cfg.groupAdminPassword) : ''
         },
         members,
         checkpoints,
+        monthlyCheckpoints,
         logs
       };
     }
@@ -1902,6 +2338,10 @@
     let isAdminMode = false;
     let adminAccessScope = 'none'; // 'none' | 'super' | 'group'
 
+    // 개인 프로필 잠금 해제 세션 (memberId -> unlockedPinHash)
+    let sessionUnlockedPinHashes = {};
+    let pinModalState = { mode: 'verify', memberId: null, pendingAction: null };
+
     let currentGroupId = getInitialGroupIdFromUrl();
     let groupNotFound = false;
     let groupsRegistry = { superAdminPassword: '', summaries: {} };
@@ -1911,6 +2351,7 @@
     let pendingDeleteMemberId = null;
     let pendingDeleteGroupId = null;
     let renameTargetGroupId = null;
+    let newGroupGoalMode = 'weekly';
     let newGroupMemberRows = [];
     let newGroupCheckpointDates = [];
 
@@ -1996,7 +2437,6 @@
       try {
         if (!/^https?:$/.test(window.location.protocol)) return false;
         const p = window.location.pathname || '/';
-        // 로컬 .html 파일 경로로 직접 연 경우에만 쿼리스트링 방식(?group=)으로 폴백
         if (/\.html?$/i.test(p)) return false;
         return true;
       } catch (e) {
@@ -2006,14 +2446,12 @@
 
     function getInitialGroupIdFromUrl() {
       try {
-        // 1) 기존 쿼리스트링(?group=...) 우선 인식 (하위 호환)
         const rawQuery = new URLSearchParams(window.location.search).get('group');
         if (rawQuery) {
           const safe = sanitizeGroupId(rawQuery);
           if (!safe || safe === DEFAULT_GROUP_ID) return DEFAULT_GROUP_ID;
           return safe;
         }
-        // 2) 깔끔한 경로 방식(/yeosugo) 인식
         if (shouldUseCleanPathUrl()) {
           const cleanPath = (window.location.pathname || '/').replace(/^\/+|\/+$/g, '');
           if (cleanPath && !cleanPath.includes('/') && !cleanPath.includes('.')) {
@@ -2070,6 +2508,435 @@
     function formatGroupPathLabel(groupId) {
       if (!groupId || groupId === DEFAULT_GROUP_ID) return '/';
       return shouldUseCleanPathUrl() ? `/${groupId}` : `?group=${groupId}`;
+    }
+
+    // ==========================================
+    // 4.5 개인 프로필 비밀번호 잠금 / 인증 헬퍼
+    // ==========================================
+    function loadRememberedUnlocks() {
+      try {
+        const raw = localStorage.getItem(LOCAL_PROFILE_UNLOCKS_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveRememberedUnlocks(map) {
+      try {
+        localStorage.setItem(LOCAL_PROFILE_UNLOCKS_KEY, JSON.stringify(map || {}));
+      } catch (e) {}
+    }
+
+    function getRememberedUnlockHash(groupId, memberId) {
+      const map = loadRememberedUnlocks();
+      return map?.[groupId]?.[memberId] || '';
+    }
+
+    function setRememberedUnlockHash(groupId, memberId, hash) {
+      const map = loadRememberedUnlocks();
+      if (!map[groupId] || typeof map[groupId] !== 'object') map[groupId] = {};
+      map[groupId][memberId] = hash;
+      saveRememberedUnlocks(map);
+    }
+
+    function clearRememberedUnlockHash(groupId, memberId) {
+      const map = loadRememberedUnlocks();
+      if (map[groupId] && memberId in map[groupId]) {
+        delete map[groupId][memberId];
+        if (Object.keys(map[groupId]).length === 0) delete map[groupId];
+        saveRememberedUnlocks(map);
+      }
+    }
+
+    function isMemberLocked(member) {
+      return Boolean(member && member.profilePinHash);
+    }
+
+    function isMemberProfileUnlocked(member) {
+      if (!member) return false;
+      if (!isMemberLocked(member)) return true;
+      if (isAdminMode) return true;
+      if (sessionUnlockedPinHashes[member.id] === member.profilePinHash) return true;
+      if (getRememberedUnlockHash(currentGroupId, member.id) === member.profilePinHash) return true;
+      return false;
+    }
+
+    function canEditMemberProfile(memberId) {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return false;
+      return isMemberProfileUnlocked(m);
+    }
+
+    function grantMemberUnlock(member, remember) {
+      if (!member || !member.profilePinHash) return;
+      sessionUnlockedPinHashes[member.id] = member.profilePinHash;
+      if (remember) {
+        setRememberedUnlockHash(currentGroupId, member.id, member.profilePinHash);
+      } else {
+        clearRememberedUnlockHash(currentGroupId, member.id);
+      }
+    }
+
+    function revokeMemberUnlock(memberId) {
+      delete sessionUnlockedPinHashes[memberId];
+      clearRememberedUnlockHash(currentGroupId, memberId);
+    }
+
+    function setPinError(errId, inputId, msg) {
+      const errEl = document.getElementById(errId);
+      const inp = document.getElementById(inputId);
+      if (errEl) {
+        if (msg) {
+          errEl.textContent = msg;
+          errEl.classList.remove('hidden');
+        } else {
+          errEl.classList.add('hidden');
+        }
+      }
+      if (msg && inp) {
+        inp.classList.remove('pin-shake');
+        void inp.offsetWidth;
+        inp.classList.add('pin-shake');
+        inp.focus();
+      }
+    }
+
+    function togglePinInputVisibility(inputId, btnEl) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      if (btnEl) btnEl.textContent = show ? '🙈' : '👁️';
+    }
+
+    function executeMemberAction(memberId, action) {
+      if (!action) return;
+      if (action === 'edit') openMemberModal(memberId, true);
+      else if (action === 'status') openStatusModal(memberId, true);
+      else if (action === 'crop') openCropModalForMember(memberId, true);
+      else if (action === 'avatar') triggerQuickAvatarUpload(memberId, true);
+      else if (action === 'paid') toggleMemberPaid(memberId, true);
+      else if (action === 'manage') openProfilePinModal('manage', memberId);
+    }
+
+    function requireMemberUnlock(memberId, action) {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return false;
+      if (isMemberProfileUnlocked(m)) return true;
+      openProfilePinModal('verify', memberId, action);
+      return false;
+    }
+
+    function onMemberPinButtonClick(memberId) {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      if (!isMemberLocked(m)) {
+        openProfilePinModal('set', memberId);
+      } else if (isMemberProfileUnlocked(m)) {
+        openProfilePinModal('manage', memberId);
+      } else {
+        openProfilePinModal('verify', memberId, 'manage');
+      }
+    }
+
+    function openProfilePinModal(mode, memberId, pendingAction = null) {
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+
+      pinModalState = { mode, memberId, pendingAction };
+
+      const color = getMemberColor(m.colorIdx);
+      const crop = normalizeCrop(m.avatarCrop);
+      const avatarWrap = document.getElementById('pin-modal-avatar');
+      const titleEl = document.getElementById('pin-modal-title');
+      const subEl = document.getElementById('pin-modal-subtitle');
+      const verifyForm = document.getElementById('pin-verify-form');
+      const setForm = document.getElementById('pin-set-form');
+      const managePanel = document.getElementById('pin-manage-panel');
+
+      if (avatarWrap) {
+        avatarWrap.className = `w-11 h-11 rounded-full ${color.softBg} ${color.text} border-2 border-white ring-1 ${color.ring} shadow-sm flex items-center justify-center text-sm font-extrabold overflow-hidden shrink-0`;
+        avatarWrap.innerHTML = m.avatar
+          ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" style="${buildAvatarImageStyle(crop)}" />`
+          : `<span>${escapeHtml(m.name.slice(0, 1))}</span>`;
+      }
+
+      verifyForm?.classList.add('hidden');
+      setForm?.classList.add('hidden');
+      managePanel?.classList.add('hidden');
+      cancelRemoveProfilePin();
+
+      const actionLabels = {
+        edit: '프로필 정보를 수정하려면',
+        status: '상태창을 변경하려면',
+        crop: '사진 위치·선명도를 조정하려면',
+        avatar: '프로필 사진을 등록·변경하려면',
+        paid: '선입금 상태를 변경하려면',
+        manage: '비밀번호 잠금을 관리하려면'
+      };
+
+      if (mode === 'verify') {
+        titleEl.textContent = `${m.name}님 프로필 잠김`;
+        subEl.textContent = `${actionLabels[pendingAction] || '수정하려면'} 본인 비밀번호를 입력해 주세요.`;
+        const inp = document.getElementById('pin-verify-input');
+        if (inp) { inp.value = ''; inp.type = 'password'; }
+        document.getElementById('pin-verify-remember').checked = true;
+        setPinError('pin-verify-error', 'pin-verify-input', '');
+        verifyForm?.classList.remove('hidden');
+        setTimeout(() => inp?.focus(), 60);
+      } else if (mode === 'set') {
+        titleEl.textContent = `${m.name}님 비밀번호 설정`;
+        subEl.textContent = '설정 시 본인(또는 관리자)만 수정할 수 있어요.';
+        const inp = document.getElementById('pin-set-input');
+        const cInp = document.getElementById('pin-set-confirm-input');
+        if (inp) { inp.value = ''; inp.type = 'password'; }
+        if (cInp) { cInp.value = ''; cInp.type = 'password'; }
+        document.getElementById('pin-set-remember').checked = true;
+        setPinError('pin-set-error', 'pin-set-input', '');
+        setForm?.classList.remove('hidden');
+        setTimeout(() => inp?.focus(), 60);
+      } else {
+        titleEl.textContent = `${m.name}님 프로필 잠금 관리`;
+        subEl.textContent = '비밀번호 변경, 해제, 재잠금을 할 수 있어요.';
+        const statusPill = document.getElementById('pin-manage-status-pill');
+        const relockBtn = document.getElementById('pin-relock-btn');
+        const isPersonalUnlocked = sessionUnlockedPinHashes[m.id] === m.profilePinHash ||
+          getRememberedUnlockHash(currentGroupId, m.id) === m.profilePinHash;
+
+        if (statusPill) {
+          if (isAdminMode && !isPersonalUnlocked) {
+            statusPill.className = 'rounded-2xl px-3 py-2 text-xs font-bold border bg-violet-50 border-violet-200 text-violet-800 text-center';
+            statusPill.textContent = '🛡️ 관리자 권한으로 열람 중';
+          } else {
+            statusPill.className = 'rounded-2xl px-3 py-2 text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800 text-center';
+            statusPill.textContent = '✅ 본인 인증됨 (이 기기에서 수정 가능)';
+          }
+        }
+        relockBtn?.classList.toggle('hidden', isAdminMode && !isPersonalUnlocked);
+
+        const inp = document.getElementById('pin-change-input');
+        const cInp = document.getElementById('pin-change-confirm-input');
+        if (inp) { inp.value = ''; inp.type = 'password'; }
+        if (cInp) { cInp.value = ''; cInp.type = 'password'; }
+        setPinError('pin-change-error', 'pin-change-input', '');
+        managePanel?.classList.remove('hidden');
+      }
+
+      const modal = document.getElementById('profile-pin-modal');
+      modal?.classList.remove('hidden');
+      modal?.classList.add('flex');
+    }
+
+    function closeProfilePinModal() {
+      pinModalState = { mode: 'verify', memberId: null, pendingAction: null };
+      const modal = document.getElementById('profile-pin-modal');
+      modal?.classList.add('hidden');
+      modal?.classList.remove('flex');
+    }
+
+    function submitVerifyProfilePin(e) {
+      e.preventDefault();
+      const { memberId, pendingAction } = pinModalState;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+
+      const entered = (document.getElementById('pin-verify-input')?.value || '').trim();
+      const remember = Boolean(document.getElementById('pin-verify-remember')?.checked);
+
+      if (!entered) {
+        setPinError('pin-verify-error', 'pin-verify-input', '비밀번호를 입력해 주세요.');
+        return;
+      }
+
+      const enteredHash = hashProfilePin(entered, m.id);
+      if (enteredHash !== m.profilePinHash) {
+        const inp = document.getElementById('pin-verify-input');
+        if (inp) inp.value = '';
+        setPinError('pin-verify-error', 'pin-verify-input', '비밀번호가 일치하지 않아요. 다시 확인해 주세요.');
+        return;
+      }
+
+      grantMemberUnlock(m, remember);
+      closeProfilePinModal();
+      renderMembersGrid();
+      showToast(`${m.name}님 프로필 잠금이 해제되었어요!`, '🔓');
+
+      if (pendingAction) {
+        setTimeout(() => executeMemberAction(m.id, pendingAction), 60);
+      }
+    }
+
+    function submitSetProfilePin(e) {
+      e.preventDefault();
+      const { memberId, pendingAction } = pinModalState;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+
+      const pin = (document.getElementById('pin-set-input')?.value || '').trim();
+      const confirm = (document.getElementById('pin-set-confirm-input')?.value || '').trim();
+      const remember = Boolean(document.getElementById('pin-set-remember')?.checked);
+
+      if (pin.length < 4 || pin.length > 16) {
+        setPinError('pin-set-error', 'pin-set-input', '비밀번호는 4~16자로 입력해 주세요.');
+        return;
+      }
+      if (pin !== confirm) {
+        setPinError('pin-set-error', 'pin-set-confirm-input', '비밀번호가 서로 일치하지 않아요.');
+        return;
+      }
+
+      m.profilePinHash = hashProfilePin(pin, m.id);
+      grantMemberUnlock(m, remember);
+      closeProfilePinModal();
+      persistState();
+      renderMemberModalPinSection(m.id);
+      showToast(`${m.name}님 프로필에 비밀번호가 설정되었어요!`, '🔒');
+
+      if (pendingAction) {
+        setTimeout(() => executeMemberAction(m.id, pendingAction), 60);
+      }
+    }
+
+    function submitChangeProfilePin(e) {
+      e.preventDefault();
+      const { memberId } = pinModalState;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      if (!isMemberProfileUnlocked(m)) {
+        openProfilePinModal('verify', m.id, 'manage');
+        return;
+      }
+
+      const pin = (document.getElementById('pin-change-input')?.value || '').trim();
+      const confirm = (document.getElementById('pin-change-confirm-input')?.value || '').trim();
+
+      if (pin.length < 4 || pin.length > 16) {
+        setPinError('pin-change-error', 'pin-change-input', '비밀번호는 4~16자로 입력해 주세요.');
+        return;
+      }
+      if (pin !== confirm) {
+        setPinError('pin-change-error', 'pin-change-confirm-input', '새 비밀번호가 서로 일치하지 않아요.');
+        return;
+      }
+
+      const hadRemembered = Boolean(getRememberedUnlockHash(currentGroupId, m.id));
+      m.profilePinHash = hashProfilePin(pin, m.id);
+      if (!isAdminMode || hadRemembered) {
+        grantMemberUnlock(m, hadRemembered);
+      }
+      closeProfilePinModal();
+      persistState();
+      renderMemberModalPinSection(m.id);
+      showToast(`${m.name}님 프로필 비밀번호가 변경되었어요!`, '🔑');
+    }
+
+    function relockMemberOnThisDevice() {
+      const { memberId } = pinModalState;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      revokeMemberUnlock(m.id);
+      closeProfilePinModal();
+      closeMemberModal();
+      renderMembersGrid();
+      showToast(`${m.name}님 프로필을 이 기기에서 다시 잠갔어요.`, '🔒');
+    }
+
+    function requestRemoveProfilePin() {
+      document.getElementById('pin-remove-btn')?.classList.add('hidden');
+      document.getElementById('pin-remove-confirm')?.classList.remove('hidden');
+    }
+
+    function cancelRemoveProfilePin() {
+      document.getElementById('pin-remove-confirm')?.classList.add('hidden');
+      document.getElementById('pin-remove-btn')?.classList.remove('hidden');
+    }
+
+    function confirmRemoveProfilePin() {
+      const { memberId } = pinModalState;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      if (!isMemberProfileUnlocked(m)) {
+        openProfilePinModal('verify', m.id, 'manage');
+        return;
+      }
+      m.profilePinHash = '';
+      revokeMemberUnlock(m.id);
+      closeProfilePinModal();
+      persistState();
+      renderMemberModalPinSection(m.id);
+      showToast(`${m.name}님 프로필 비밀번호 잠금을 해제했어요.`, '🔓');
+    }
+
+    function renderMemberModalPinSection(memberId) {
+      const newWrap = document.getElementById('member-new-pin-wrap');
+      const manageWrap = document.getElementById('member-pin-manage-wrap');
+      const statusBadge = document.getElementById('member-pin-status-badge');
+      const actionBtn = document.getElementById('member-pin-action-btn');
+      const resetBtn = document.getElementById('member-pin-admin-reset-btn');
+      const resetConfirm = document.getElementById('member-pin-admin-reset-confirm');
+
+      resetConfirm?.classList.add('hidden');
+
+      if (!memberId) {
+        newWrap?.classList.remove('hidden');
+        manageWrap?.classList.add('hidden');
+        const newInp = document.getElementById('member-new-pin-input');
+        if (newInp) { newInp.value = ''; newInp.type = 'password'; }
+        return;
+      }
+
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+
+      newWrap?.classList.add('hidden');
+      manageWrap?.classList.remove('hidden');
+
+      const hasPin = isMemberLocked(m);
+      if (statusBadge) {
+        statusBadge.className = hasPin
+          ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 whitespace-nowrap'
+          : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600 whitespace-nowrap';
+        statusBadge.textContent = hasPin ? '설정됨 🔒' : '미설정';
+      }
+      if (actionBtn) {
+        actionBtn.textContent = hasPin ? '변경 · 해제' : '비밀번호 설정';
+      }
+      resetBtn?.classList.toggle('hidden', !(isAdminMode && hasPin));
+    }
+
+    function openPinModalFromMemberForm() {
+      const memberId = document.getElementById('member-id-input')?.value;
+      if (!memberId) return;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      if (isMemberLocked(m)) {
+        openProfilePinModal(isMemberProfileUnlocked(m) ? 'manage' : 'verify', memberId, 'manage');
+      } else {
+        openProfilePinModal('set', memberId);
+      }
+    }
+
+    function requestAdminResetMemberPin() {
+      if (!isAdminMode) return;
+      document.getElementById('member-pin-admin-reset-confirm')?.classList.remove('hidden');
+    }
+
+    function cancelAdminResetMemberPin() {
+      document.getElementById('member-pin-admin-reset-confirm')?.classList.add('hidden');
+    }
+
+    function confirmAdminResetMemberPin() {
+      if (!isAdminMode) return;
+      const memberId = document.getElementById('member-id-input')?.value;
+      const m = appState.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.profilePinHash = '';
+      revokeMemberUnlock(m.id);
+      persistState();
+      renderMemberModalPinSection(m.id);
+      showToast(`${m.name}님의 프로필 비밀번호를 초기화했어요.`, '🔓');
     }
 
     // ==========================================
@@ -2152,30 +3019,34 @@
 
     function buildGroupSummaryFromState(groupId, stateObj, createdAtOverride = null) {
       const cfg = stateObj?.config || {};
+      const goalMode = getActiveGoalMode(stateObj);
       const members = Array.isArray(stateObj?.members) ? stateObj.members : [];
-      const cps = Array.isArray(stateObj?.checkpoints) ? stateObj.checkpoints : [];
+      const activeCps = getActiveCheckpoints(stateObj);
       const logs = Array.isArray(stateObj?.logs) ? stateObj.logs : [];
       const baseDeposit = Number(cfg.baseDeposit) || 0;
       const penaltyUnit = Number(cfg.weeklyPenalty) || 0;
       let confirmedPenalty = 0;
+
       members.forEach(m => {
-        const target = Number(m.weeklyTarget) || 0;
+        const target = getMemberTarget(m, stateObj);
         if (target <= 0) return;
-        cps.forEach(cp => {
+        activeCps.forEach(cp => {
           if (!cp.settled) return;
-          const dist = logs.reduce((s, l) => (l.memberId === m.id && l.weekId === cp.id ? s + (Number(l.distance) || 0) : s), 0);
+          const dist = getLogDistanceForPeriod(logs, m.id, cp, goalMode);
           if (dist < target) confirmedPenalty += penaltyUnit;
         });
       });
+
       const totalKm = logs.reduce((s, l) => s + (Number(l.distance) || 0), 0);
       const prevCreated = groupsRegistry?.summaries?.[groupId]?.createdAt;
       return {
         id: groupId,
         name: cfg.title || (groupId === DEFAULT_GROUP_ID ? '27년 1월 러닝 인증' : groupId),
         subtitle: cfg.subtitle || '',
+        goalMode,
         memberNames: members.map(m => m.name).filter(Boolean),
         memberCount: members.length,
-        checkpointCount: cps.length,
+        checkpointCount: activeCps.length,
         logCount: logs.length,
         totalKm: Math.round(totalKm * 10) / 10,
         totalFund: Math.round(members.length * baseDeposit + confirmedPenalty),
@@ -2329,6 +3200,7 @@
     async function persistState() {
       if (groupNotFound) return;
       appState.checkpoints = sortCheckpoints(appState.checkpoints);
+      appState.monthlyCheckpoints = reindexMonthlyCheckpoints(appState.monthlyCheckpoints);
       saveLocalState(currentGroupId);
       updateLocalRegistrySummary(currentGroupId, appState);
       renderAll();
@@ -2517,7 +3389,6 @@
 
           if (snap.exists()) {
             const rawData = snap.data() || {};
-            // 예전 링크 코드에서 새 주소(/yeosugo 등)로 이전된 경우 자동 연결
             if (rawData.redirectTo && typeof rawData.redirectTo === 'string') {
               const nextSlug = sanitizeGroupId(rawData.redirectTo);
               if (nextSlug && nextSlug !== targetGroupId) {
@@ -2668,8 +3539,64 @@
     }
 
     // ==========================================
-    // 8. 메인 뷰 전환 & 전체 렌더링
+    // 8. 메인 뷰 전환 · 주간/월별 전환 & 전체 렌더링
     // ==========================================
+    function switchGoalMode(nextMode) {
+      const mode = nextMode === 'monthly' ? 'monthly' : 'weekly';
+      if (getActiveGoalMode(appState) === mode) return;
+
+      appState.config.goalMode = mode;
+
+      if (mode === 'monthly') {
+        if (!Array.isArray(appState.monthlyCheckpoints) || appState.monthlyCheckpoints.length === 0) {
+          appState.monthlyCheckpoints = buildDefaultMonthlyCheckpoints(appState.checkpoints, appState.logs);
+        } else {
+          appState.monthlyCheckpoints = reindexMonthlyCheckpoints(appState.monthlyCheckpoints);
+        }
+
+        let autoFilled = false;
+        const anyMonthlySet = appState.members.some(m => (Number(m.monthlyTarget) || 0) > 0);
+        if (!anyMonthlySet) {
+          appState.members.forEach(m => {
+            const wt = Number(m.weeklyTarget) || 0;
+            if (wt > 0) {
+              m.monthlyTarget = Math.round(wt * 4 * 10) / 10;
+              autoFilled = true;
+            }
+          });
+        }
+
+        selectedWeekId = 'all';
+        persistState();
+        showToast(
+          autoFilled
+            ? '월별 목표로 전환했어요! 기존 주간 목표×4로 자동 세팅했으니 편하게 수정해 보세요.'
+            : '월별 목표 모드로 전환했어요!',
+          '🗓️'
+        );
+      } else {
+        selectedWeekId = 'all';
+        persistState();
+        showToast('주간 목표 모드로 전환했어요!', '📅');
+      }
+    }
+
+    function applyWeeklyToMonthlyTargets() {
+      let updated = 0;
+      appState.members.forEach(m => {
+        const wt = Number(m.weeklyTarget) || 0;
+        if (wt > 0) {
+          m.monthlyTarget = Math.round(wt * 4 * 10) / 10;
+          updated++;
+        }
+      });
+      persistState();
+      showToast(
+        updated > 0 ? `${updated}명의 월별 목표를 주간 목표×4로 맞췄어요!` : '주간 목표가 설정된 참가자가 없어요.',
+        '✨'
+      );
+    }
+
     function switchMainView(view) {
       activeMainView = view === 'album' ? 'album' : 'cert';
       const certTab = document.getElementById('main-tab-cert');
@@ -2698,7 +3625,7 @@
     }
 
     function syncCalendarToGroupCheckpoints() {
-      const cps = sortCheckpoints(appState.checkpoints);
+      const cps = getActiveCheckpoints(appState);
       if (cps.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(cps[0].date || '')) {
         const parts = cps[0].date.split('-');
         calYear = Number(parts[0]);
@@ -2746,6 +3673,9 @@
 
     function renderHeaderAndAdmin() {
       const cfg = appState.config || {};
+      const goalMode = getActiveGoalMode(appState);
+      const isMonthly = goalMode === 'monthly';
+
       const titleEl = document.getElementById('app-title');
       const subEl = document.getElementById('app-subtitle');
       const footerEl = document.getElementById('footer-challenge-title');
@@ -2760,6 +3690,18 @@
         if (subEl) subEl.textContent = cfg.subtitle || '';
         if (footerEl) footerEl.textContent = `함께 달리는 ${cfg.title || '러닝 인증 챌린지'}`;
         document.title = `${cfg.title || '러닝 인증 챌린지'}`;
+      }
+
+      // 상단 기간 스위치 버튼 동기화
+      const mainWeeklyBtn = document.getElementById('goal-mode-weekly-btn');
+      const mainMonthlyBtn = document.getElementById('goal-mode-monthly-btn');
+      if (mainWeeklyBtn && mainMonthlyBtn) {
+        mainWeeklyBtn.className = !isMonthly
+          ? 'btn-tap whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-emerald-500 text-white shadow-sm'
+          : 'btn-tap whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-500 hover:bg-slate-100';
+        mainMonthlyBtn.className = isMonthly
+          ? 'btn-tap whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-600 text-white shadow-sm'
+          : 'btn-tap whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition text-slate-500 hover:bg-slate-100';
       }
 
       const adminBtn = document.getElementById('admin-toggle-btn');
@@ -2793,13 +3735,57 @@
       if (panelDesc) {
         panelDesc.textContent = isSuper
           ? '여러 그룹을 전환·생성하고 현재 그룹의 제목, 설명글, 회비 규칙, 참가자를 실시간으로 수정할 수 있어요.'
-          : '이 그룹의 제목, 설명글, 회비 규칙, 목표 날짜, 참가자를 실시간으로 수정할 수 있어요.';
+          : '이 그룹의 제목, 설명글, 회비 규칙, 목표 기간, 참가자를 실시간으로 수정할 수 있어요.';
       }
       if (pwInput) {
         pwInput.placeholder = isSuper ? '새 통합 관리자 비밀번호 (4자리 이상)' : '새 그룹 관리자 비밀번호 (4자리 이상)';
       }
 
       if (isAdminMode) {
+        const modeBadge = document.getElementById('admin-goal-mode-badge');
+        const admWeeklyBtn = document.getElementById('admin-mode-weekly-btn');
+        const admMonthlyBtn = document.getElementById('admin-mode-monthly-btn');
+        const applyX4Btn = document.getElementById('admin-apply-x4-btn');
+        const penLabel = document.getElementById('cfg-penalty-label');
+        const cpHeading = document.getElementById('admin-cp-heading');
+        const cpDesc = document.getElementById('admin-cp-desc');
+        const addWeeklyWrap = document.getElementById('admin-add-weekly-cp-wrap');
+        const addMonthlyWrap = document.getElementById('admin-add-monthly-cp-wrap');
+
+        if (modeBadge) {
+          modeBadge.className = isMonthly
+            ? 'px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 font-sans text-[10px] font-bold'
+            : 'px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-sans text-[10px] font-bold';
+          modeBadge.textContent = isMonthly ? '월별 목표' : '주간 목표';
+        }
+        if (admWeeklyBtn && admMonthlyBtn) {
+          admWeeklyBtn.className = !isMonthly
+            ? 'btn-tap px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white text-emerald-700 shadow-sm'
+            : 'btn-tap px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-500';
+          admMonthlyBtn.className = isMonthly
+            ? 'btn-tap px-3.5 py-1.5 rounded-xl text-xs font-bold transition bg-white text-indigo-700 shadow-sm'
+            : 'btn-tap px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-500';
+        }
+        applyX4Btn?.classList.toggle('hidden', !isMonthly);
+        if (penLabel) penLabel.textContent = isMonthly ? '월별 미도달 추가금 (원)' : '주간 미도달 추가금 (원)';
+        if (cpHeading) cpHeading.textContent = isMonthly ? '🗓️ 월별 마감 목표 관리' : '📅 목표 확인 날짜 관리';
+        if (cpDesc) {
+          cpDesc.textContent = isMonthly
+            ? '매월 말일(또는 캘린더에서 선택한 날짜) 기준으로 월별 목표 달성 여부를 정산합니다.'
+            : '아래 캘린더에서 날짜를 클릭하거나 여기서 직접 날짜를 추가·삭제할 수 있어요.';
+        }
+        addWeeklyWrap?.classList.toggle('hidden', isMonthly);
+        addMonthlyWrap?.classList.toggle('hidden', !isMonthly);
+
+        if (isMonthly) {
+          const monthInput = document.getElementById('admin-new-checkpoint-month');
+          const mCps = getActiveCheckpoints(appState);
+          if (monthInput && mCps.length > 0 && document.activeElement !== monthInput) {
+            const lastYm = (mCps[mCps.length - 1].date || getTodayDateStr()).slice(0, 7);
+            monthInput.value = addMonthsToYm(lastYm, 1);
+          }
+        }
+
         const setVal = (id, val) => {
           const el = document.getElementById(id);
           if (el && document.activeElement !== el) el.value = val ?? '';
@@ -2814,12 +3800,12 @@
 
         const cpWrap = document.getElementById('admin-checkpoints-list');
         if (cpWrap) {
-          const cps = sortCheckpoints(appState.checkpoints);
-          cpWrap.innerHTML = cps.map(cp => `
+          const activeCps = getActiveCheckpoints(appState);
+          cpWrap.innerHTML = activeCps.map(cp => `
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-violet-200 text-xs font-bold text-ink shadow-sm">
               <span>${cp.settled ? '🔒' : '🎯'} ${escapeHtml(cp.label)}</span>
-              <span class="text-muted font-num">${formatDateShort(cp.date)}</span>
-              ${cps.length > 1 ? `
+              <span class="text-muted font-num">${formatDateShort(cp.date)}${isMonthly ? ' 마감' : ''}</span>
+              ${activeCps.length > 1 ? `
                 <button type="button" onclick="removeCheckpoint('${cp.id}')" class="ml-0.5 w-4 h-4 rounded-full bg-rose-50 hover:bg-rose-500 text-rose-500 hover:text-white text-[10px] font-bold flex items-center justify-center transition">✕</button>
               ` : ''}
             </span>
@@ -2879,6 +3865,7 @@
         const isCurrent = g.id === currentGroupId;
         const isDefault = g.id === DEFAULT_GROUP_ID;
         const isConfirmingDel = pendingDeleteGroupId === g.id;
+        const gMode = g.goalMode === 'monthly' ? 'monthly' : 'weekly';
         const namesPreview = (g.memberNames || []).slice(0, 5).map(n =>
           `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">${escapeHtml(n)}</span>`
         ).join('');
@@ -2894,8 +3881,11 @@
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-1.5">
                     <h4 class="font-title text-base text-ink truncate">${escapeHtml(g.name || g.id)}</h4>
+                    <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold shrink-0 ${
+                      gMode === 'monthly' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'
+                    }">${gMode === 'monthly' ? '월별' : '주간'}</span>
                     ${isCurrent ? '<span class="px-1.5 py-0.5 rounded-full bg-violet-600 text-white text-[9px] font-bold shrink-0">현재 보기 중</span>' : ''}
-                    ${isDefault ? '<span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[9px] font-bold shrink-0">기본</span>' : ''}
+                    ${isDefault ? '<span class="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[9px] font-bold shrink-0">기본</span>' : ''}
                   </div>
                   <p class="text-[11px] text-muted truncate">${escapeHtml(g.subtitle || (isDefault ? '루트 주소 기본 그룹' : formatGroupPathLabel(g.id)))}</p>
                 </div>
@@ -3000,7 +3990,6 @@
 
       let pct = 0;
       if (!next) {
-        // 지구 한 바퀴(40,075km) 이상 완주
         const laps = totalKm / earthKm;
         const nextLapKm = (Math.floor(laps) + 1) * earthKm;
         const lapPct = Math.round(((laps % 1) || 0) * 100);
@@ -3043,7 +4032,6 @@
       if (fillEl) fillEl.style.width = `${pct}%`;
       if (pinEl) pinEl.style.left = `${Math.min(97, Math.max(3, pct))}%`;
 
-      // 대표 비교 거점 3종 (평양 · 제주도 · 미국 LA)
       if (featuredWrap) {
         const featured = DISTANCE_MILESTONES.filter(m => m.featured);
         featuredWrap.innerHTML = featured.map(item => {
@@ -3076,7 +4064,6 @@
         }).join('');
       }
 
-      // 접기/펼치기 전체 노선표
       if (countEl) countEl.textContent = `${reachedCount} / ${DISTANCE_MILESTONES.length} 거점 도달`;
       if (gridEl) {
         gridEl.innerHTML = DISTANCE_MILESTONES.map(ms => {
@@ -3109,8 +4096,10 @@
 
     function renderSummaryBoard() {
       const cfg = appState.config || {};
+      const goalMode = getActiveGoalMode(appState);
+      const isMonthly = goalMode === 'monthly';
       const members = appState.members || [];
-      const cps = sortCheckpoints(appState.checkpoints);
+      const activeCps = getActiveCheckpoints(appState);
       const logs = appState.logs || [];
 
       const baseDeposit = Number(cfg.baseDeposit) || 0;
@@ -3119,12 +4108,12 @@
       const paidCount = members.filter(m => m.paidDeposit).length;
 
       let confirmedPenalty = 0;
-      const cpStats = cps.map(cp => {
+      const cpStats = activeCps.map(cp => {
         let shortCount = 0;
         members.forEach(m => {
-          const target = Number(m.weeklyTarget) || 0;
+          const target = getMemberTarget(m, appState);
           if (target <= 0) return;
-          const dist = logs.reduce((s, l) => (l.memberId === m.id && l.weekId === cp.id ? s + (Number(l.distance) || 0) : s), 0);
+          const dist = getLogDistanceForPeriod(logs, m.id, cp, goalMode);
           if (dist < target) shortCount++;
         });
         if (cp.settled) confirmedPenalty += shortCount * penaltyUnit;
@@ -3134,8 +4123,16 @@
       const totalKm = logs.reduce((s, l) => s + (Number(l.distance) || 0), 0);
 
       document.getElementById('board-badge-text').textContent = cfg.boardBadge || '🎒 모임 회비 현황판';
+      const modePill = document.getElementById('board-goal-mode-pill');
+      if (modePill) {
+        modePill.className = isMonthly
+          ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-indigo-400/20 border border-indigo-300/40 text-[10px] font-bold text-indigo-200'
+          : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-[10px] font-bold text-emerald-200';
+        modePill.textContent = isMonthly ? '🗓️ 월별 목표 모드' : '📅 주간 목표 모드';
+      }
+
       document.getElementById('total-trip-fund').textContent = formatWon(baseTotal + confirmedPenalty);
-      document.getElementById('rule-note-text').textContent = cfg.ruleNote || '';
+      document.getElementById('rule-note-text').textContent = getDisplayRuleNote(cfg, goalMode);
       document.getElementById('fund-base-total').textContent = formatWon(baseTotal);
       document.getElementById('fund-paid-count').textContent = `${paidCount}/${members.length}명 입금`;
       document.getElementById('fund-confirmed-penalty').textContent = formatWon(confirmedPenalty);
@@ -3143,11 +4140,26 @@
 
       renderDistanceJourney(totalKm);
 
+      const cpTitle = document.getElementById('checkpoint-bar-title');
+      const cpDesc = document.getElementById('checkpoint-bar-desc');
+      if (cpTitle) {
+        cpTitle.textContent = isMonthly
+          ? '🗓️ 월별 목표 마감일 (클릭하여 정산 확정 토글)'
+          : '📅 마일리지 확인 날짜 (클릭하여 정산 확정 토글)';
+      }
+      if (cpDesc) {
+        cpDesc.textContent = isMonthly
+          ? '확정된 월의 미달 인원만 추가금이 자동 합산돼요'
+          : '확정된 주차의 미달 인원만 추가금이 자동 합산돼요';
+      }
+
       const cpBar = document.getElementById('checkpoint-bar');
       if (cpBar) {
-        cpBar.className = cps.length <= 2
-          ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
-          : 'grid grid-cols-1 sm:grid-cols-3 gap-2.5';
+        cpBar.className = activeCps.length === 1
+          ? 'grid grid-cols-1 gap-2.5'
+          : activeCps.length === 2
+            ? 'grid grid-cols-1 sm:grid-cols-2 gap-2.5'
+            : 'grid grid-cols-1 sm:grid-cols-3 gap-2.5';
         cpBar.innerHTML = cpStats.map(cp => `
           <button type="button" onclick="toggleCheckpointSettled('${cp.id}')"
             class="btn-tap rounded-2xl p-3 border text-left transition flex items-center justify-between gap-2 ${
@@ -3156,7 +4168,7 @@
                 : 'bg-white/10 hover:bg-white/15 border-white/15 text-slate-200'
             }">
             <div class="min-w-0">
-              <span class="block text-xs font-bold">${cp.settled ? '🔒' : '🎯'} ${escapeHtml(cp.label)} (${formatDateShort(cp.date)})</span>
+              <span class="block text-xs font-bold">${cp.settled ? '🔒' : '🎯'} ${escapeHtml(cp.label)} (${formatDateShort(cp.date)}${isMonthly ? ' 마감' : ''})</span>
               <span class="block text-[10px] ${cp.settled ? 'text-emerald-200' : 'text-slate-300'} mt-0.5">
                 ${cp.settled
                   ? `정산 확정 · 미달 ${cp.shortCount}명 (+${formatWon(cp.shortCount * penaltyUnit)})`
@@ -3176,13 +4188,18 @@
     function renderWeekTabs() {
       const container = document.getElementById('week-tabs-container');
       if (!container) return;
-      const cps = sortCheckpoints(appState.checkpoints);
-      if (selectedWeekId !== 'all' && !cps.some(c => c.id === selectedWeekId)) {
+      const isMonthly = getActiveGoalMode(appState) === 'monthly';
+      const activeCps = getActiveCheckpoints(appState);
+
+      if (selectedWeekId !== 'all' && !activeCps.some(c => c.id === selectedWeekId)) {
         selectedWeekId = 'all';
       }
       const tabs = [
         { id: 'all', label: '전체 누적' },
-        ...cps.map(cp => ({ id: cp.id, label: `${cp.label} (${formatDateShort(cp.date).replace('월 ', '/').replace('일', '')})` }))
+        ...activeCps.map(cp => ({
+          id: cp.id,
+          label: `${cp.label} (~${formatDateShort(cp.date).replace('월 ', '/').replace('일', '')})`
+        }))
       ];
       container.innerHTML = tabs.map(t => {
         const active = selectedWeekId === t.id;
@@ -3197,44 +4214,42 @@
       }).join('');
     }
 
-    function selectWeekTab(weekId) {
-      selectedWeekId = weekId;
+    function selectWeekTab(periodId) {
+      selectedWeekId = periodId;
       renderWeekTabs();
       renderMembersGrid();
       renderLogsFeed();
     }
 
-    // 주차별 1·2·3위 순위 계산 (해당 주차 거리 > 0km 대상, 동률 시 표준 경쟁 순위 1·1·3 부여)
-    function computeWeeklyRankings(members, cps, logs) {
-      const rankByWeekAndMember = {};
-      cps.forEach(cp => {
+    // 주차/월별 1·2·3위 순위 계산 (해당 기간 거리 > 0km 대상, 동률 시 표준 경쟁 순위 1·1·3 부여)
+    function computePeriodRankings(members, activeCps, logs, goalMode) {
+      const rankByPeriodAndMember = {};
+      activeCps.forEach(cp => {
         const entries = members.map(m => ({
           memberId: m.id,
-          dist: logs.reduce((s, l) => (l.memberId === m.id && l.weekId === cp.id ? s + (Number(l.distance) || 0) : s), 0)
+          dist: getLogDistanceForPeriod(logs, m.id, cp, goalMode)
         })).filter(e => e.dist > 0.0001)
           .sort((a, b) => b.dist - a.dist);
 
-        const weekMap = {};
+        const pMap = {};
         let currentRank = 0;
         entries.forEach((entry, idx) => {
           if (idx === 0 || Math.abs(entry.dist - entries[idx - 1].dist) > 0.001) {
             currentRank = idx + 1;
           }
           if (currentRank <= 3) {
-            weekMap[entry.memberId] = { rank: currentRank, dist: entry.dist };
+            pMap[entry.memberId] = { rank: currentRank, dist: entry.dist };
           }
         });
-        rankByWeekAndMember[cp.id] = weekMap;
+        rankByPeriodAndMember[cp.id] = pMap;
       });
-      return rankByWeekAndMember;
+      return rankByPeriodAndMember;
     }
 
-    // 메달 클릭(모바일 터치 포함) 시 상세 토스트 안내
     function showMedalDetail(msg, emoji) {
       if (msg) showToast(msg, emoji || '🏅');
     }
 
-    // 현재 최장 거리 1위 러너용 CHAMPION 왕관 SVG (첨부 픽셀아트 이미지 모티프 반영)
     function buildLeaderCrownSvg(memberName, memberId, scopeLabel) {
       const safeId = String(memberId || 'x').replace(/[^a-zA-Z0-9_]/g, '');
       const goldId = `cr_g_${safeId}`;
@@ -3275,7 +4290,6 @@
             </linearGradient>
           </defs>
 
-          <!-- 좌/우 뒷 리본 꼬리 (블루·화이트·레드) -->
           <g>
             <path d="M29 55 L14 75 L22 72 L24 79 L36 62 Z" fill="#1D4ED8" stroke="#172554" stroke-width="1.5" stroke-linejoin="round" />
             <path d="M30 57 L18 73.5" stroke="#FFFFFF" stroke-width="2.1" />
@@ -3285,54 +4299,42 @@
             <path d="M96 58 L106.5 73" stroke="#DC2626" stroke-width="1.9" />
           </g>
 
-          <!-- 좌/우 물결 리본 (레드·골드) -->
           <path d="M27 48 C18 45, 11 49, 4 56 L11 58 L6 64 C14 60, 21 57, 29 56 Z" fill="url(#${redRibId})" stroke="#5C1A12" stroke-width="1.5" stroke-linejoin="round" />
           <path d="M101 48 C110 45, 117 49, 124 56 L117 58 L122 64 C114 60, 107 57, 99 56 Z" fill="url(#${redRibId})" stroke="#5C1A12" stroke-width="1.5" stroke-linejoin="round" />
 
-          <!-- 왕관 안쪽 깊이감 스파이크 -->
           <path d="M28 52 L24 27 L41 37 L47 22 L56 35 L64 25 L72 35 L81 22 L87 37 L104 27 L100 52 Z"
             fill="#92400E" stroke="#5A2A08" stroke-width="1.4" stroke-linejoin="round" />
 
-          <!-- 메인 황금 왕관 바디 (5봉우리 + 중앙 챔피언 아치) -->
           <path d="M26 57 L16 25 L34 39 L38 18 L50 36 L64 8 L78 36 L90 18 L94 39 L112 25 L102 57 Q64 67 26 57 Z"
             fill="url(#${goldId})" stroke="#5C2E09" stroke-width="1.8" stroke-linejoin="round" />
 
-          <!-- 좌/우 및 중앙 날개 장식 -->
           <path d="M32 23 L38 16 L44 23 L41 26 L38 23 L35 26 Z" fill="#FEF08A" stroke="#78350F" stroke-width="1" stroke-linejoin="round" />
           <path d="M84 23 L90 16 L96 23 L93 26 L90 23 L87 26 Z" fill="#FEF08A" stroke="#78350F" stroke-width="1" stroke-linejoin="round" />
           <path d="M57 17 L64 7 L71 17 L67 20 L64 16 L61 20 Z" fill="#FEF9C3" stroke="#78350F" stroke-width="1.1" stroke-linejoin="round" />
 
-          <!-- 중앙 후광 아치 & 트랙 라인 -->
           <path d="M47 52 Q48 31 64 23 Q80 31 81 52 Z" fill="url(#${glowId})" />
           <path d="M54 51 L62 44 M64 52 L67 44 M73 51 L71 44" stroke="#B45309" stroke-opacity="0.45" stroke-width="1.1" stroke-linecap="round" />
 
-          <!-- 중앙 러너 피니시 테이프 실루엣 -->
           <g fill="#B45309" stroke="#5C2E09" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round">
             <circle cx="65.5" cy="31.8" r="2.3" fill="#FEF08A" />
             <path d="M64 34.5 L68 38 L66.5 43 L70.5 48 L68 49.2 L64 44.5 L60.5 49 L58.5 47.6 L62.2 42.6 L60.6 38.2 Z" fill="#F59E0B" />
             <path d="M61.5 37 L56 39.5 M66.5 36.8 L72 35" stroke="#5C2E09" stroke-width="1.6" />
-            <!-- 피니시 테이프 -->
             <path d="M55 40.5 Q62 39 70 40.5" fill="none" stroke="#FEF9C3" stroke-width="1.6" />
           </g>
 
-          <!-- 중앙 월계수 화환 -->
           <path d="M52 48 Q48 40 53 31" fill="none" stroke="#92400E" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2.2" />
           <path d="M76 48 Q80 40 75 31" fill="none" stroke="#92400E" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2.5 2.2" />
 
-          <!-- 상단 별 장식 -->
           <polygon points="64,21.5 65.2,24 67.8,24.3 65.8,26.1 66.3,28.7 64,27.3 61.7,28.7 62.2,26.1 60.2,24.3 62.8,24" fill="#FEF08A" stroke="#92400E" stroke-width="0.7" />
           <polygon points="39,37 40,39.2 42.3,39.5 40.6,41.1 41,43.4 39,42.2 37,43.4 37.4,41.1 35.7,39.5 38,39.2" fill="#FEF08A" stroke="#92400E" stroke-width="0.7" />
           <polygon points="89,37 90,39.2 92.3,39.5 90.6,41.1 91,43.4 89,42.2 87,43.4 87.4,41.1 85.7,39.5 88,39.2" fill="#FEF08A" stroke="#92400E" stroke-width="0.7" />
 
-          <!-- 하단 황금 밴드 -->
           <path d="M26 50.5 Q64 60 102 50.5 L101 59.5 Q64 69 27 59.5 Z" fill="url(#${bandId})" stroke="#5C2E09" stroke-width="1.6" stroke-linejoin="round" />
           <path d="M26.5 53 Q64 62 101.5 53" fill="none" stroke="#FEF9C3" stroke-opacity="0.7" stroke-width="0.9" />
           <path d="M27.5 57.5 Q64 66.5 100.5 57.5" fill="none" stroke="#78350F" stroke-opacity="0.45" stroke-width="0.9" />
-          <!-- 밴드 위 월계수 잎 문양 -->
           <path d="M35 55.2 Q43 57.4 51 58.6" fill="none" stroke="#78350F" stroke-width="1.7" stroke-dasharray="2.6 2.1" stroke-linecap="round" />
           <path d="M77 58.6 Q85 57.4 93 55.2" fill="none" stroke="#78350F" stroke-width="1.7" stroke-dasharray="2.6 2.1" stroke-linecap="round" />
 
-          <!-- 보석 장식 (루비 레드 · 사파이어 블루) -->
           <circle cx="39" cy="46.2" r="2.7" fill="#DC2626" stroke="#7F1D1D" stroke-width="0.9" />
           <circle cx="38.2" cy="45.3" r="0.8" fill="#FECACA" />
           <circle cx="89" cy="46.2" r="2.7" fill="#DC2626" stroke="#7F1D1D" stroke-width="0.9" />
@@ -3342,13 +4344,11 @@
           <circle cx="48" cy="46.5" r="1.7" fill="#3B82F6" stroke="#1E3A8A" stroke-width="0.7" />
           <circle cx="80" cy="46.5" r="1.7" fill="#3B82F6" stroke="#1E3A8A" stroke-width="0.7" />
 
-          <!-- 하단 CHAMPION 리본 배너 -->
           <path d="M39 62.5 L45 64.5 L44 70.5 L38 68.5 L40.5 65.5 Z" fill="#D97706" stroke="#5C2E09" stroke-width="1" stroke-linejoin="round" />
           <path d="M89 62.5 L83 64.5 L84 70.5 L90 68.5 L87.5 65.5 Z" fill="#D97706" stroke="#5C2E09" stroke-width="1" stroke-linejoin="round" />
           <path d="M43 60.5 Q64 66 85 60.5 L84 69 Q64 74.5 44 69 Z" fill="#FCD34D" stroke="#5C2E09" stroke-width="1.3" stroke-linejoin="round" />
           <text x="64" y="68.8" text-anchor="middle" fill="#632E08" font-family="Inter, 'Noto Sans KR', sans-serif" font-size="7.1" font-weight="900" letter-spacing="0.35">CHAMPION</text>
 
-          <!-- 반짝이는 픽셀 4각 스파클 -->
           <path class="crown-sparkle" style="animation-delay:0s;" d="M16 17 L17.1 21 L21 22 L17.1 23 L16 27 L14.9 23 L11 22 L14.9 21 Z" fill="#FFFBEB" />
           <path class="crown-sparkle" style="animation-delay:0.6s;" d="M58 10 L58.9 13 L62 14 L58.9 15 L58 18 L57.1 15 L54 14 L57.1 13 Z" fill="#FEF9C3" />
           <path class="crown-sparkle" style="animation-delay:1.1s;" d="M112 17 L113.1 21 L117 22 L113.1 23 L112 27 L110.9 23 L107 22 L110.9 21 Z" fill="#FFFBEB" />
@@ -3357,72 +4357,38 @@
       `;
     }
 
-    // 주간 1·2·3위 금·은·동 피니셔 메달 배지 SVG (첨부 픽셀아트 이미지 디자인 반영)
-    function buildRankMedalHtml(info, idx, memberId, isActiveWeek) {
+    function buildRankMedalHtml(info, idx, memberId, isActivePeriod) {
       const rankThemes = {
         1: {
-          rankName: '금메달',
-          shortLabel: '금',
-          emoji: '🥇',
-          ribOuter: '#DC2626',
-          ribEdge: '#7F1D1D',
-          ribInner: '#FFFFFF',
-          ribCenter: '#FACC15',
-          mLight: '#FEF08A',
-          mMid: '#F59E0B',
-          mDark: '#B45309',
-          mStroke: '#78350F',
-          dishLight: '#FFF7C2',
-          dishMid: '#FBBF24',
-          dishDark: '#C2740A',
-          textFill: '#6B340B',
-          runnerFill: '#92400E',
+          rankName: '금메달', shortLabel: '금', emoji: '🥇',
+          ribOuter: '#DC2626', ribEdge: '#7F1D1D', ribInner: '#FFFFFF', ribCenter: '#FACC15',
+          mLight: '#FEF08A', mMid: '#F59E0B', mDark: '#B45309', mStroke: '#78350F',
+          dishLight: '#FFF7C2', dishMid: '#FBBF24', dishDark: '#C2740A',
+          textFill: '#6B340B', runnerFill: '#92400E',
           pillCls: 'bg-amber-50/[0.96] border-amber-300 text-amber-800'
         },
         2: {
-          rankName: '은메달',
-          shortLabel: '은',
-          emoji: '🥈',
-          ribOuter: '#1E3A8A',
-          ribEdge: '#172554',
-          ribInner: '#BFDBFE',
-          ribCenter: '#FFFFFF',
-          mLight: '#F8FAFC',
-          mMid: '#CBD5E1',
-          mDark: '#64748B',
-          mStroke: '#334155',
-          dishLight: '#FFFFFF',
-          dishMid: '#E2E8F0',
-          dishDark: '#94A3B8',
-          textFill: '#1E293B',
-          runnerFill: '#475569',
+          rankName: '은메달', shortLabel: '은', emoji: '🥈',
+          ribOuter: '#1E3A8A', ribEdge: '#172554', ribInner: '#BFDBFE', ribCenter: '#FFFFFF',
+          mLight: '#F8FAFC', mMid: '#CBD5E1', mDark: '#64748B', mStroke: '#334155',
+          dishLight: '#FFFFFF', dishMid: '#E2E8F0', dishDark: '#94A3B8',
+          textFill: '#1E293B', runnerFill: '#475569',
           pillCls: 'bg-slate-50/[0.96] border-slate-300 text-slate-700'
         },
         3: {
-          rankName: '동메달',
-          shortLabel: '동',
-          emoji: '🥉',
-          ribOuter: '#166534',
-          ribEdge: '#052E16',
-          ribInner: '#15803D',
-          ribCenter: '#F59E0B',
-          mLight: '#FED7AA',
-          mMid: '#CD7F32',
-          mDark: '#8A4016',
-          mStroke: '#54250C',
-          dishLight: '#FFE4C4',
-          dishMid: '#D98A4E',
-          dishDark: '#9A481E',
-          textFill: '#4A1D08',
-          runnerFill: '#6E2E0E',
+          rankName: '동메달', shortLabel: '동', emoji: '🥉',
+          ribOuter: '#166534', ribEdge: '#052E16', ribInner: '#15803D', ribCenter: '#F59E0B',
+          mLight: '#FED7AA', mMid: '#CD7F32', mDark: '#8A4016', mStroke: '#54250C',
+          dishLight: '#FFE4C4', dishMid: '#D98A4E', dishDark: '#9A481E',
+          textFill: '#4A1D08', runnerFill: '#6E2E0E',
           pillCls: 'bg-orange-50/[0.96] border-orange-300 text-orange-800'
         }
       };
 
       const th = rankThemes[info.rank] || rankThemes[3];
       const safeMember = String(memberId || 'm').replace(/[^a-zA-Z0-9_]/g, '');
-      const safeWeek = String(info.id || 'w').replace(/[^a-zA-Z0-9_]/g, '');
-      const uid = `md_${safeMember}_${safeWeek}_r${info.rank}_${idx}`;
+      const safePeriod = String(info.id || 'p').replace(/[^a-zA-Z0-9_]/g, '');
+      const uid = `md_${safeMember}_${safePeriod}_r${info.rank}_${idx}`;
       const statusWord = info.settled ? '확정' : '현재';
       const tooltip = `${info.label} ${statusWord} ${info.rank}위 · ${th.rankName} (${info.dist.toFixed(1)}km)`;
 
@@ -3432,7 +4398,7 @@
           data-medal-emoji="${th.emoji}"
           onclick="showMedalDetail(this.dataset.medalMsg, this.dataset.medalEmoji)"
           title="${escapeHtml(tooltip)}"
-          class="medal-badge ${isActiveWeek ? 'medal-active-week' : ''} flex flex-col items-center focus:outline-none cursor-pointer">
+          class="medal-badge ${isActivePeriod ? 'medal-active-week' : ''} flex flex-col items-center focus:outline-none cursor-pointer">
           <svg viewBox="0 0 64 82" class="w-10 h-[51px] sm:w-[44px] sm:h-[56px] drop-shadow-sm" aria-label="${escapeHtml(tooltip)}">
             <defs>
               <linearGradient id="${uid}_rim" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -3448,52 +4414,38 @@
               <path id="${uid}_arc" d="M 13.5 52 A 18.5 18.5 0 1 1 50.5 52" fill="none" />
             </defs>
 
-            <!-- 리본 (금: 빨강+금 / 은: 네이비+화이트 / 동: 초록+브론즈) -->
             <g stroke="${th.ribEdge}" stroke-width="1.2" stroke-linejoin="round">
-              <!-- 좌측 리본 -->
               <polygon points="8,0 24,0 35,28 21,28" fill="${th.ribOuter}" />
               <polygon points="12.5,0 19.5,0 30,28 24.8,28" fill="${th.ribInner}" stroke="none" />
               <polygon points="14,0 18,0 28.5,28 26.2,28" fill="${th.ribCenter}" stroke="none" />
-              <!-- 우측 리본 -->
               <polygon points="56,0 40,0 29,28 43,28" fill="${th.ribOuter}" />
               <polygon points="51.5,0 44.5,0 34,28 39.2,28" fill="${th.ribInner}" stroke="none" />
               <polygon points="50,0 46,0 35.5,28 37.8,28" fill="${th.ribCenter}" stroke="none" />
             </g>
 
-            <!-- 메달 고리 브래킷 -->
             <path d="M22 25.5 H42 V32 H38.5 V29 H25.5 V32 H22 Z" fill="url(#${uid}_rim)" stroke="${th.mStroke}" stroke-width="1.4" stroke-linejoin="round" />
-
-            <!-- 메달 외곽 원판 -->
             <circle cx="32" cy="53" r="24" fill="url(#${uid}_rim)" stroke="${th.mStroke}" stroke-width="1.8" />
             <circle cx="32" cy="53" r="21" fill="none" stroke="${th.mLight}" stroke-opacity="0.7" stroke-width="1" />
-            <!-- 중앙 움푹한 접시 영역 -->
             <circle cx="32" cy="53" r="15.2" fill="url(#${uid}_dish)" stroke="${th.mStroke}" stroke-width="1.2" />
 
-            <!-- 상단 곡선 FINISHER 문구 -->
             <text fill="${th.textFill}" font-family="Inter, sans-serif" font-size="5.3" font-weight="900" letter-spacing="0.35">
               <textPath href="#${uid}_arc" startOffset="50%" text-anchor="middle">FINISHER</textPath>
             </text>
 
-            <!-- 트랙 라인 & 미니 러너 실루엣 -->
             <path d="M20 62 L29 55 M31 65 L35 55 M40 62 L39 56" stroke="${th.mStroke}" stroke-opacity="0.35" stroke-width="1" />
             <circle cx="31.5" cy="44.2" r="2.1" fill="${th.runnerFill}" />
             <path d="M29.8 46.8 L33 50 L31.2 54.8 L35 59.8 L32.6 61 L29 56.2 L25.8 60.4 L23.8 59.2 L27.2 54.5 L25.8 50.4 Z" fill="${th.runnerFill}" />
             <path d="M26.5 49 L22 51.5 M31.5 48.8 L36.5 47" stroke="${th.runnerFill}" stroke-width="1.8" stroke-linecap="round" />
-            <!-- 피니시 테이프 -->
             <path d="M21 51 Q28 49.5 34.5 51.2" fill="none" stroke="${th.mLight}" stroke-width="1.4" stroke-linecap="round" />
-            <!-- 미니 날개 달린 러닝화 포인트 -->
             <path d="M36.5 56.5 Q40 53.5 43.2 56.2 L42.5 58.6 H36 Z" fill="${th.mLight}" stroke="${th.mStroke}" stroke-width="0.7" />
 
-            <!-- 좌/우 월계수 가지 -->
             <path d="M21 63 Q14.5 54 19 44" fill="none" stroke="${th.mStroke}" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="2.4 2" stroke-linecap="round" />
             <path d="M43 63 Q49.5 54 45 44" fill="none" stroke="${th.mStroke}" stroke-opacity="0.6" stroke-width="1.4" stroke-dasharray="2.4 2" stroke-linecap="round" />
 
-            <!-- 하단 RUN 문구 -->
             <text x="32" y="72.5" text-anchor="middle" fill="${th.textFill}" font-family="Inter, sans-serif" font-size="6.1" font-weight="900" letter-spacing="0.45">RUN</text>
             <circle cx="20.5" cy="70.2" r="1.1" fill="${th.mLight}" stroke="${th.mStroke}" stroke-width="0.5" />
             <circle cx="43.5" cy="70.2" r="1.1" fill="${th.mLight}" stroke="${th.mStroke}" stroke-width="0.5" />
 
-            <!-- 테두리 반짝임 스파클 -->
             <path d="M12.5 39 L13.4 42.2 L16.5 43 L13.4 43.8 L12.5 47 L11.6 43.8 L8.5 43 L11.6 42.2 Z" fill="#FFFFFF" opacity="0.92" />
             <path d="M51 39.5 L51.7 42 L54 42.6 L51.7 43.2 L51 45.7 L50.3 43.2 L48 42.6 L50.3 42 Z" fill="#FFFFFF" opacity="0.86" />
           </svg>
@@ -3507,8 +4459,10 @@
     function renderMembersGrid() {
       const grid = document.getElementById('members-grid');
       if (!grid) return;
+      const goalMode = getActiveGoalMode(appState);
+      const isMonthly = goalMode === 'monthly';
       const members = appState.members || [];
-      const cps = sortCheckpoints(appState.checkpoints);
+      const activeCps = getActiveCheckpoints(appState);
       const logs = appState.logs || [];
       const penaltyUnit = Number(appState.config?.weeklyPenalty) || 0;
 
@@ -3522,83 +4476,93 @@
         return;
       }
 
-      // 주차별 1·2·3위 금·은·동 순위 집계
-      const weeklyRankings = computeWeeklyRankings(members, cps, logs);
+      const periodRankings = computePeriodRankings(members, activeCps, logs, goalMode);
+      const activePeriodObj = activeCps.find(c => c.id === selectedWeekId);
+      const leaderScopeLabel = selectedWeekId === 'all' ? '전체 누적' : (activePeriodObj?.label || (isMonthly ? '해당 월' : '해당 주차'));
 
-      // 현재 보고 있는 탭 기준(전체 누적 또는 선택 주차) 최장 거리 계산
-      const activeWeekObj = cps.find(c => c.id === selectedWeekId);
-      const leaderScopeLabel = selectedWeekId === 'all' ? '전체 누적' : (activeWeekObj?.label || '해당 주차');
       const memberDisplayDists = members.map(m => {
         if (selectedWeekId === 'all') {
           return logs.reduce((s, l) => (l.memberId === m.id ? s + (Number(l.distance) || 0) : s), 0);
         }
-        return logs.reduce((s, l) => (l.memberId === m.id && l.weekId === selectedWeekId ? s + (Number(l.distance) || 0) : s), 0);
+        return getLogDistanceForPeriod(logs, m.id, activePeriodObj, goalMode);
       });
       const maxDisplayDist = Math.max(0, ...memberDisplayDists);
 
+      const periodGridCols = activeCps.length === 1
+        ? 'grid-cols-1'
+        : activeCps.length === 2
+          ? 'grid-cols-2'
+          : 'grid-cols-3';
+
       grid.innerHTML = members.map((m, mArrIdx) => {
         const color = getMemberColor(m.colorIdx);
-        const target = Number(m.weeklyTarget) || 0;
+        const target = getMemberTarget(m, appState);
         const crop = normalizeCrop(m.avatarCrop);
         const hasAvatar = Boolean(m.avatar);
+        const hasPin = isMemberLocked(m);
+        const isUnlocked = isMemberProfileUnlocked(m);
+        const isProtectedView = hasPin && !isUnlocked;
+
         const displayDist = memberDisplayDists[mArrIdx];
-        const displayTarget = selectedWeekId === 'all' ? target * cps.length : target;
+        const displayTarget = selectedWeekId === 'all' ? target * activeCps.length : target;
         const isLeader = maxDisplayDist > 0 && Math.abs(displayDist - maxDisplayDist) < 0.001;
 
         const pct = displayTarget > 0 ? Math.min(100, Math.round((displayDist / displayTarget) * 100)) : 0;
         const isDone = displayTarget > 0 && displayDist >= displayTarget;
+        const remainDist = displayTarget > 0 ? Math.max(0, displayTarget - displayDist) : 0;
+
         let myPenalty = 0;
         const rankMedals = [];
         let goldCount = 0;
         let silverCount = 0;
         let bronzeCount = 0;
 
-        const weekBoxes = cps.map(cp => {
-          const wDist = logs.reduce((s, l) => (l.memberId === m.id && l.weekId === cp.id ? s + (Number(l.distance) || 0) : s), 0);
-          const wDone = target > 0 && wDist >= target;
-          const wRankInfo = weeklyRankings[cp.id]?.[m.id] || null;
+        const periodBoxes = activeCps.map(cp => {
+          const pDist = getLogDistanceForPeriod(logs, m.id, cp, goalMode);
+          const pDone = target > 0 && pDist >= target;
+          const pRankInfo = periodRankings[cp.id]?.[m.id] || null;
 
-          if (wRankInfo) {
+          if (pRankInfo) {
             rankMedals.push({
               id: cp.id,
               label: cp.label,
-              rank: wRankInfo.rank,
-              dist: wRankInfo.dist,
+              rank: pRankInfo.rank,
+              dist: pRankInfo.dist,
               settled: cp.settled
             });
-            if (wRankInfo.rank === 1) goldCount++;
-            else if (wRankInfo.rank === 2) silverCount++;
-            else if (wRankInfo.rank === 3) bronzeCount++;
+            if (pRankInfo.rank === 1) goldCount++;
+            else if (pRankInfo.rank === 2) silverCount++;
+            else if (pRankInfo.rank === 3) bronzeCount++;
           }
 
-          if (cp.settled && target > 0 && !wDone) myPenalty += penaltyUnit;
+          if (cp.settled && target > 0 && !pDone) myPenalty += penaltyUnit;
 
-          const wRankText = wRankInfo
-            ? (wRankInfo.rank === 1 ? '🥇1위' : wRankInfo.rank === 2 ? '🥈2위' : '🥉3위')
+          const pRankText = pRankInfo
+            ? (pRankInfo.rank === 1 ? '🥇1위' : pRankInfo.rank === 2 ? '🥈2위' : '🥉3위')
             : '';
-          const wRankCls = wRankInfo
-            ? (wRankInfo.rank === 1 ? 'text-amber-700' : wRankInfo.rank === 2 ? 'text-slate-600' : 'text-orange-700')
+          const pRankCls = pRankInfo
+            ? (pRankInfo.rank === 1 ? 'text-amber-700' : pRankInfo.rank === 2 ? 'text-slate-600' : 'text-orange-700')
             : '';
-          const wStatusText = target <= 0 ? '자유' : wDone ? '달성' : cp.settled ? '미달' : '진행';
-          const wStatusCls = wDone ? 'text-emerald-600' : cp.settled && target > 0 ? 'text-rose-500' : 'text-slate-400';
+          const pStatusText = target <= 0 ? '자유' : pDone ? '달성' : cp.settled ? '미달' : '진행';
+          const pStatusCls = pDone ? 'text-emerald-600' : cp.settled && target > 0 ? 'text-rose-500' : 'text-slate-400';
 
           return `
             <div class="rounded-xl p-2 border backdrop-blur-[2px] ${
-              wDone
+              pDone
                 ? 'bg-emerald-50/[0.92] border-emerald-200'
                 : cp.settled && target > 0
                   ? 'bg-rose-50/[0.92] border-rose-200'
                   : 'bg-white/[0.88] border-slate-200/80'
             }">
               <div class="flex items-center justify-between text-[9.5px] font-bold gap-0.5">
-                <span class="text-slate-500 truncate">${escapeHtml(cp.label)}</span>
-                ${wRankText
-                  ? `<span class="${wRankCls} shrink-0">${wRankText}</span>`
-                  : `<span class="${wStatusCls} shrink-0">${wStatusText}</span>`}
+                <span class="text-slate-500 truncate">${escapeHtml(cp.label)}${isMonthly && activeCps.length === 1 ? ` (~${formatDateShort(cp.date)})` : ''}</span>
+                ${pRankText
+                  ? `<span class="${pRankCls} shrink-0">${pRankText}</span>`
+                  : `<span class="${pStatusCls} shrink-0">${pStatusText}</span>`}
               </div>
               <div class="flex items-baseline justify-between gap-0.5 mt-0.5">
-                <span class="font-num text-xs font-extrabold text-ink tabular-nums">${wDist.toFixed(1)}<span class="text-[9px] font-bold text-slate-500 ml-0.5">km</span></span>
-                ${wRankText ? `<span class="text-[9px] font-bold ${wStatusCls} shrink-0">${wStatusText}</span>` : ''}
+                <span class="font-num text-xs font-extrabold text-ink tabular-nums">${pDist.toFixed(1)}<span class="text-[9px] font-bold text-slate-500 ml-0.5">km</span></span>
+                ${pRankText ? `<span class="text-[9px] font-bold ${pStatusCls} shrink-0">${pStatusText}</span>` : ''}
               </div>
             </div>
           `;
@@ -3609,6 +4573,21 @@
         if (silverCount > 0) medalTallyParts.push(`🥈${silverCount}`);
         if (bronzeCount > 0) medalTallyParts.push(`🥉${bronzeCount}`);
         const statusText = (m.status || '').trim();
+        const targetLabel = target > 0
+          ? `${isMonthly ? '월별 목표' : '주간 목표'} ${target}km`
+          : '목표 미설정';
+
+        const pinBtnCls = !hasPin
+          ? 'bg-white/[0.88] hover:bg-violet-50 border-slate-200 text-slate-500 hover:text-violet-700'
+          : isProtectedView
+            ? 'bg-violet-50/[0.95] hover:bg-violet-100 border-violet-300 text-violet-700'
+            : 'bg-emerald-50/[0.95] hover:bg-emerald-100 border-emerald-300 text-emerald-700';
+        const pinBtnLabel = !hasPin ? '🔓 비번' : isProtectedView ? '🔒 잠김' : '🔓 관리';
+        const pinBtnTitle = !hasPin
+          ? '내 프로필 비밀번호 설정하기'
+          : isProtectedView
+            ? '비밀번호로 보호됨 · 클릭해 잠금 해제'
+            : '본인 인증됨 · 클릭해 비밀번호 변경/재잠금';
 
         return `
           <article class="relative bg-white rounded-3xl px-4 pb-5 pt-12 sm:pt-[54px] border ${
@@ -3626,7 +4605,7 @@
             ` : ''}
 
             <div class="relative z-10 space-y-3.5">
-              <!-- 상단 행: 좌측 원형 프로필(1위 CHAMPION 왕관 + 발광 효과) + 우상단(주간 1·2·3위 금·은·동 메달 랙) -->
+              <!-- 상단 행: 좌측 원형 프로필(1위 CHAMPION 왕관 + 발광 효과) + 우상단(금·은·동 메달 랙) -->
               <div class="flex items-start justify-between gap-2.5">
                 <div class="relative shrink-0 w-16 h-16 sm:w-[72px] sm:h-[72px]">
                   ${isLeader ? `
@@ -3636,7 +4615,7 @@
                     <span class="crown-sparkle absolute -right-2 top-3.5 text-yellow-200 text-[11px] pointer-events-none z-20 drop-shadow-[0_0_5px_rgba(251,191,36,0.95)]" style="animation-delay:1.05s;">✦</span>
                     ${buildLeaderCrownSvg(m.name, m.id, leaderScopeLabel)}
                   ` : ''}
-                  <button type="button" onclick="onAvatarButtonClick('${m.id}')" title="${hasAvatar ? '사진 위치·선명도 조정' : '프로필 사진 등록'}"
+                  <button type="button" onclick="onAvatarButtonClick('${m.id}')" title="${isProtectedView ? '본인 비밀번호 확인 후 수정 가능' : hasAvatar ? '사진 위치·선명도 조정' : '프로필 사진 등록'}"
                     class="relative z-10 w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full overflow-hidden border-[3px] border-white ${
                       isLeader
                         ? 'shadow-[0_0_18px_rgba(250,204,21,0.75),0_0_8px_rgba(255,255,255,0.9)]'
@@ -3646,13 +4625,13 @@
                       ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)} 프로필" class="w-full h-full object-cover pointer-events-none" style="${buildAvatarImageStyle(crop)}" />`
                       : `<span>${escapeHtml(m.name.slice(0, 1))}</span>`}
                     ${isLeader ? `<span class="leader-light-sweep absolute inset-0 pointer-events-none"></span>` : ''}
-                    <span class="absolute bottom-0 inset-x-0 bg-slate-900/55 text-white text-[9px] font-bold py-0.5 leading-none">${hasAvatar ? '조정' : '📷'}</span>
+                    <span class="absolute bottom-0 inset-x-0 bg-slate-900/55 text-white text-[9px] font-bold py-0.5 leading-none">${isProtectedView ? '🔒' : hasAvatar ? '조정' : '📷'}</span>
                   </button>
                 </div>
 
-                <!-- 우상단 빈공간: 주간 1·2·3위 금·은·동 메달 랙 + 추가금 + 관리 버튼 -->
+                <!-- 우상단 빈공간: 순위 금·은·동 메달 랙 + 추가금 + 관리 버튼 -->
                 <div class="flex-1 min-w-0 flex flex-col items-end justify-between gap-1.5 min-h-[64px] sm:min-h-[72px]">
-                  <div class="flex flex-wrap items-start justify-end gap-1" aria-label="주간 순위 메달 ${rankMedals.length}개">
+                  <div class="flex flex-wrap items-start justify-end gap-1" aria-label="순위 메달 ${rankMedals.length}개">
                     ${rankMedals.map((rm, rmIdx) => buildRankMedalHtml(rm, rmIdx, m.id, selectedWeekId === rm.id)).join('')}
                   </div>
 
@@ -3662,19 +4641,23 @@
                         +${formatWon(myPenalty)}
                       </span>
                     ` : ''}
+                    <button type="button" onclick="onMemberPinButtonClick('${m.id}')" title="${escapeHtml(pinBtnTitle)}"
+                      class="btn-tap px-2 py-0.5 rounded-lg border text-[10px] font-bold shadow-sm ${pinBtnCls}">
+                      ${pinBtnLabel}
+                    </button>
                     <button type="button" onclick="openMemberModal('${m.id}')"
                       class="btn-tap px-2 py-0.5 rounded-lg bg-white/[0.92] hover:bg-white border border-slate-200/90 text-[10px] font-bold text-slate-700 shadow-sm">
-                      ✏️ 수정
+                      ${isProtectedView ? '🔒' : '✏️'} 수정
                     </button>
                     ${hasAvatar ? `
                       <button type="button" onclick="openCropModalForMember('${m.id}')"
                         class="btn-tap px-2 py-0.5 rounded-lg bg-white/[0.92] hover:bg-white border border-violet-200 text-[10px] font-bold text-violet-700 shadow-sm">
-                        📐 위치
+                        ${isProtectedView ? '🔒' : '📐'} 위치
                       </button>
                     ` : `
                       <button type="button" onclick="triggerQuickAvatarUpload('${m.id}')"
                         class="btn-tap px-2 py-0.5 rounded-lg bg-white/[0.92] hover:bg-white border border-slate-200 text-[10px] font-bold text-slate-600 shadow-sm">
-                        📷 사진
+                        ${isProtectedView ? '🔒' : '📷'} 사진
                       </button>
                     `}
                   </div>
@@ -3685,7 +4668,7 @@
               <div class="space-y-1">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <h3 class="font-title text-xl text-ink leading-tight runner-text-halo">${escapeHtml(m.name)}</h3>
-                  <button type="button" onclick="openStatusModal('${m.id}')" title="클릭하여 상태 메시지 변경"
+                  <button type="button" onclick="openStatusModal('${m.id}')" title="${isProtectedView ? '본인 비밀번호 확인 후 상태 변경 가능' : '클릭하여 상태 메시지 변경'}"
                     class="status-bubble inline-flex items-center gap-1 max-w-full px-2.5 py-0.5 rounded-full text-[11px] leading-snug shadow-sm ${
                       statusText
                         ? 'bg-white/[0.95] border border-emerald-200 text-slate-700 font-bold hover:border-emerald-400'
@@ -3693,12 +4676,12 @@
                     }">
                     ${statusText
                       ? `<span class="truncate max-w-[165px]">${escapeHtml(statusText)}</span>`
-                      : `<span>+ 상태</span>`}
+                      : `<span>${isProtectedView ? '🔒 상태' : '+ 상태'}</span>`}
                   </button>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <p class="text-[11px] font-bold text-slate-600 runner-text-halo">
-                    ${target > 0 ? `주간 목표 ${target}km` : '목표 미설정'}
+                    ${targetLabel}
                   </p>
                   ${isLeader ? `<span class="px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-100 to-yellow-100 border border-amber-300 text-amber-900 text-[9px] font-extrabold leading-none shadow-sm">👑 현재 1위</span>` : ''}
                   ${medalTallyParts.length > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-white/[0.92] border border-amber-200 text-slate-700 font-num text-[9px] font-extrabold leading-none shadow-sm">${medalTallyParts.join(' ')}</span>` : ''}
@@ -3712,30 +4695,37 @@
                     <strong class="font-num text-2xl font-extrabold text-ink tabular-nums">${displayDist.toFixed(1)}</strong>
                     <span class="text-xs font-bold text-slate-600">/ ${displayTarget > 0 ? `${displayTarget} km` : '자유'}</span>
                   </div>
-                  <span class="font-num text-xs font-extrabold ${isDone ? 'text-emerald-700' : 'text-slate-700'} tabular-nums">
-                    ${displayTarget > 0 ? `${pct}%` : '-'}
-                  </span>
+                  <div class="text-right shrink-0">
+                    <span class="font-num text-xs font-extrabold ${isDone ? 'text-emerald-700' : 'text-slate-700'} tabular-nums">
+                      ${displayTarget > 0 ? `${pct}%` : '-'}
+                    </span>
+                    ${displayTarget > 0 ? `
+                      <span class="block text-[9.5px] font-bold ${isDone ? 'text-emerald-600' : 'text-slate-500'}">
+                        ${isDone ? '목표 달성! 🎉' : `남은 ${remainDist.toFixed(1)}km`}
+                      </span>
+                    ` : ''}
+                  </div>
                 </div>
                 <div class="w-full h-2.5 rounded-full bg-white/[0.88] border border-slate-200/70 overflow-hidden shadow-inner">
                   <div class="h-full rounded-full transition-all duration-500 ${isLeader ? 'bg-gradient-to-r from-amber-400 to-orange-500' : color.bg}" style="width:${displayTarget > 0 ? pct : 0}%;"></div>
                 </div>
               </div>
 
-              <!-- 주차별 요약 박스 -->
-              <div class="grid grid-cols-3 gap-1.5">
-                ${weekBoxes}
+              <!-- 주차/월별 요약 박스 -->
+              <div class="grid ${periodGridCols} gap-1.5">
+                ${periodBoxes}
               </div>
             </div>
 
             <!-- 하단 선입금 토글 & 빠른 인증 -->
             <div class="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-slate-200/70">
-              <button type="button" onclick="toggleMemberPaid('${m.id}')"
+              <button type="button" onclick="toggleMemberPaid('${m.id}')" title="${isProtectedView ? '본인 비밀번호 확인 또는 관리자 로그인 필요' : '선입금 상태 토글'}"
                 class="btn-tap px-3 py-1.5 rounded-xl text-[11px] font-bold border shadow-sm transition ${
                   m.paidDeposit
                     ? 'bg-emerald-500 text-white border-emerald-500'
                     : 'bg-white/[0.92] text-slate-600 border-slate-200 hover:bg-slate-50'
                 }">
-                ${m.paidDeposit ? '✓ 선입금 완료' : '선입금 미입금'}
+                ${isProtectedView ? '🔒 ' : ''}${m.paidDeposit ? '✓ 선입금 완료' : '선입금 미입금'}
               </button>
               <button type="button" onclick="openLogModal('${m.id}')"
                 class="btn-tap px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold shadow-sm">
@@ -3748,7 +4738,7 @@
     }
 
     // ==========================================
-    // 9. 인터랙티브 캘린더 렌더링 & 날짜 토글
+    // 9. 인터랙티브 캘린더 렌더링 & 날짜/월 마감 토글
     // ==========================================
     function changeCalendarMonth(delta) {
       calMonth += delta;
@@ -3764,17 +4754,26 @@
       const modeDesc = document.getElementById('calendar-mode-desc');
       if (!grid) return;
 
+      const isMonthly = getActiveGoalMode(appState) === 'monthly';
+      const activeCps = getActiveCheckpoints(appState);
+
       if (monthLabel) monthLabel.textContent = `${calYear}년 ${calMonth + 1}월`;
       if (modeBadge) {
         modeBadge.className = isAdminMode
           ? 'px-2.5 py-0.5 rounded-full text-[11px] font-sans font-bold bg-violet-100 text-violet-700'
           : 'px-2.5 py-0.5 rounded-full text-[11px] font-sans font-bold bg-slate-100 text-slate-600';
-        modeBadge.textContent = isAdminMode ? '관리자: 날짜 클릭으로 목표일 설정' : '날짜를 눌러 기록 확인';
+        modeBadge.textContent = isAdminMode
+          ? (isMonthly ? '관리자: 날짜 클릭으로 월 마감일 설정' : '관리자: 날짜 클릭으로 목표일 설정')
+          : '날짜를 눌러 기록 확인';
       }
       if (modeDesc) {
         modeDesc.textContent = isAdminMode
-          ? '원하는 날짜를 클릭하면 마일리지 확인 목표일로 바로 추가되거나 해제됩니다.'
-          : '🎯 표시된 날짜가 마일리지 확인 목표일입니다. 날짜를 눌러 그날 기록을 보고 바로 인증할 수 있어요.';
+          ? (isMonthly
+            ? '날짜를 클릭하면 해당 월의 마감일을 변경하거나 새 월 목표를 추가할 수 있어요.'
+            : '원하는 날짜를 클릭하면 마일리지 확인 목표일로 바로 추가되거나 해제됩니다.')
+          : (isMonthly
+            ? '🎯 표시된 날짜가 월별 목표 마감일입니다. 날짜를 눌러 그날 기록을 보고 바로 인증할 수 있어요.'
+            : '🎯 표시된 날짜가 마일리지 확인 목표일입니다. 날짜를 눌러 그날 기록을 보고 바로 인증할 수 있어요.');
       }
 
       const firstDay = new Date(calYear, calMonth, 1).getDay();
@@ -3782,7 +4781,7 @@
       const todayStr = getTodayDateStr();
 
       const cpByDate = {};
-      appState.checkpoints.forEach(cp => { cpByDate[cp.date] = cp; });
+      activeCps.forEach(cp => { cpByDate[cp.date] = cp; });
 
       const logsByDate = {};
       appState.logs.forEach(l => {
@@ -3855,7 +4854,9 @@
         return;
       }
 
-      const cp = appState.checkpoints.find(c => c.date === selectedCalDate);
+      const isMonthly = getActiveGoalMode(appState) === 'monthly';
+      const activeCps = getActiveCheckpoints(appState);
+      const cp = activeCps.find(c => c.date === selectedCalDate);
       const dayLogs = appState.logs.filter(l => l.date === selectedCalDate);
       bar.classList.remove('hidden');
 
@@ -3869,13 +4870,42 @@
       info.innerHTML = `
         <p class="font-bold text-ink flex flex-wrap items-center gap-2">
           <span>📅 ${selectedCalDate} (${formatDateShort(selectedCalDate)})</span>
-          ${cp ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cp.settled ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${cp.settled ? '🔒 정산 완료 목표일' : '🎯 목표 확인일'} · ${escapeHtml(cp.label)}</span>` : ''}
+          ${cp ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cp.settled ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${cp.settled ? '🔒 정산 완료' : (isMonthly ? '🎯 월별 마감일' : '🎯 목표 확인일')} · ${escapeHtml(cp.label)}</span>` : ''}
         </p>
         <div class="flex flex-wrap items-center gap-1.5 pt-0.5">${logSummary}</div>
       `;
     }
 
     function toggleCheckpointByDate(dateStr) {
+      const isMonthly = getActiveGoalMode(appState) === 'monthly';
+      if (isMonthly) {
+        const list = Array.isArray(appState.monthlyCheckpoints) ? appState.monthlyCheckpoints : [];
+        const ym = dateStr.slice(0, 7);
+        const exact = list.find(c => c.date === dateStr);
+        if (exact) {
+          if (list.length <= 1) {
+            showToast('최소 1개의 월별 마감일은 남겨두어야 해요.', 'ℹ️');
+            return;
+          }
+          removeCheckpoint(exact.id);
+          return;
+        }
+        const sameMonth = list.find(c => (c.date || '').slice(0, 7) === ym);
+        if (sameMonth) {
+          sameMonth.date = dateStr;
+          appState.monthlyCheckpoints = reindexMonthlyCheckpoints(list);
+          persistState();
+          showToast(`${sameMonth.label} 마감일을 ${formatDateShort(dateStr)}(으)로 변경했어요!`, '🗓️');
+          return;
+        }
+        const [y, m] = ym.split('-').map(Number);
+        list.push({ id: `m_${y}_${String(m).padStart(2, '0')}_${Date.now().toString(36).slice(-3)}`, label: `${m}월`, date: dateStr, settled: false });
+        appState.monthlyCheckpoints = reindexMonthlyCheckpoints(list);
+        persistState();
+        showToast(`${m}월 마감일(${formatDateShort(dateStr)})을 추가했어요!`, '🎯');
+        return;
+      }
+
       const existing = appState.checkpoints.find(c => c.date === dateStr);
       if (existing) {
         if (appState.checkpoints.length <= 1) {
@@ -3915,7 +4945,39 @@
       showToast(`${formatDateShort(dateStr)} 목표일을 추가했어요!`, '📅');
     }
 
+    function addMonthlyCheckpointFromInput() {
+      const inp = document.getElementById('admin-new-checkpoint-month');
+      const ym = inp?.value;
+      if (!ym || !/^\d{4}-\d{2}$/.test(ym)) return;
+      const list = Array.isArray(appState.monthlyCheckpoints) ? appState.monthlyCheckpoints : [];
+      if (list.some(c => (c.date || '').slice(0, 7) === ym)) {
+        showToast('이미 등록된 월이에요!', 'ℹ️');
+        return;
+      }
+      const [y, m] = ym.split('-').map(Number);
+      list.push({
+        id: `m_${y}_${String(m).padStart(2, '0')}`,
+        label: `${m}월`,
+        date: endOfMonthDateStr(y, m - 1),
+        settled: false
+      });
+      appState.monthlyCheckpoints = reindexMonthlyCheckpoints(list);
+      persistState();
+      showToast(`${y}년 ${m}월 목표를 추가했어요!`, '🗓️');
+    }
+
     function removeCheckpoint(cpId) {
+      const isMonthly = getActiveGoalMode(appState) === 'monthly';
+      if (isMonthly) {
+        if ((appState.monthlyCheckpoints || []).length <= 1) {
+          showToast('최소 1개의 월별 목표가 필요해요.', 'ℹ️');
+          return;
+        }
+        appState.monthlyCheckpoints = reindexMonthlyCheckpoints(appState.monthlyCheckpoints.filter(c => c.id !== cpId));
+        persistState();
+        showToast('월별 목표를 삭제했어요.', '🗑️');
+        return;
+      }
       if (appState.checkpoints.length <= 1) {
         showToast('최소 1개의 목표 확인 날짜가 필요해요.', 'ℹ️');
         return;
@@ -3934,7 +4996,9 @@
     }
 
     function toggleCheckpointSettled(cpId) {
-      const cp = appState.checkpoints.find(c => c.id === cpId);
+      const isMonthly = getActiveGoalMode(appState) === 'monthly';
+      const targetList = isMonthly ? appState.monthlyCheckpoints : appState.checkpoints;
+      const cp = (targetList || []).find(c => c.id === cpId);
       if (!cp) return;
       cp.settled = !cp.settled;
       persistState();
@@ -3949,8 +5013,13 @@
       const badge = document.getElementById('logs-count-badge');
       if (!list) return;
 
+      const goalMode = getActiveGoalMode(appState);
+      const isMonthly = goalMode === 'monthly';
+      const activeCps = getActiveCheckpoints(appState);
+      const activePeriodObj = activeCps.find(c => c.id === selectedWeekId);
+
       const filtered = appState.logs
-        .filter(l => selectedWeekId === 'all' || l.weekId === selectedWeekId)
+        .filter(l => selectedWeekId === 'all' || doesLogMatchPeriod(l, activePeriodObj, goalMode))
         .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
 
       if (badge) badge.textContent = `${filtered.length}건`;
@@ -3966,7 +5035,10 @@
 
       list.innerHTML = filtered.map(log => {
         const member = appState.members.find(m => m.id === log.memberId);
-        const cp = appState.checkpoints.find(c => c.id === log.weekId);
+        const cp = isMonthly
+          ? (activeCps.find(c => doesLogMatchPeriod(log, c, 'monthly')) || null)
+          : appState.checkpoints.find(c => c.id === log.weekId);
+        const periodTag = cp?.label || (isMonthly && getLogMonthKey(log) ? formatMonthLabel(log.date, false) : '');
         const color = getMemberColor(member?.colorIdx || 0);
         const crop = normalizeCrop(member?.avatarCrop);
         const isConfirmingDel = pendingDeleteLogId === log.id;
@@ -3986,7 +5058,7 @@
               <div class="flex flex-wrap items-center justify-between gap-1.5">
                 <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                   <strong class="text-sm font-extrabold text-ink">${escapeHtml(member?.name || '탈퇴 멤버')}</strong>
-                  <span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">${escapeHtml(cp?.label || '')}</span>
+                  ${periodTag ? `<span class="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-bold text-slate-600">${escapeHtml(periodTag)}</span>` : ''}
                   ${log.autoVerified ? '<span class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-bold text-emerald-700">✅ 사진 자동인증</span>' : ''}
                 </div>
                 <span class="text-[11px] font-num text-slate-400 shrink-0">${formatDateShort(log.date)}</span>
@@ -4042,12 +5114,16 @@
       const log = appState.logs.find(l => l.id === logId);
       if (!log || !log.photo) return;
       const member = appState.members.find(m => m.id === log.memberId);
-      const cp = appState.checkpoints.find(c => c.id === log.weekId);
+      const isMonthly = getActiveGoalMode(appState) === 'monthly';
+      const activeCps = getActiveCheckpoints(appState);
+      const cp = isMonthly
+        ? activeCps.find(c => doesLogMatchPeriod(log, c, 'monthly'))
+        : appState.checkpoints.find(c => c.id === log.weekId);
       const durSec = parseDurationToSeconds(log.duration);
       const paceStr = log.pace || (durSec > 0 && log.distance > 0 ? formatPaceFromSecPerKm(durSec / log.distance) : '');
 
       document.getElementById('lightbox-img').src = log.photo;
-      document.getElementById('lightbox-title').textContent = `${member?.name || '러너'} · ${cp?.label || ''}`;
+      document.getElementById('lightbox-title').textContent = `${member?.name || '러너'}${cp?.label ? ` · ${cp.label}` : ''}`;
       document.getElementById('lightbox-meta').textContent = `${formatDateShort(log.date)} · ${Number(log.distance).toFixed(2).replace(/\.?0+$/, '')}km${log.duration ? ` · ${log.duration}` : ''}${paceStr ? ` · ${paceStr}` : ''}`;
       document.getElementById('lightbox-memo').textContent = log.memo || '';
       document.getElementById('lightbox-badge')?.classList.toggle('hidden', !log.autoVerified);
@@ -4124,26 +5200,31 @@
     function openLogModal(presetMemberId = null, presetDate = null) {
       if (groupNotFound) return;
       clearAutoSubmitTimer();
+      const goalMode = getActiveGoalMode(appState);
+      const isMonthly = goalMode === 'monthly';
       const members = appState.members || [];
-      const cps = sortCheckpoints(appState.checkpoints);
+      const activeCps = getActiveCheckpoints(appState);
 
       const mSelect = document.getElementById('log-member-select');
       const wSelect = document.getElementById('log-week-select');
+      const pLabel = document.getElementById('log-period-select-label');
+      if (pLabel) pLabel.textContent = isMonthly ? '해당 월' : '해당 주차';
+
       mSelect.innerHTML = members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
-      wSelect.innerHTML = cps.map(cp => `<option value="${cp.id}">${escapeHtml(cp.label)} (~${formatDateShort(cp.date)})</option>`).join('');
+      wSelect.innerHTML = activeCps.map(cp => `<option value="${cp.id}">${escapeHtml(cp.label)} (~${formatDateShort(cp.date)}${isMonthly ? ' 마감' : ''})</option>`).join('');
 
       if (presetMemberId && members.some(m => m.id === presetMemberId)) {
         mSelect.value = presetMemberId;
       }
-      if (selectedWeekId !== 'all' && cps.some(c => c.id === selectedWeekId)) {
+      if (selectedWeekId !== 'all' && activeCps.some(c => c.id === selectedWeekId)) {
         wSelect.value = selectedWeekId;
       }
 
       const defaultDate = presetDate || getTodayDateStr();
       document.getElementById('log-date').value = defaultDate;
-      if (presetDate) {
-        const matched = cps.find(c => presetDate <= c.date) || cps[cps.length - 1];
-        if (matched) wSelect.value = matched.id;
+      const matched = findMatchingPeriodForDate(defaultDate, activeCps, goalMode);
+      if (matched && (presetDate || selectedWeekId === 'all')) {
+        wSelect.value = matched.id;
       }
 
       document.getElementById('log-distance').value = '';
@@ -4169,10 +5250,32 @@
     }
 
     function syncLogDateWithWeek() {
-      const weekId = document.getElementById('log-week-select')?.value;
-      const cp = appState.checkpoints.find(c => c.id === weekId);
-      if (cp && cp.date) {
-        document.getElementById('log-date').value = cp.date;
+      const periodId = document.getElementById('log-week-select')?.value;
+      const isMonthly = getActiveGoalMode(appState) === 'monthly';
+      const activeCps = getActiveCheckpoints(appState);
+      const cp = activeCps.find(c => c.id === periodId);
+      if (!cp || !cp.date) return;
+
+      const dateEl = document.getElementById('log-date');
+      if (isMonthly) {
+        if (dateEl && (dateEl.value || '').slice(0, 7) !== cp.date.slice(0, 7)) {
+          const today = getTodayDateStr();
+          dateEl.value = today.slice(0, 7) === cp.date.slice(0, 7) ? today : `${cp.date.slice(0, 7)}-01`;
+        }
+      } else {
+        if (dateEl) dateEl.value = cp.date;
+      }
+    }
+
+    function syncPeriodSelectWithLogDate() {
+      const dateStr = document.getElementById('log-date')?.value;
+      if (!dateStr) return;
+      const goalMode = getActiveGoalMode(appState);
+      const activeCps = getActiveCheckpoints(appState);
+      const matched = findMatchingPeriodForDate(dateStr, activeCps, goalMode);
+      const wSelect = document.getElementById('log-week-select');
+      if (matched && wSelect) {
+        wSelect.value = matched.id;
       }
     }
 
@@ -4188,7 +5291,6 @@
       if (!file) return;
       logPhotoRawFile = file;
 
-      // 새 사진 업로드 시 이전 사진에서 채워진 값 초기화
       document.getElementById('log-distance').value = '';
       document.getElementById('log-duration').value = '';
       resetOcrUi();
@@ -4258,7 +5360,6 @@
       const sw = natW;
       const sh = Math.max(1, Math.round(natH * (cropBottom - cropTop)));
 
-      // 세로로 긴 다크모드 캡처도 가로 최소 960px 유지 (최대 2200px)
       let scale = 1;
       if (sw < 960) scale = 960 / sw;
       if (sw * scale > 2200) scale = 2200 / sw;
@@ -4276,7 +5377,6 @@
       const imgData = ctx.getImageData(0, 0, cw, ch);
       const d = imgData.data;
 
-      // 평균 밝기 계산으로 다크모드 자동 감지
       let sumLum = 0;
       const sampleCount = Math.floor(d.length / 4 / 16) || 1;
       for (let i = 0; i < d.length; i += 64) {
@@ -4289,7 +5389,6 @@
       for (let i = 0; i < d.length; i += 4) {
         let gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
         if (shouldInvert) gray = 255 - gray;
-        // 부드러운 명암 보정으로 작은 소수점 보존
         gray = (gray - 128) * contrast + 128;
         if (gray < 0) gray = 0;
         if (gray > 255) gray = 255;
@@ -4301,17 +5400,13 @@
 
     function normalizeOcrText(raw) {
       let t = String(raw || '');
-      // 전각 숫자/기호 변환
       t = t.replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
       t = t.replace(/．/g, '.').replace(/：/g, ':').replace(/，/g, ',');
-      // 소수점 오인식 기호 정규화 (8°03 km -> 8.03 km, 8 ° 0 3 -> 8.03)
       t = t.replace(/(\d)\s*[°º•·∘∙*]\s*(\d)/g, '$1.$2');
       t = t.replace(/(\d)\s*\.\s*(\d)/g, '$1.$2');
       t = t.replace(/(\d)\s*,\s*(\d{2})(?=\s*(?:km|kn|krn|킬로))/gi, '$1.$2');
-      // 단위 오인식 정규화
       t = t.replace(/\b(?:krn|kln|krm|kn|k\s+m)\b/gi, 'km');
       t = t.replace(/킬로미터|키로미터|키로/g, 'km');
-      // 페이스 기호 정규화
       t = t.replace(/[’′‘`]/g, "'").replace(/[”″“]/g, '"');
       return t;
     }
@@ -4326,7 +5421,6 @@
       let detectedDate = '';
       let detectedPace = null;
 
-      // 날짜 추출 (예: 2026년 12월 27일, 2027.01.07, 2027-01-07)
       const koDateMatch = text.match(/(20\d{2})\s*[년.\-\/]\s*(\d{1,2})\s*[월.\-\/]\s*(\d{1,2})/);
       if (koDateMatch) {
         const y = koDateMatch[1];
@@ -4355,7 +5449,6 @@
 
       const isClockLine = (line) => /(?:오전|오후|오우|모후|am|pm|20\d{2}\s*년|\d{1,2}월\s*\d{1,2}일)/i.test(line);
 
-      // 1) 거리·시간 병합 패턴 (예: 5.22.39:52)
       const mergedRe = /(\d{1,2}\.\d{2})[\.\s,:;\/]+(\d{1,2}):(\d{2})(?::(\d{2}))?/g;
       let mm;
       while ((mm = mergedRe.exec(text)) !== null) {
@@ -4370,7 +5463,6 @@
         }
       }
 
-      // 2) 줄 단위 정밀 추출
       lines.forEach((line, idx) => {
         const prevLine = lines[idx - 1] || '';
         const nextLine = lines[idx + 1] || '';
@@ -4380,7 +5472,6 @@
         const nearMaxPace = /(?:최고|max|best)/i.test(`${line}`);
         const clockLine = isClockLine(line);
 
-        // 페이스 추출 (예: 6'38"/km, 7'38", 6:38/km)
         const paceRe1 = /(\d{1,2})\s*'\s*(\d{2})\s*(?:"|\/?\s*km)?/gi;
         let pm;
         while ((pm = paceRe1.exec(line)) !== null) {
@@ -4398,13 +5489,11 @@
           }
         }
 
-        // km 단위 거리 추출
         const kmRe = /(\d{1,2}(?:\.\d{1,2})?)\s*km/gi;
         let kmM;
         while ((kmM = kmRe.exec(line)) !== null) {
           const rawNum = kmM[1];
           const val = parseFloat(rawNum);
-          // 03 km 처럼 앞자리 소수점이 잘린 패턴 감점
           const looksTruncated = /^0\d$/.test(rawNum);
           let score = rawNum.includes('.') ? 92 : 70;
           if (nearDistLabel) score += 10;
@@ -4412,13 +5501,11 @@
           addDist(val, score, 'km_unit');
         }
 
-        // 소수점 공백 분리 오인식 복구 (예: 8 03 km)
         const spaceDecRe = /\b(\d{1,2})\s+(\d{2})\s*km/gi;
         while ((kmM = spaceDecRe.exec(line)) !== null) {
           addDist(parseFloat(`${kmM[1]}.${kmM[2]}`), 88, 'km_space_dec');
         }
 
-        // 단위 없는 단독 소수점 거리 (예: 8.03, 5.22)
         const decRe = /(?<![:\d])(\d{1,2}\.\d{2})(?![:\d])/g;
         let dm;
         while ((dm = decRe.exec(line)) !== null) {
@@ -4426,7 +5513,6 @@
           const [, fracStr] = dm[1].split('.');
           const frac = Number(fracStr);
           let score = nearDistLabel ? 84 : 58;
-          // 39.52처럼 시간이 점(.)으로 오인식됐을 가능성 처리
           if (val > 25 && frac < 60) {
             score -= 30;
             addDur(Math.floor(val) * 60 + frac, nearTimeLabel ? 72 : 52, 'dot_time');
@@ -4436,7 +5522,6 @@
           addDist(val, score, 'standalone_dec');
         }
 
-        // 한국어 시간 패턴 (예: 1시간 5분 22초, 53분 16초)
         const koTimeRe = /(?:(\d{1,2})\s*시간\s*)?(\d{1,3})\s*분(?:\s*(\d{1,2})\s*초)?/g;
         let tm;
         while ((tm = koTimeRe.exec(line)) !== null) {
@@ -4444,14 +5529,12 @@
           addDur(sec, 95, 'ko_time');
         }
 
-        // 시:분:초 (H:MM:SS)
         const hmsRe = /\b(\d{1,2}):(\d{2}):(\d{2})\b/g;
         while ((tm = hmsRe.exec(line)) !== null) {
           const sec = Number(tm[1]) * 3600 + Number(tm[2]) * 60 + Number(tm[3]);
           addDur(sec, nearTimeLabel ? 98 : 90, 'hms');
         }
 
-        // 분:초 (MM:SS) - COROS 위첨자(53:16 74) 허용, 시각/페이스 제외
         const cleanForMs = line.replace(/\d{1,2}:\d{2}\s*\/\s*km/gi, ' ');
         const msRe = /\b(\d{1,3}):(\d{2})\b/g;
         while ((tm = msRe.exec(cleanForMs)) !== null) {
@@ -4462,9 +5545,7 @@
           const after = cleanForMs.slice(tm.index + tm[0].length, tm.index + tm[0].length + 6);
           if (/^\s*\/\s*km/i.test(after)) continue;
           let score = nearTimeLabel ? 90 : 72;
-          // 12 이하 단일 숫자가 날짜/시각과 가까우면 감점
           if (mVal <= 12 && idx <= 1) score -= 42;
-          // 페이스와 똑같은 수치면 약간 감점 (평균 페이스 중복 방지)
           if (paceCandidates.some(p => Math.abs(p.seconds - (mVal * 60 + sVal)) <= 1)) score -= 32;
           addDur(mVal * 60 + sVal, score, 'ms');
         }
@@ -4553,7 +5634,6 @@
 
       const bestDist = dists.sort((a, b) => (b.score + (b.bonus || 0)) - (a.score + (a.bonus || 0)))[0];
       const bestDur = durs.sort((a, b) => (b.score + (b.bonus || 0)) - (a.score + (a.bonus || 0)))[0];
-      // 거리가 없는 상태에서 애매한 시각 후보만 있으면 시간 오인식 방지
       const safeDur = bestDur && (bestDist || bestDur.score >= 70) ? bestDur : null;
       const impliedPace = (bestDist && safeDur) ? (safeDur.seconds / bestDist.value) : null;
 
@@ -4591,7 +5671,6 @@
         const worker = await getOcrWorker();
         if (token !== ocrRunToken) return;
 
-        // 멀티 패스 전략: 전체(PSM 3) → 하단 기록 카드(PSM 11) → 거리 영역(PSM 6) → 수치 영역(PSM 6)
         const passes = [
           { label: '전체 화면 분석 중...', cropTop: 0, cropBottom: 1, psm: '3', contrast: 1.16 },
           { label: '하단 기록 카드 정밀 분석 중...', cropTop: 0.44, cropBottom: 1, psm: '11', contrast: 1.22 },
@@ -4617,7 +5696,6 @@
           if (text.trim()) rawLogs.push(`[패스 ${i + 1}]\n${text.trim()}`);
 
           bestSoFar = resolveBestRunningResult(passResults);
-          // 2패스 이상에서 정상 거리·시간·페이스 일치까지 확보되면 조기 종료로 속도 향상
           if (i >= 1 && bestSoFar.autoVerified && !bestSoFar.needsCheck && parsed.paceCandidates.length > 0) {
             const implied = bestSoFar.durationSec / bestSoFar.distance;
             if (parsed.paceCandidates.some(pc => Math.abs(pc.seconds - implied) <= 5)) {
@@ -4626,7 +5704,6 @@
           }
         }
 
-        // 반전 모드 1차 실패 시 반대 명암으로 추가 재시도
         if (!bestSoFar || !bestSoFar.autoVerified) {
           setProgress('반대 명암 모드로 재분석 중...', 92);
           const altUrl = await preprocessImageForOcr(source, { cropTop: 0.42, cropBottom: 1, forceInvert: false, contrast: 1.3 });
@@ -4654,7 +5731,6 @@
           error: ''
         };
 
-        // 추출값 입력칸 반영
         if (currentOcrState.distance !== null) {
           document.getElementById('log-distance').value = String(currentOcrState.distance).replace(/\.?0+$/, '');
           setBadge('log-distance-badge', currentOcrState.needsCheck ? '확인필요' : '자동인식', currentOcrState.needsCheck ? 'warn' : 'ok');
@@ -4669,12 +5745,14 @@
         }
         if (currentOcrState.date) {
           const dateEl = document.getElementById('log-date');
-          if (dateEl) dateEl.value = currentOcrState.date;
+          if (dateEl) {
+            dateEl.value = currentOcrState.date;
+            syncPeriodSelectWithLogDate();
+          }
         }
 
         renderOcrResultCard();
 
-        // 자동 등록 옵션 켜져 있고 정상 자동인증 시 1초 후 등록
         const autoToggle = document.getElementById('ocr-auto-submit-toggle');
         if (currentOcrState.autoVerified && !currentOcrState.needsCheck && autoToggle?.checked) {
           showToast('거리·시간 인식 완료! 1초 뒤 자동 등록됩니다.', '⚡');
@@ -4761,7 +5839,7 @@
       e.preventDefault();
       clearAutoSubmitTimer();
       const memberId = document.getElementById('log-member-select').value;
-      const weekId = document.getElementById('log-week-select').value;
+      const selectedPeriodId = document.getElementById('log-week-select').value;
       const distance = Math.max(0, parseFloat(document.getElementById('log-distance').value) || 0);
       const duration = document.getElementById('log-duration').value.trim();
       const date = document.getElementById('log-date').value || getTodayDateStr();
@@ -4770,6 +5848,12 @@
       if (!memberId || distance <= 0 || !duration) {
         showToast('거리(km)와 러닝 시간을 모두 입력해 주세요.', 'ℹ️');
         return;
+      }
+
+      let mappedWeekId = selectedPeriodId;
+      if (getActiveGoalMode(appState) === 'monthly') {
+        const weeklyMatch = findMatchingPeriodForDate(date, sortCheckpoints(appState.checkpoints), 'weekly');
+        mappedWeekId = weeklyMatch?.id || appState.checkpoints[0]?.id || selectedPeriodId;
       }
 
       const durSec = parseDurationToSeconds(duration);
@@ -4784,7 +5868,7 @@
       appState.logs.unshift({
         id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         memberId,
-        weekId,
+        weekId: mappedWeekId,
         date,
         distance: Math.round(distance * 100) / 100,
         duration,
@@ -4821,6 +5905,12 @@
       renderMemberColorPicker();
     }
 
+    function fillMemberMonthlyFromWeekly() {
+      const wt = Math.max(0, parseFloat(document.getElementById('member-target-input')?.value) || 0);
+      const mtEl = document.getElementById('member-monthly-target-input');
+      if (mtEl) mtEl.value = wt > 0 ? Math.round(wt * 4 * 10) / 10 : 0;
+    }
+
     function updateMemberModalAvatarPreview() {
       const wrap = document.getElementById('member-avatar-preview-wrap');
       const posBtn = document.getElementById('member-avatar-pos-btn');
@@ -4837,18 +5927,39 @@
       }
     }
 
-    function openMemberModal(memberId = null) {
+    function openMemberModal(memberId = null, skipPinCheck = false) {
+      if (memberId && !skipPinCheck && !requireMemberUnlock(memberId, 'edit')) {
+        return;
+      }
+
       pendingDeleteMemberId = null;
+      const isMonthly = getActiveGoalMode(appState) === 'monthly';
       const modal = document.getElementById('member-modal');
       const titleEl = document.getElementById('member-modal-title');
       const idInput = document.getElementById('member-id-input');
       const nameInput = document.getElementById('member-name-input');
       const statusInput = document.getElementById('member-status-input');
       const targetInput = document.getElementById('member-target-input');
+      const monthlyInput = document.getElementById('member-monthly-target-input');
+      const weeklyWrap = document.getElementById('member-weekly-target-wrap');
+      const monthlyWrap = document.getElementById('member-monthly-target-wrap');
+      const weeklyTag = document.getElementById('member-weekly-active-tag');
+      const monthlyTag = document.getElementById('member-monthly-active-tag');
       const paidInput = document.getElementById('member-paid-input');
       const delZone = document.getElementById('member-delete-zone');
       const delConfirm = document.getElementById('member-delete-confirm');
       const delBtn = document.getElementById('member-delete-btn');
+
+      if (weeklyWrap && monthlyWrap) {
+        weeklyWrap.className = !isMonthly
+          ? 'p-2.5 rounded-2xl border-2 border-emerald-400 bg-emerald-50/40 space-y-1'
+          : 'p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1';
+        monthlyWrap.className = isMonthly
+          ? 'p-2.5 rounded-2xl border-2 border-indigo-400 bg-indigo-50/40 space-y-1'
+          : 'p-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1';
+      }
+      weeklyTag?.classList.toggle('hidden', isMonthly);
+      monthlyTag?.classList.toggle('hidden', !isMonthly);
 
       delConfirm?.classList.add('hidden');
       delBtn?.classList.remove('hidden');
@@ -4861,6 +5972,7 @@
         nameInput.value = m.name;
         if (statusInput) statusInput.value = m.status || '';
         targetInput.value = m.weeklyTarget || 0;
+        if (monthlyInput) monthlyInput.value = m.monthlyTarget || 0;
         paidInput.checked = Boolean(m.paidDeposit);
         memberModalSelectedColorIdx = m.colorIdx || 0;
         memberModalAvatarDraft = m.avatar || '';
@@ -4872,6 +5984,7 @@
         nameInput.value = '';
         if (statusInput) statusInput.value = '';
         targetInput.value = 20;
+        if (monthlyInput) monthlyInput.value = 80;
         paidInput.checked = false;
         memberModalSelectedColorIdx = appState.members.length % MEMBER_COLORS.length;
         memberModalAvatarDraft = '';
@@ -4881,6 +5994,7 @@
 
       renderMemberColorPicker();
       updateMemberModalAvatarPreview();
+      renderMemberModalPinSection(memberId || '');
       modal?.classList.remove('hidden');
       modal?.classList.add('flex');
     }
@@ -4919,15 +6033,22 @@
       const name = document.getElementById('member-name-input').value.trim();
       const status = (document.getElementById('member-status-input')?.value || '').trim().slice(0, 22);
       const weeklyTarget = Math.max(0, parseFloat(document.getElementById('member-target-input').value) || 0);
+      const monthlyTarget = Math.max(0, parseFloat(document.getElementById('member-monthly-target-input').value) || 0);
       const paidDeposit = document.getElementById('member-paid-input').checked;
       if (!name) return;
 
       if (id) {
+        if (!canEditMemberProfile(id)) {
+          closeMemberModal();
+          requireMemberUnlock(id, 'edit');
+          return;
+        }
         const m = appState.members.find(x => x.id === id);
         if (m) {
           m.name = name;
           m.status = status;
           m.weeklyTarget = weeklyTarget;
+          m.monthlyTarget = monthlyTarget;
           m.paidDeposit = paidDeposit;
           m.colorIdx = memberModalSelectedColorIdx;
           m.avatar = memberModalAvatarDraft;
@@ -4935,17 +6056,31 @@
         }
         showToast(`${name}님 정보를 수정했어요!`, '✏️');
       } else {
-        appState.members.push({
-          id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        const rawNewPin = (document.getElementById('member-new-pin-input')?.value || '').trim();
+        if (rawNewPin && (rawNewPin.length < 4 || rawNewPin.length > 16)) {
+          showToast('프로필 비밀번호는 4~16자로 입력하거나 비워두세요.', '🔐');
+          document.getElementById('member-new-pin-input')?.focus();
+          return;
+        }
+        const newId = `m_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+        const pinHash = rawNewPin ? hashProfilePin(rawNewPin, newId) : '';
+        const newMember = {
+          id: newId,
           name,
           status,
           weeklyTarget,
+          monthlyTarget,
           paidDeposit,
           colorIdx: memberModalSelectedColorIdx,
           avatar: memberModalAvatarDraft,
-          avatarCrop: normalizeCrop(memberModalCropDraft)
-        });
-        showToast(`${name}님이 크루에 합류했어요!`, '🎉');
+          avatarCrop: normalizeCrop(memberModalCropDraft),
+          profilePinHash: pinHash
+        };
+        appState.members.push(newMember);
+        if (pinHash) {
+          grantMemberUnlock(newMember, true);
+        }
+        showToast(`${name}님이 크루에 합류했어요!${pinHash ? ' (비밀번호 잠금 적용)' : ''}`, '🎉');
       }
 
       closeMemberModal();
@@ -4967,16 +6102,24 @@
     function confirmDeleteMember() {
       const targetId = pendingDeleteMemberId;
       if (!targetId) return;
+      if (!canEditMemberProfile(targetId)) {
+        cancelDeleteMember();
+        closeMemberModal();
+        requireMemberUnlock(targetId, 'edit');
+        return;
+      }
       const m = appState.members.find(x => x.id === targetId);
       appState.members = appState.members.filter(x => x.id !== targetId);
       appState.logs = appState.logs.filter(l => l.memberId !== targetId);
+      revokeMemberUnlock(targetId);
       pendingDeleteMemberId = null;
       closeMemberModal();
       persistState();
       showToast(`${m?.name || '참가자'}님을 삭제했어요.`, '🗑️');
     }
 
-    function toggleMemberPaid(memberId) {
+    function toggleMemberPaid(memberId, skipPinCheck = false) {
+      if (!skipPinCheck && !requireMemberUnlock(memberId, 'paid')) return;
       const m = appState.members.find(x => x.id === memberId);
       if (!m) return;
       m.paidDeposit = !m.paidDeposit;
@@ -4987,7 +6130,8 @@
     // ==========================================
     // 12.2 러너 상태창(프리셋 + 직접 입력) 모달
     // ==========================================
-    function openStatusModal(memberId) {
+    function openStatusModal(memberId, skipPinCheck = false) {
+      if (!skipPinCheck && !requireMemberUnlock(memberId, 'status')) return;
       const m = appState.members.find(x => x.id === memberId);
       if (!m) return;
       statusTargetMemberId = memberId;
@@ -5069,6 +6213,11 @@
     function submitStatusForm(e) {
       e.preventDefault();
       const memberId = document.getElementById('status-member-id')?.value || statusTargetMemberId;
+      if (!canEditMemberProfile(memberId)) {
+        closeStatusModal();
+        requireMemberUnlock(memberId, 'status');
+        return;
+      }
       const m = appState.members.find(x => x.id === memberId);
       if (!m) return;
       const nextStatus = (document.getElementById('status-custom-input')?.value || '').trim().slice(0, 22);
@@ -5083,6 +6232,11 @@
 
     function clearMemberStatus() {
       const memberId = document.getElementById('status-member-id')?.value || statusTargetMemberId;
+      if (!canEditMemberProfile(memberId)) {
+        closeStatusModal();
+        requireMemberUnlock(memberId, 'status');
+        return;
+      }
       const m = appState.members.find(x => x.id === memberId);
       if (!m) return;
       m.status = '';
@@ -5098,7 +6252,8 @@
       else triggerQuickAvatarUpload(memberId);
     }
 
-    function triggerQuickAvatarUpload(memberId) {
+    function triggerQuickAvatarUpload(memberId, skipPinCheck = false) {
+      if (!skipPinCheck && !requireMemberUnlock(memberId, 'avatar')) return;
       quickAvatarTargetMemberId = memberId;
       document.getElementById('quick-avatar-input')?.click();
     }
@@ -5107,6 +6262,11 @@
       const file = event.target.files?.[0];
       const memberId = quickAvatarTargetMemberId;
       if (!file || !memberId) return;
+      if (!canEditMemberProfile(memberId)) {
+        event.target.value = '';
+        requireMemberUnlock(memberId, 'avatar');
+        return;
+      }
       try {
         const compressed = await compressImageFile(file, { maxDim: 600, quality: 0.8, maxChars: 160000 });
         cropTargetMode = 'quick';
@@ -5122,7 +6282,8 @@
       }
     }
 
-    function openCropModalForMember(memberId) {
+    function openCropModalForMember(memberId, skipPinCheck = false) {
+      if (!skipPinCheck && !requireMemberUnlock(memberId, 'crop')) return;
       const m = appState.members.find(x => x.id === memberId);
       if (!m || !m.avatar) return;
       cropTargetMode = 'quick';
@@ -5244,6 +6405,11 @@
         closeAvatarCropModal();
         showToast('사진 위치가 반영되었어요. 저장하기를 눌러 확정하세요!', '📐');
       } else if (cropTargetMemberId) {
+        if (!canEditMemberProfile(cropTargetMemberId)) {
+          closeAvatarCropModal();
+          requireMemberUnlock(cropTargetMemberId, 'crop');
+          return;
+        }
         const m = appState.members.find(x => x.id === cropTargetMemberId);
         if (m) {
           m.avatar = cropDraftImg;
@@ -5459,6 +6625,7 @@
     function switchToGroup(targetGroupId, customToastMsg = null) {
       const safeId = sanitizeGroupId(targetGroupId) || DEFAULT_GROUP_ID;
       pendingDeleteGroupId = null;
+      sessionUnlockedPinHashes = {};
       selectedWeekId = 'all';
       selectedCalDate = null;
       albumTagFilter = 'all';
@@ -5472,6 +6639,8 @@
       closeMemoryLightbox();
       closeLogModal();
       closeMemberModal();
+      closeStatusModal();
+      closeProfilePinModal();
 
       try {
         const nextUrl = buildGroupShareUrl(safeId, false);
@@ -5508,6 +6677,60 @@
       return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
     }
 
+    function setNewGroupGoalMode(mode) {
+      const next = mode === 'monthly' ? 'monthly' : 'weekly';
+      if (newGroupGoalMode === next) return;
+      newGroupGoalMode = next;
+
+      const weeklyBtn = document.getElementById('new-group-mode-weekly');
+      const monthlyBtn = document.getElementById('new-group-mode-monthly');
+      const penLabel = document.getElementById('new-group-penalty-label');
+      const memLabel = document.getElementById('new-group-members-label');
+      const cpLabel = document.getElementById('new-group-cp-label');
+      const cpAddBtn = document.getElementById('new-group-cp-add-btn');
+
+      if (next === 'monthly') {
+        weeklyBtn.className = 'btn-tap p-2.5 rounded-2xl border-2 text-left transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-white';
+        monthlyBtn.className = 'btn-tap p-2.5 rounded-2xl border-2 text-left transition border-indigo-500 bg-indigo-50 text-indigo-900';
+        if (penLabel) penLabel.textContent = '월별 미도달 추가금 (원)';
+        if (memLabel) memLabel.innerHTML = '초기 참가자 <span class="font-normal text-slate-400">(월별 목표 km)</span>';
+        if (cpLabel) cpLabel.textContent = '목표 진행 월';
+        if (cpAddBtn) cpAddBtn.textContent = '+ 월 추가';
+
+        newGroupMemberRows = newGroupMemberRows.map(r => ({
+          ...r,
+          target: Math.round((Number(r.target) || 20) * 4 * 10) / 10
+        }));
+        const curYm = getTodayDateStr().slice(0, 7);
+        newGroupCheckpointDates = [
+          curYm,
+          addMonthsToYm(curYm, 1),
+          addMonthsToYm(curYm, 2)
+        ];
+      } else {
+        weeklyBtn.className = 'btn-tap p-2.5 rounded-2xl border-2 text-left transition border-violet-500 bg-violet-50 text-violet-900';
+        monthlyBtn.className = 'btn-tap p-2.5 rounded-2xl border-2 text-left transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-white';
+        if (penLabel) penLabel.textContent = '주간 미도달 추가금 (원)';
+        if (memLabel) memLabel.innerHTML = '초기 참가자 <span class="font-normal text-slate-400">(주간 목표 km)</span>';
+        if (cpLabel) cpLabel.textContent = '목표 확인 날짜';
+        if (cpAddBtn) cpAddBtn.textContent = '+ 날짜 추가';
+
+        newGroupMemberRows = newGroupMemberRows.map(r => ({
+          ...r,
+          target: Math.max(5, Math.round((Number(r.target) || 80) / 4))
+        }));
+        const today = getTodayDateStr();
+        newGroupCheckpointDates = [
+          addDaysToDateStr(today, 7),
+          addDaysToDateStr(today, 14),
+          addDaysToDateStr(today, 21)
+        ];
+      }
+
+      renderNewGroupMemberRows();
+      renderNewGroupCheckpointRows();
+    }
+
     function openCreateGroupModal() {
       const modal = document.getElementById('create-group-modal');
       document.getElementById('new-group-title').value = '';
@@ -5523,9 +6746,10 @@
         submitBtn.textContent = '그룹 생성 & 이동 🚀';
       }
 
+      newGroupGoalMode = 'weekly';
       newGroupMemberRows = [
-        { name: '', weeklyTarget: 20 },
-        { name: '', weeklyTarget: 20 }
+        { name: '', target: 20 },
+        { name: '', target: 20 }
       ];
       const today = getTodayDateStr();
       newGroupCheckpointDates = [
@@ -5533,6 +6757,13 @@
         addDaysToDateStr(today, 14),
         addDaysToDateStr(today, 21)
       ];
+
+      document.getElementById('new-group-mode-weekly').className = 'btn-tap p-2.5 rounded-2xl border-2 text-left transition border-violet-500 bg-violet-50 text-violet-900';
+      document.getElementById('new-group-mode-monthly').className = 'btn-tap p-2.5 rounded-2xl border-2 text-left transition border-slate-200 bg-slate-50 text-slate-600 hover:bg-white';
+      document.getElementById('new-group-penalty-label').textContent = '주간 미도달 추가금 (원)';
+      document.getElementById('new-group-members-label').innerHTML = '초기 참가자 <span class="font-normal text-slate-400">(주간 목표 km)</span>';
+      document.getElementById('new-group-cp-label').textContent = '목표 확인 날짜';
+      document.getElementById('new-group-cp-add-btn').textContent = '+ 날짜 추가';
 
       renderNewGroupMemberRows();
       renderNewGroupCheckpointRows();
@@ -5556,8 +6787,8 @@
             oninput="updateNewGroupMemberRow(${idx}, 'name', this.value)"
             class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
           <div class="flex items-center gap-1 shrink-0">
-            <input type="number" step="0.5" min="0" max="500" value="${row.weeklyTarget}"
-              oninput="updateNewGroupMemberRow(${idx}, 'weeklyTarget', this.value)"
+            <input type="number" step="0.5" min="0" max="2000" value="${row.target}"
+              oninput="updateNewGroupMemberRow(${idx}, 'target', this.value)"
               class="w-16 px-2 py-2 rounded-xl border border-slate-200 bg-white text-xs font-num font-bold text-center text-ink focus:outline-none focus:ring-2 focus:ring-violet-400" />
             <span class="text-[11px] font-bold text-slate-400">km</span>
           </div>
@@ -5570,11 +6801,11 @@
 
     function updateNewGroupMemberRow(idx, field, value) {
       if (!newGroupMemberRows[idx]) return;
-      newGroupMemberRows[idx][field] = field === 'weeklyTarget' ? (parseFloat(value) || 0) : value;
+      newGroupMemberRows[idx][field] = field === 'target' ? (parseFloat(value) || 0) : value;
     }
 
     function addNewGroupMemberRow() {
-      newGroupMemberRows.push({ name: '', weeklyTarget: 20 });
+      newGroupMemberRows.push({ name: '', target: newGroupGoalMode === 'monthly' ? 80 : 20 });
       renderNewGroupMemberRows();
     }
 
@@ -5587,10 +6818,11 @@
     function renderNewGroupCheckpointRows() {
       const wrap = document.getElementById('new-group-checkpoints-list');
       if (!wrap) return;
-      wrap.innerHTML = newGroupCheckpointDates.map((dt, idx) => `
+      const isMonthly = newGroupGoalMode === 'monthly';
+      wrap.innerHTML = newGroupCheckpointDates.map((val, idx) => `
         <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1">
-          <span class="text-[10px] font-bold text-slate-500">${idx + 1}주차</span>
-          <input type="date" value="${dt}" onchange="updateNewGroupCheckpointRow(${idx}, this.value)"
+          <span class="text-[10px] font-bold text-slate-500">${isMonthly ? `${idx + 1}회` : `${idx + 1}주차`}</span>
+          <input type="${isMonthly ? 'month' : 'date'}" value="${val}" onchange="updateNewGroupCheckpointRow(${idx}, this.value)"
             class="bg-transparent text-xs font-bold text-ink focus:outline-none" />
           ${newGroupCheckpointDates.length > 1 ? `
             <button type="button" onclick="removeNewGroupCheckpointRow(${idx})" class="text-slate-400 hover:text-rose-500 text-[10px] font-bold px-0.5">✕</button>
@@ -5604,8 +6836,13 @@
     }
 
     function addNewGroupCheckpointRow() {
-      const last = newGroupCheckpointDates[newGroupCheckpointDates.length - 1] || getTodayDateStr();
-      newGroupCheckpointDates.push(addDaysToDateStr(last, 7));
+      if (newGroupGoalMode === 'monthly') {
+        const last = newGroupCheckpointDates[newGroupCheckpointDates.length - 1] || getTodayDateStr().slice(0, 7);
+        newGroupCheckpointDates.push(addMonthsToYm(last, 1));
+      } else {
+        const last = newGroupCheckpointDates[newGroupCheckpointDates.length - 1] || getTodayDateStr();
+        newGroupCheckpointDates.push(addDaysToDateStr(last, 7));
+      }
       renderNewGroupCheckpointRows();
     }
 
@@ -5622,7 +6859,8 @@
       errEl?.classList.add('hidden');
 
       const title = document.getElementById('new-group-title').value.trim();
-      const subtitle = document.getElementById('new-group-subtitle').value.trim() || '함께 목표 마일리지를 달성하는 러닝 크루';
+      const isMonthly = newGroupGoalMode === 'monthly';
+      const subtitle = document.getElementById('new-group-subtitle').value.trim() || (isMonthly ? '한 달 단위로 여유롭게 달리는 러닝 크루' : '함께 목표 마일리지를 달성하는 러닝 크루');
       let slug = sanitizeGroupId(document.getElementById('new-group-slug').value);
       const baseDeposit = Math.max(0, Number(document.getElementById('new-group-deposit').value) || 0);
       const weeklyPenalty = Math.max(0, Number(document.getElementById('new-group-penalty').value) || 0);
@@ -5640,28 +6878,52 @@
         return;
       }
 
-      const validMembers = newGroupMemberRows.map((r, i) => ({
-        id: `m_${Date.now()}_${i}`,
-        name: (r.name || '').trim() || `러너 ${i + 1}`,
-        weeklyTarget: Math.max(0, Number(r.weeklyTarget) || 0),
-        paidDeposit: false,
-        colorIdx: i % MEMBER_COLORS.length,
-        status: '',
-        avatar: '',
-        avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 }
-      }));
+      const validMembers = newGroupMemberRows.map((r, i) => {
+        const rawT = Math.max(0, Number(r.target) || 0);
+        return {
+          id: `m_${Date.now()}_${i}`,
+          name: (r.name || '').trim() || `러너 ${i + 1}`,
+          weeklyTarget: isMonthly ? Math.round((rawT / 4) * 10) / 10 : rawT,
+          monthlyTarget: isMonthly ? rawT : Math.round(rawT * 4 * 10) / 10,
+          paidDeposit: false,
+          colorIdx: i % MEMBER_COLORS.length,
+          status: '',
+          avatar: '',
+          avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 },
+          profilePinHash: ''
+        };
+      });
 
-      const uniqueDates = [...new Set(newGroupCheckpointDates.filter(Boolean))].sort();
-      const checkpoints = (uniqueDates.length > 0 ? uniqueDates : [addDaysToDateStr(getTodayDateStr(), 7)]).map((dt, i) => ({
-        id: `w${i + 1}`,
-        label: `${i + 1}주차`,
-        date: dt,
-        settled: false
-      }));
+      const today = getTodayDateStr();
+      let checkpoints = [];
+      let monthlyCheckpoints = [];
+
+      if (isMonthly) {
+        const uniqueYms = [...new Set(newGroupCheckpointDates.filter(v => /^\d{4}-\d{2}/.test(v)).map(v => v.slice(0, 7)))].sort();
+        const finalYms = uniqueYms.length > 0 ? uniqueYms : [today.slice(0, 7)];
+        monthlyCheckpoints = reindexMonthlyCheckpoints(finalYms.map(ym => {
+          const [y, m] = ym.split('-').map(Number);
+          return { id: `m_${y}_${String(m).padStart(2, '0')}`, label: `${m}월`, date: endOfMonthDateStr(y, m - 1), settled: false };
+        }));
+        checkpoints = [
+          { id: 'w1', label: '1주차', date: addDaysToDateStr(today, 7), settled: false },
+          { id: 'w2', label: '2주차', date: addDaysToDateStr(today, 14), settled: false },
+          { id: 'w3', label: '3주차', date: addDaysToDateStr(today, 21), settled: false }
+        ];
+      } else {
+        const uniqueDates = [...new Set(newGroupCheckpointDates.filter(Boolean))].sort();
+        checkpoints = (uniqueDates.length > 0 ? uniqueDates : [addDaysToDateStr(today, 7)]).map((dt, i) => ({
+          id: `w${i + 1}`,
+          label: `${i + 1}주차`,
+          date: dt,
+          settled: false
+        }));
+        monthlyCheckpoints = buildDefaultMonthlyCheckpoints(checkpoints, []);
+      }
 
       const ruleNote = (baseDeposit === 0 && weeklyPenalty === 0)
         ? '회비 부담 없이 함께 달리는 자유 러닝 챌린지'
-        : `선입금 ${formatWon(baseDeposit)} (기본 회비) · 주간 목표 미도달 시 추가금 ${formatWon(weeklyPenalty)}씩 입금`;
+        : `선입금 ${formatWon(baseDeposit)} (기본 회비) · ${isMonthly ? '월별' : '주간'} 목표 미도달 시 추가금 ${formatWon(weeklyPenalty)}씩 입금`;
 
       const newState = {
         config: {
@@ -5671,11 +6933,13 @@
           ruleNote,
           baseDeposit,
           weeklyPenalty,
+          goalMode: newGroupGoalMode,
           adminPassword: '',
           groupAdminPassword
         },
         members: validMembers,
         checkpoints,
+        monthlyCheckpoints,
         logs: []
       };
 
@@ -5734,6 +6998,11 @@
         try {
           localStorage.removeItem(getLocalStateKey(groupId));
           localStorage.removeItem(getLocalMemoriesKey(groupId));
+          const unlocks = loadRememberedUnlocks();
+          if (unlocks[groupId]) {
+            delete unlocks[groupId];
+            saveRememberedUnlocks(unlocks);
+          }
         } catch (e) {}
 
         if (isCloudConnected && fbDb) {
@@ -5860,7 +7129,6 @@
         const newDocRef = fbDb ? doc(fbDb, FIRESTORE_COLLECTION, getGroupDocId(newSlug)) : null;
 
         if (isCloudConnected && fbDb) {
-          // 새 코드가 이미 활성 그룹으로 존재하지 않는지 한 번 더 확인
           const existingNewSnap = await getDoc(newDocRef);
           if (existingNewSnap.exists() && !existingNewSnap.data()?.redirectTo) {
             showErr('클라우드에 이미 같은 코드의 그룹이 존재해요.');
@@ -5869,7 +7137,6 @@
             return;
           }
 
-          // 가장 최신 원본 그룹 데이터와 추억 사진 전체 조회
           const oldSnap = await getDoc(oldDocRef);
           if (oldSnap.exists() && !oldSnap.data()?.redirectTo) {
             sourceState = normalizeState(oldSnap.data());
@@ -5893,13 +7160,17 @@
           return;
         }
 
-        // 1) 로컬 캐시 먼저 새 코드로 복사
         localStorage.setItem(getLocalStateKey(newSlug), JSON.stringify(sourceState));
         try {
           localStorage.setItem(getLocalMemoriesKey(newSlug), JSON.stringify(sourceMemories));
+          const unlocks = loadRememberedUnlocks();
+          if (unlocks[oldId]) {
+            unlocks[newSlug] = { ...(unlocks[newSlug] || {}), ...unlocks[oldId] };
+            delete unlocks[oldId];
+            saveRememberedUnlocks(unlocks);
+          }
         } catch (ex) {}
 
-        // 2) 클라우드 데이터 안전 이전 (새 문서 생성 → 사진 복사 → 레지스트리 갱신 → 구 문서 처리)
         if (isCloudConnected && fbDb) {
           await setDoc(newDocRef, {
             ...sourceState,
@@ -5931,7 +7202,6 @@
             updatedAt: Date.now()
           }, { merge: true });
 
-          // 기존 링크 자동 이동 유지 여부 처리
           if (keepRedirect) {
             await setDoc(oldDocRef, {
               redirectTo: newSlug,
@@ -5942,7 +7212,6 @@
             await deleteDoc(oldDocRef);
           }
 
-          // 새 컬렉션으로 모두 복사된 뒤 구 추억 문서 정리
           if (sourceMemories.length > 0) {
             try {
               const oldMemSnap = await getDocs(collection(fbDb, getGroupMemoriesCollectionName(oldId)));
@@ -5958,7 +7227,6 @@
           saveLocalRegistry();
         }
 
-        // 구 로컬 캐시 정리
         try {
           localStorage.removeItem(getLocalStateKey(oldId));
           localStorage.removeItem(getLocalMemoriesKey(oldId));
@@ -6530,6 +7798,13 @@
 
     function initMemoryKeyboardAndSwipe() {
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          const pinModal = document.getElementById('profile-pin-modal');
+          if (pinModal && !pinModal.classList.contains('hidden')) {
+            closeProfilePinModal();
+            return;
+          }
+        }
         if (!activeMemoryLightboxId) return;
         const tag = document.activeElement?.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -6557,24 +7832,30 @@
     // 15. 전역(window) 바인딩 & 앱 초기화
     // ==========================================
     Object.assign(window, {
-      switchMainView,
+      switchMainView, switchGoalMode, applyWeeklyToMonthlyTargets,
       openSyncModal, closeSyncModal, applyCustomFirebaseConfig, resetToDefaultFirebaseConfig,
       handleAdminToggle, openAdminModal, closeAdminModal, verifyAdminPassword, lockAdminMode,
-      toggleAdminPwForm, saveNewAdminPassword, saveAppConfigForm, addCheckpointFromInput, removeCheckpoint,
+      toggleAdminPwForm, saveNewAdminPassword, saveAppConfigForm,
+      addCheckpointFromInput, addMonthlyCheckpointFromInput, removeCheckpoint,
       switchToGroup, copyGroupShareLink, copyShareLink, refreshAllGroupSummaries,
       openCreateGroupModal, closeCreateGroupModal, submitCreateGroup, sanitizeSlugInput,
+      setNewGroupGoalMode,
       addNewGroupMemberRow, removeNewGroupMemberRow, updateNewGroupMemberRow,
       addNewGroupCheckpointRow, removeNewGroupCheckpointRow, updateNewGroupCheckpointRow,
       requestDeleteGroup, cancelDeleteGroup, confirmDeleteGroup,
       openRenameGroupModal, closeRenameGroupModal, updateRenamePreviewUrl, submitRenameGroup,
       toggleCheckpointSettled, selectWeekTab, toggleDistanceRouteDrawer, showMedalDetail,
-      openLogModal, openLogModalForSelectedDate, closeLogModal, syncLogDateWithWeek,
+      openLogModal, openLogModalForSelectedDate, closeLogModal, syncLogDateWithWeek, syncPeriodSelectWithLogDate,
       quickAddDistance, clearBadge, submitRunLog, toggleAutoSubmitPref,
       handleLogPhotoChange, clearLogPhoto, rerunLogPhotoOcr,
       requestDeleteLog, cancelDeleteLog, confirmDeleteLog, openPhotoLightbox, closePhotoLightbox,
-      openMemberModal, closeMemberModal, selectMemberColor, submitMemberForm,
+      openMemberModal, closeMemberModal, selectMemberColor, submitMemberForm, fillMemberMonthlyFromWeekly,
       handleMemberModalAvatarChange, clearMemberModalAvatar,
       requestDeleteMemberFromModal, cancelDeleteMember, confirmDeleteMember, toggleMemberPaid,
+      onMemberPinButtonClick, openProfilePinModal, closeProfilePinModal, togglePinInputVisibility,
+      submitVerifyProfilePin, submitSetProfilePin, submitChangeProfilePin,
+      relockMemberOnThisDevice, requestRemoveProfilePin, cancelRemoveProfilePin, confirmRemoveProfilePin,
+      openPinModalFromMemberForm, requestAdminResetMemberPin, cancelAdminResetMemberPin, confirmAdminResetMemberPin,
       openStatusModal, closeStatusModal, selectStatusPreset, updateStatusCharCount, submitStatusForm, clearMemberStatus,
       onAvatarButtonClick, triggerQuickAvatarUpload, handleQuickAvatarChange,
       openCropModalForMember, openCropModalFromMemberForm, closeAvatarCropModal,
