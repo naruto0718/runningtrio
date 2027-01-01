@@ -343,7 +343,7 @@
     <div id="view-cert" class="space-y-6 view-fade-in">
 
       <!-- 0. 관리자 전용 설정 패널 (인증 후 표시) -->
-      <section id="admin-panel" class="hidden bg-gradient-to-br from-violet-50 via-white to-indigo-5/70 rounded-3xl p-5 sm:p-6 border-2 border-violet-200 shadow-card space-y-5">
+      <section id="admin-panel" class="hidden bg-gradient-to-br from-violet-50 via-white to-indigo-50/70 rounded-3xl p-5 sm:p-6 border-2 border-violet-200 shadow-card space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-violet-200/70">
           <div class="flex items-center gap-2.5">
             <span class="w-9 h-9 rounded-2xl bg-violet-600 text-white flex items-center justify-center text-base shadow-sm">🛠️</span>
@@ -741,7 +741,7 @@
                 <span>📸</span>
                 <span>+ 추억 사진 올리기</span>
               </button>
-              <span class="text-[11px] text-slate-400">한 번에 최대 10장까지 올릴 수 있어요</span>
+              <span class="text-[11px] text-slate-400">한 번에 최대 10장씩, 총 장수 제한 없이 올릴 수 있어요</span>
             </div>
           </div>
 
@@ -1358,7 +1358,7 @@
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="closeAvatarCropModal()" class="btn-tap px-3.5 py-2 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">취소</button>
-          <button type="button" onclick="saveAvatarCrop()" class="btn-tap px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">적용하기</button>
+          <button id="crop-save-btn" type="button" onclick="saveAvatarCrop()" class="btn-tap px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-sm">적용하기</button>
         </div>
       </div>
     </div>
@@ -1759,7 +1759,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- Firebase v11 실시간 동기화 + OCR + 멀티 그룹 + 주간/월별 + 개인 프로필 잠금 스크립트 -->
+  <!-- Firebase v11 실시간 동기화 + 개별 문서 사진 저장소 + OCR + 멀티 그룹 + 주간/월별 + 개인 프로필 잠금 스크립트 -->
   <!-- ========================================================= -->
   <script type="module">
     import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -1799,6 +1799,7 @@
     const GROUP_MEMORIES_PREFIX = 'running_trio_memories_';
 
     const LOCAL_STATE_STORAGE_KEY = 'running_trio_local_state_v1';
+    const LOCAL_MEDIA_STORAGE_KEY = 'running_trio_local_media_v1';
     const LOCAL_REGISTRY_STORAGE_KEY = 'running_trio_groups_registry_v1';
     const LOCAL_MEMORIES_STORAGE_KEY = 'running_trio_local_memories_v1';
     const LOCAL_FB_CONFIG_KEY = 'running_trio_custom_fb_config_v1';
@@ -1872,6 +1873,10 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function isInlineDataUrl(val) {
+      return typeof val === 'string' && val.startsWith('data:image/');
     }
 
     function formatWon(num) {
@@ -2009,7 +2014,7 @@
       toastTimer = setTimeout(() => {
         toast.classList.add('translate-y-24', 'opacity-0');
         toast.classList.remove('translate-y-0', 'opacity-100');
-      }, 2800);
+      }, 3000);
     }
 
     function copyTextToClipboard(text, successMsg) {
@@ -2171,6 +2176,8 @@
             colorIdx: 0,
             status: '',
             avatar: '',
+            avatarDocId: '',
+            hasAvatar: false,
             avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 },
             profilePinHash: ''
           },
@@ -2183,6 +2190,8 @@
             colorIdx: 1,
             status: '',
             avatar: '',
+            avatarDocId: '',
+            hasAvatar: false,
             avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 },
             profilePinHash: ''
           },
@@ -2195,6 +2204,8 @@
             colorIdx: 2,
             status: '',
             avatar: '',
+            avatarDocId: '',
+            hasAvatar: false,
             avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 },
             profilePinHash: ''
           }
@@ -2232,20 +2243,26 @@
       const goalMode = cfg.goalMode === 'monthly' ? 'monthly' : 'weekly';
 
       const members = Array.isArray(raw.members) && raw.members.length > 0
-        ? raw.members.map((m, i) => ({
-            id: m.id || `m_${i}_${Date.now()}`,
-            name: String(m.name || `러너 ${i + 1}`),
-            weeklyTarget: Math.max(0, Number(m.weeklyTarget) || 0),
-            monthlyTarget: m.monthlyTarget !== undefined && m.monthlyTarget !== null
-              ? Math.max(0, Number(m.monthlyTarget) || 0)
-              : 0,
-            paidDeposit: Boolean(m.paidDeposit),
-            colorIdx: Number.isFinite(Number(m.colorIdx)) ? Number(m.colorIdx) : (i % MEMBER_COLORS.length),
-            status: typeof m.status === 'string' ? m.status.trim().slice(0, 22) : '',
-            avatar: typeof m.avatar === 'string' ? m.avatar : '',
-            avatarCrop: normalizeCrop(m.avatarCrop),
-            profilePinHash: typeof m.profilePinHash === 'string' ? m.profilePinHash : ''
-          }))
+        ? raw.members.map((m, i) => {
+            const inlineAvatar = isInlineDataUrl(m.avatar) ? m.avatar : '';
+            const avatarDocId = typeof m.avatarDocId === 'string' ? m.avatarDocId : '';
+            return {
+              id: m.id || `m_${i}_${Date.now()}`,
+              name: String(m.name || `러너 ${i + 1}`),
+              weeklyTarget: Math.max(0, Number(m.weeklyTarget) || 0),
+              monthlyTarget: m.monthlyTarget !== undefined && m.monthlyTarget !== null
+                ? Math.max(0, Number(m.monthlyTarget) || 0)
+                : 0,
+              paidDeposit: Boolean(m.paidDeposit),
+              colorIdx: Number.isFinite(Number(m.colorIdx)) ? Number(m.colorIdx) : (i % MEMBER_COLORS.length),
+              status: typeof m.status === 'string' ? m.status.trim().slice(0, 22) : '',
+              avatar: inlineAvatar,
+              avatarDocId,
+              hasAvatar: Boolean(m.hasAvatar || avatarDocId || inlineAvatar),
+              avatarCrop: normalizeCrop(m.avatarCrop),
+              profilePinHash: typeof m.profilePinHash === 'string' ? m.profilePinHash : ''
+            };
+          })
         : def.members;
 
       const checkpoints = sortCheckpoints(
@@ -2260,19 +2277,25 @@
       );
 
       const logs = Array.isArray(raw.logs)
-        ? raw.logs.filter(l => l && l.memberId).map(l => ({
-            id: l.id || `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-            memberId: l.memberId,
-            weekId: l.weekId || (checkpoints[0]?.id || 'w1'),
-            date: l.date || getTodayDateStr(),
-            distance: Math.max(0, Number(l.distance) || 0),
-            duration: String(l.duration || ''),
-            pace: String(l.pace || ''),
-            memo: String(l.memo || ''),
-            photo: typeof l.photo === 'string' ? l.photo : '',
-            autoVerified: Boolean(l.autoVerified),
-            createdAt: Number(l.createdAt) || Date.now()
-          }))
+        ? raw.logs.filter(l => l && l.memberId).map(l => {
+            const inlinePhoto = isInlineDataUrl(l.photo) ? l.photo : '';
+            const photoDocId = typeof l.photoDocId === 'string' ? l.photoDocId : '';
+            return {
+              id: l.id || `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+              memberId: l.memberId,
+              weekId: l.weekId || (checkpoints[0]?.id || 'w1'),
+              date: l.date || getTodayDateStr(),
+              distance: Math.max(0, Number(l.distance) || 0),
+              duration: String(l.duration || ''),
+              pace: String(l.pace || ''),
+              memo: String(l.memo || ''),
+              photo: inlinePhoto,
+              photoDocId,
+              hasPhoto: Boolean(l.hasPhoto || photoDocId || inlinePhoto),
+              autoVerified: Boolean(l.autoVerified),
+              createdAt: Number(l.createdAt) || Date.now()
+            };
+          })
         : [];
 
       const monthlyCheckpoints = reindexMonthlyCheckpoints(
@@ -2327,6 +2350,12 @@
     let clientSessionId = getClientSessionId();
     let appState = createDefaultState();
     let appMemories = [];
+
+    // 개별 분리 저장되는 사진/아바타 캐시 (Firestore 1MB 문서 제한 완전 우회)
+    const mediaCache = {};
+    const mediaInFlight = new Set();
+    const mediaFailed = new Set();
+    const migratingGroups = new Set();
 
     let calYear = 2027;
     let calMonth = 0; // 0 = 1월
@@ -2387,6 +2416,7 @@
     // 멤버 추가/수정 & 프로필 크롭 편집기 상태 변수
     let memberModalSelectedColorIdx = 0;
     let memberModalAvatarDraft = '';
+    let memberModalAvatarChanged = false;
     let memberModalCropDraft = { x: 50, y: 50, zoom: 1, opacity: 0.38 };
     let statusTargetMemberId = null;
     let quickAvatarTargetMemberId = null;
@@ -2477,6 +2507,10 @@
       return groupId === DEFAULT_GROUP_ID ? LOCAL_STATE_STORAGE_KEY : `${LOCAL_STATE_STORAGE_KEY}_${groupId}`;
     }
 
+    function getLocalMediaKey(groupId) {
+      return groupId === DEFAULT_GROUP_ID ? LOCAL_MEDIA_STORAGE_KEY : `${LOCAL_MEDIA_STORAGE_KEY}_${groupId}`;
+    }
+
     function getLocalMemoriesKey(groupId) {
       return groupId === DEFAULT_GROUP_ID ? LOCAL_MEMORIES_STORAGE_KEY : `${LOCAL_MEMORIES_STORAGE_KEY}_${groupId}`;
     }
@@ -2508,6 +2542,228 @@
     function formatGroupPathLabel(groupId) {
       if (!groupId || groupId === DEFAULT_GROUP_ID) return '/';
       return shouldUseCleanPathUrl() ? `/${groupId}` : `?group=${groupId}`;
+    }
+
+    // ==========================================
+    // 4.2 개별 미디어(인증 사진 · 프로필 사진) 분리 저장소 엔진
+    // (기존 running_trio_app 컬렉션에 개별 문서로 저장해 규칙 호환성 100% & 1MB 제한 완전 해결)
+    // ==========================================
+    function buildMediaDocId(groupId, kind, ownerId, withVersion = false) {
+      const safeG = sanitizeGroupId(groupId) || DEFAULT_GROUP_ID;
+      const safeK = kind === 'avatar' ? 'avatar' : 'log';
+      const safeO = String(ownerId || Date.now()).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
+      const ver = withVersion ? `_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 4)}` : '';
+      return `media_${safeG}_${safeK}_${safeO}${ver}`;
+    }
+
+    function getMemberAvatarSrc(member) {
+      if (!member) return '';
+      if (member.avatarDocId && mediaCache[member.avatarDocId]) return mediaCache[member.avatarDocId];
+      if (isInlineDataUrl(member.avatar)) return member.avatar;
+      return '';
+    }
+
+    function getLogPhotoSrc(log) {
+      if (!log) return '';
+      if (log.photoDocId && mediaCache[log.photoDocId]) return mediaCache[log.photoDocId];
+      if (isInlineDataUrl(log.photo)) return log.photo;
+      return '';
+    }
+
+    function loadLocalMedia(groupId = currentGroupId) {
+      try {
+        const raw = localStorage.getItem(getLocalMediaKey(groupId));
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          Object.entries(parsed).forEach(([k, v]) => {
+            if (isInlineDataUrl(v) && !mediaCache[k]) {
+              mediaCache[k] = v;
+            }
+          });
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalMediaEntry(groupId, docId, dataUrl) {
+      if (!docId || !isInlineDataUrl(dataUrl)) return;
+      try {
+        const key = getLocalMediaKey(groupId);
+        const raw = localStorage.getItem(key);
+        const map = raw ? JSON.parse(raw) : {};
+        map[docId] = dataUrl;
+        localStorage.setItem(key, JSON.stringify(map));
+      } catch (e) {
+        console.warn('로컬 미디어 저장 공간 부족(클라우드 연결 시에는 계속 정상 저장돼요):', e);
+      }
+    }
+
+    function deleteLocalMediaEntry(groupId, docId) {
+      if (!docId) return;
+      try {
+        const key = getLocalMediaKey(groupId);
+        const raw = localStorage.getItem(key);
+        if (!raw) return;
+        const map = JSON.parse(raw);
+        if (map && docId in map) {
+          delete map[docId];
+          localStorage.setItem(key, JSON.stringify(map));
+        }
+      } catch (e) {}
+    }
+
+    async function uploadMediaDoc(groupId, docId, kind, ownerId, dataUrl) {
+      if (!docId || !isInlineDataUrl(dataUrl)) return docId;
+      let safeDataUrl = dataUrl;
+      const targetMaxChars = kind === 'avatar' ? 140000 : 165000;
+      const targetMaxDim = kind === 'avatar' ? 580 : 880;
+      if (safeDataUrl.length > targetMaxChars) {
+        safeDataUrl = await recompressDataUrl(safeDataUrl, targetMaxDim, 0.72, targetMaxChars);
+      }
+      if (safeDataUrl.length > 900000) {
+        throw new Error('사진 용량이 너무 큽니다. 조금 더 작은 사진을 선택해 주세요.');
+      }
+
+      mediaCache[docId] = safeDataUrl;
+      mediaFailed.delete(docId);
+
+      if (isCloudConnected && fbDb) {
+        await setDoc(doc(fbDb, FIRESTORE_COLLECTION, docId), {
+          type: 'media',
+          groupId,
+          kind,
+          ownerId: String(ownerId || ''),
+          dataUrl: safeDataUrl,
+          updatedAt: Date.now()
+        });
+      } else {
+        saveLocalMediaEntry(groupId, docId, safeDataUrl);
+      }
+      return docId;
+    }
+
+    async function deleteMediaDoc(groupId, docId) {
+      if (!docId) return;
+      delete mediaCache[docId];
+      mediaFailed.delete(docId);
+      deleteLocalMediaEntry(groupId, docId);
+      if (isCloudConnected && fbDb) {
+        try {
+          await deleteDoc(doc(fbDb, FIRESTORE_COLLECTION, docId));
+        } catch (err) {
+          console.warn(`미디어 문서(${docId}) 삭제 생략:`, err);
+        }
+      }
+    }
+
+    async function hydrateGroupMedia(groupId = currentGroupId) {
+      if (!isCloudConnected || !fbDb || groupId !== currentGroupId || groupNotFound) return;
+
+      const needed = [];
+      const seen = new Set();
+      const pushIfNeeded = (docId) => {
+        if (!docId || seen.has(docId)) return;
+        if (mediaCache[docId] || mediaInFlight.has(docId) || mediaFailed.has(docId)) return;
+        seen.add(docId);
+        needed.push(docId);
+      };
+
+      (appState.members || []).forEach(m => pushIfNeeded(m.avatarDocId));
+      (appState.logs || []).forEach(l => pushIfNeeded(l.photoDocId));
+      if (needed.length === 0) return;
+
+      needed.forEach(id => mediaInFlight.add(id));
+      let updatedCount = 0;
+
+      try {
+        const CONCURRENCY = 4;
+        for (let i = 0; i < needed.length; i += CONCURRENCY) {
+          const chunk = needed.slice(i, i + CONCURRENCY);
+          await Promise.all(chunk.map(async (docId) => {
+            try {
+              const snap = await getDoc(doc(fbDb, FIRESTORE_COLLECTION, docId));
+              if (snap.exists()) {
+                const data = snap.data() || {};
+                if (isInlineDataUrl(data.dataUrl)) {
+                  mediaCache[docId] = data.dataUrl;
+                  updatedCount++;
+                } else {
+                  mediaFailed.add(docId);
+                }
+              } else {
+                mediaFailed.add(docId);
+              }
+            } catch (err) {
+              console.warn(`미디어(${docId}) 불러오기 오류:`, err);
+            } finally {
+              mediaInFlight.delete(docId);
+            }
+          }));
+
+          if (groupId === currentGroupId && updatedCount > 0) {
+            renderMembersGrid();
+            renderLogsFeed();
+          }
+        }
+
+        if (groupId === currentGroupId && updatedCount > 0) {
+          const editMemberId = document.getElementById('member-id-input')?.value;
+          const memModal = document.getElementById('member-modal');
+          if (editMemberId && memModal && !memModal.classList.contains('hidden') && !memberModalAvatarChanged) {
+            const m = appState.members.find(x => x.id === editMemberId);
+            const src = getMemberAvatarSrc(m);
+            if (src && !memberModalAvatarDraft) {
+              memberModalAvatarDraft = src;
+              updateMemberModalAvatarPreview();
+            }
+          }
+        }
+      } catch (err) {
+        needed.forEach(id => mediaInFlight.delete(id));
+      }
+    }
+
+    async function migrateInlineMediaIfNeeded(groupId = currentGroupId) {
+      if (!isCloudConnected || !fbDb || groupId !== currentGroupId || groupNotFound) return;
+      if (migratingGroups.has(groupId)) return;
+
+      const inlineMembers = (appState.members || []).filter(m => isInlineDataUrl(m.avatar));
+      const inlineLogs = (appState.logs || []).filter(l => isInlineDataUrl(l.photo));
+      if (inlineMembers.length === 0 && inlineLogs.length === 0) return;
+
+      migratingGroups.add(groupId);
+      let migratedCount = 0;
+
+      try {
+        for (const m of inlineMembers) {
+          if (groupId !== currentGroupId) return;
+          const docId = m.avatarDocId || buildMediaDocId(groupId, 'avatar', m.id, true);
+          await uploadMediaDoc(groupId, docId, 'avatar', m.id, m.avatar);
+          m.avatarDocId = docId;
+          m.hasAvatar = true;
+          m.avatar = '';
+          migratedCount++;
+        }
+
+        for (const l of inlineLogs) {
+          if (groupId !== currentGroupId) return;
+          const docId = l.photoDocId || buildMediaDocId(groupId, 'log', l.id, false);
+          await uploadMediaDoc(groupId, docId, 'log', l.id, l.photo);
+          l.photoDocId = docId;
+          l.hasPhoto = true;
+          l.photo = '';
+          migratedCount++;
+        }
+
+        if (groupId === currentGroupId && migratedCount > 0) {
+          await persistState();
+          showToast(`기존 사진 ${migratedCount}장을 개별 저장소로 분리했어요! 이제 용량 제한 없이 등록돼요 🎉`, '☁️');
+        }
+      } catch (err) {
+        console.error('기존 사진 자동 분리 이전 오류:', err);
+      } finally {
+        migratingGroups.delete(groupId);
+      }
     }
 
     // ==========================================
@@ -2649,6 +2905,7 @@
 
       const color = getMemberColor(m.colorIdx);
       const crop = normalizeCrop(m.avatarCrop);
+      const avatarSrc = getMemberAvatarSrc(m);
       const avatarWrap = document.getElementById('pin-modal-avatar');
       const titleEl = document.getElementById('pin-modal-title');
       const subEl = document.getElementById('pin-modal-subtitle');
@@ -2658,8 +2915,8 @@
 
       if (avatarWrap) {
         avatarWrap.className = `w-11 h-11 rounded-full ${color.softBg} ${color.text} border-2 border-white ring-1 ${color.ring} shadow-sm flex items-center justify-center text-sm font-extrabold overflow-hidden shrink-0`;
-        avatarWrap.innerHTML = m.avatar
-          ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" style="${buildAvatarImageStyle(crop)}" />`
+        avatarWrap.innerHTML = avatarSrc
+          ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" style="${buildAvatarImageStyle(crop)}" />`
           : `<span>${escapeHtml(m.name.slice(0, 1))}</span>`;
       }
 
@@ -3076,10 +3333,39 @@
       });
     }
 
+    async function recompressDataUrl(dataUrl, maxDim = 880, startQuality = 0.72, maxChars = 165000) {
+      if (!dataUrl || dataUrl.length <= maxChars) return dataUrl;
+      const img = await loadImageElement(dataUrl);
+      let width = img.naturalWidth || img.width;
+      let height = img.naturalHeight || img.height;
+      const ratio = Math.min(1, maxDim / Math.max(width, height));
+      width = Math.max(1, Math.round(width * ratio));
+      height = Math.max(1, Math.round(height * ratio));
+
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      let quality = startQuality;
+      let resultUrl = dataUrl;
+
+      for (let attempt = 0; attempt < 8; attempt++) {
+        canvas.width = width;
+        canvas.height = height;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        resultUrl = canvas.toDataURL('image/jpeg', quality);
+        if (resultUrl.length <= maxChars) break;
+        quality = Math.max(0.36, quality - 0.08);
+        width = Math.max(320, Math.round(width * 0.85));
+        height = Math.max(320, Math.round(height * 0.85));
+      }
+      return resultUrl;
+    }
+
     async function compressImageFile(file, opts = {}) {
       const maxDim = opts.maxDim || 900;
       let quality = opts.quality || 0.72;
-      const maxChars = opts.maxChars || 200000;
+      const maxChars = opts.maxChars || 180000;
       const rawUrl = await readFileAsDataUrl(file);
       const img = await loadImageElement(rawUrl);
 
@@ -3093,7 +3379,7 @@
       const ctx = canvas.getContext('2d');
       let resultUrl = '';
 
-      for (let attempt = 0; attempt < 5; attempt++) {
+      for (let attempt = 0; attempt < 8; attempt++) {
         canvas.width = width;
         canvas.height = height;
         ctx.fillStyle = '#FFFFFF';
@@ -3101,7 +3387,7 @@
         ctx.drawImage(img, 0, 0, width, height);
         resultUrl = canvas.toDataURL('image/jpeg', quality);
         if (resultUrl.length <= maxChars) break;
-        quality = Math.max(0.42, quality - 0.1);
+        quality = Math.max(0.36, quality - 0.08);
         width = Math.max(320, Math.round(width * 0.85));
         height = Math.max(320, Math.round(height * 0.85));
       }
@@ -3189,9 +3475,26 @@
       return false;
     }
 
+    function buildLeanStateSnapshot(stateObj) {
+      return {
+        ...stateObj,
+        members: (stateObj.members || []).map(m => ({
+          ...m,
+          avatar: m.avatarDocId ? '' : (isInlineDataUrl(m.avatar) ? m.avatar : ''),
+          hasAvatar: Boolean(m.hasAvatar || m.avatarDocId || isInlineDataUrl(m.avatar))
+        })),
+        logs: (stateObj.logs || []).map(l => ({
+          ...l,
+          photo: l.photoDocId ? '' : (isInlineDataUrl(l.photo) ? l.photo : ''),
+          hasPhoto: Boolean(l.hasPhoto || l.photoDocId || isInlineDataUrl(l.photo))
+        }))
+      };
+    }
+
     function saveLocalState(groupId = currentGroupId) {
       try {
-        localStorage.setItem(getLocalStateKey(groupId), JSON.stringify(appState));
+        const lean = buildLeanStateSnapshot(appState);
+        localStorage.setItem(getLocalStateKey(groupId), JSON.stringify(lean));
       } catch (e) {
         console.warn('로컬 상태 저장 실패:', e);
       }
@@ -3207,17 +3510,46 @@
 
       if (isCloudConnected && fbDb) {
         try {
+          // 혹시 남아있는 인라인 base64 이미지가 있다면 메인 문서에 쓰기 전에 개별 문서로 자동 분리
+          for (const m of appState.members) {
+            if (isInlineDataUrl(m.avatar)) {
+              const docId = m.avatarDocId || buildMediaDocId(currentGroupId, 'avatar', m.id, true);
+              await uploadMediaDoc(currentGroupId, docId, 'avatar', m.id, m.avatar);
+              m.avatarDocId = docId;
+              m.hasAvatar = true;
+              m.avatar = '';
+            }
+          }
+          for (const l of appState.logs) {
+            if (isInlineDataUrl(l.photo)) {
+              const docId = l.photoDocId || buildMediaDocId(currentGroupId, 'log', l.id, false);
+              await uploadMediaDoc(currentGroupId, docId, 'log', l.id, l.photo);
+              l.photoDocId = docId;
+              l.hasPhoto = true;
+              l.photo = '';
+            }
+          }
+
+          const leanState = buildLeanStateSnapshot(appState);
+          saveLocalState(currentGroupId);
+
           const ref = doc(fbDb, FIRESTORE_COLLECTION, getGroupDocId(currentGroupId));
           await setDoc(ref, {
-            ...appState,
+            ...leanState,
             groupId: currentGroupId,
             updatedAt: Date.now(),
             updatedBy: clientSessionId
           });
-          await pushGroupSummaryToCloud(currentGroupId, appState);
+          await pushGroupSummaryToCloud(currentGroupId, leanState);
         } catch (err) {
           console.error('Firestore 저장 오류:', err);
-          showToast('클라우드 저장 오류! 사진 용량이 너무 크거나 Firestore 규칙을 확인해 주세요.', '⚠️');
+          const msg = String(err?.message || '').toLowerCase();
+          if (msg.includes('exceed') || msg.includes('maximum') || err?.code === 'invalid-argument') {
+            showToast('문서 용량 한도(1MB)를 초과했어요! 새로고침 후 다시 시도해 주세요.', '⚠️');
+          } else {
+            showToast('클라우드 저장 오류! 네트워크 또는 Firestore 규칙을 확인해 주세요.', '⚠️');
+          }
+          throw err;
         }
       }
     }
@@ -3247,6 +3579,13 @@
 
     async function saveMemoryDoc(memoryItem) {
       const clean = normalizeMemoryItem(memoryItem);
+      if (isInlineDataUrl(clean.photo) && clean.photo.length > 750000) {
+        clean.photo = await recompressDataUrl(clean.photo, 1280, 0.72, 480000);
+      }
+      if (clean.photo.length > 920000) {
+        throw new Error('추억 사진 용량이 너무 큽니다. 다른 사진을 선택해 주세요.');
+      }
+
       const idx = appMemories.findIndex(m => m.id === clean.id);
       if (idx >= 0) appMemories[idx] = clean;
       else appMemories.unshift(clean);
@@ -3259,7 +3598,13 @@
           await setDoc(doc(fbDb, getGroupMemoriesCollectionName(currentGroupId), clean.id), clean);
         } catch (err) {
           console.error('추억 사진 클라우드 저장 오류:', err);
-          showToast('클라우드 저장에 실패했어요. 사진 용량이나 규칙을 확인해 주세요.', '⚠️');
+          const msg = String(err?.message || '').toLowerCase();
+          showToast(
+            msg.includes('exceed') || err?.code === 'invalid-argument'
+              ? '해당 사진 용량이 너무 커서 저장하지 못했어요.'
+              : '클라우드 저장에 실패했어요. 네트워크나 권한을 확인해 주세요.',
+            '⚠️'
+          );
           throw err;
         }
       }
@@ -3403,11 +3748,16 @@
               pushGroupSummaryToCloud(targetGroupId, appState);
             }
             renderAll();
+
+            // 1) 개별 저장된 사진/프로필 불러오기
+            hydrateGroupMedia(targetGroupId);
+            // 2) 기존 인라인 사진이 남아 있으면 자동으로 개별 문서로 안전하게 분리 이전
+            migrateInlineMediaIfNeeded(targetGroupId);
           } else if (targetGroupId === DEFAULT_GROUP_ID) {
             groupNotFound = false;
             try {
               await setDoc(stateDocRef, {
-                ...appState,
+                ...buildLeanStateSnapshot(appState),
                 groupId: DEFAULT_GROUP_ID,
                 updatedAt: Date.now(),
                 updatedBy: clientSessionId
@@ -3692,7 +4042,6 @@
         document.title = `${cfg.title || '러닝 인증 챌린지'}`;
       }
 
-      // 상단 기간 스위치 버튼 동기화
       const mainWeeklyBtn = document.getElementById('goal-mode-weekly-btn');
       const mainMonthlyBtn = document.getElementById('goal-mode-monthly-btn');
       if (mainWeeklyBtn && mainMonthlyBtn) {
@@ -4188,7 +4537,6 @@
     function renderWeekTabs() {
       const container = document.getElementById('week-tabs-container');
       if (!container) return;
-      const isMonthly = getActiveGoalMode(appState) === 'monthly';
       const activeCps = getActiveCheckpoints(appState);
 
       if (selectedWeekId !== 'all' && !activeCps.some(c => c.id === selectedWeekId)) {
@@ -4221,7 +4569,7 @@
       renderLogsFeed();
     }
 
-    // 주차/월별 1·2·3위 순위 계산 (해당 기간 거리 > 0km 대상, 동률 시 표준 경쟁 순위 1·1·3 부여)
+    // 주차/월별 1·2·3위 순위 계산
     function computePeriodRankings(members, activeCps, logs, goalMode) {
       const rankByPeriodAndMember = {};
       activeCps.forEach(cp => {
@@ -4498,7 +4846,8 @@
         const color = getMemberColor(m.colorIdx);
         const target = getMemberTarget(m, appState);
         const crop = normalizeCrop(m.avatarCrop);
-        const hasAvatar = Boolean(m.avatar);
+        const avatarSrc = getMemberAvatarSrc(m);
+        const hasAvatar = Boolean(avatarSrc || m.hasAvatar || m.avatarDocId);
         const hasPin = isMemberLocked(m);
         const isUnlocked = isMemberProfileUnlocked(m);
         const isProtectedView = hasPin && !isUnlocked;
@@ -4595,9 +4944,9 @@
               ? 'border-amber-300 ring-2 ring-amber-200/80 shadow-[0_14px_34px_-12px_rgba(245,158,11,0.38)]'
               : 'border-slate-200/80 shadow-card'
           } flex flex-col justify-between gap-4">
-            ${hasAvatar ? `
+            ${avatarSrc ? `
               <div class="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
-                <img src="${escapeHtml(m.avatar)}" alt="" aria-hidden="true"
+                <img src="${escapeHtml(avatarSrc)}" alt="" aria-hidden="true"
                   class="absolute inset-0 w-full h-full object-cover select-none"
                   style="${buildAvatarImageStyle(crop)}" />
                 <div class="absolute inset-0" style="${buildCardVeilStyle(crop.opacity)}"></div>
@@ -4621,8 +4970,8 @@
                         ? 'shadow-[0_0_18px_rgba(250,204,21,0.75),0_0_8px_rgba(255,255,255,0.9)]'
                         : `ring-2 ${color.ring} shadow-md`
                     } flex items-center justify-center ${color.softBg} ${color.text} text-xl font-extrabold hover:scale-105 transition">
-                    ${hasAvatar
-                      ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)} 프로필" class="w-full h-full object-cover pointer-events-none" style="${buildAvatarImageStyle(crop)}" />`
+                    ${avatarSrc
+                      ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.name)} 프로필" class="w-full h-full object-cover pointer-events-none" style="${buildAvatarImageStyle(crop)}" />`
                       : `<span>${escapeHtml(m.name.slice(0, 1))}</span>`}
                     ${isLeader ? `<span class="leader-light-sweep absolute inset-0 pointer-events-none"></span>` : ''}
                     <span class="absolute bottom-0 inset-x-0 bg-slate-900/55 text-white text-[9px] font-bold py-0.5 leading-none">${isProtectedView ? '🔒' : hasAvatar ? '조정' : '📷'}</span>
@@ -5041,6 +5390,9 @@
         const periodTag = cp?.label || (isMonthly && getLogMonthKey(log) ? formatMonthLabel(log.date, false) : '');
         const color = getMemberColor(member?.colorIdx || 0);
         const crop = normalizeCrop(member?.avatarCrop);
+        const avatarSrc = getMemberAvatarSrc(member);
+        const photoSrc = getLogPhotoSrc(log);
+        const isPhotoPending = Boolean((log.hasPhoto || log.photoDocId) && !photoSrc);
         const isConfirmingDel = pendingDeleteLogId === log.id;
 
         const durSec = parseDurationToSeconds(log.duration);
@@ -5049,8 +5401,8 @@
         return `
           <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70 hover:bg-white transition">
             <div class="w-10 h-10 rounded-full overflow-hidden shrink-0 border-2 border-white ring-1 ${color.ring} ${color.softBg} ${color.text} flex items-center justify-center font-extrabold text-sm shadow-sm">
-              ${member?.avatar
-                ? `<img src="${escapeHtml(member.avatar)}" alt="${escapeHtml(member.name)}" class="w-full h-full object-cover" style="${buildAvatarImageStyle(crop)}" />`
+              ${avatarSrc
+                ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(member.name)}" class="w-full h-full object-cover" style="${buildAvatarImageStyle(crop)}" />`
                 : `<span>${escapeHtml((member?.name || '러').slice(0, 1))}</span>`}
             </div>
 
@@ -5085,9 +5437,14 @@
               `}
             </div>
 
-            ${log.photo ? `
+            ${photoSrc ? `
               <button type="button" onclick="openPhotoLightbox('${log.id}')" class="btn-tap w-16 h-16 rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 shrink-0 shadow-sm relative group" title="인증 사진 크게 보기">
-                <img src="${escapeHtml(log.photo)}" alt="러닝 인증 사진" class="w-full h-full object-cover group-hover:scale-105 transition" />
+                <img src="${escapeHtml(photoSrc)}" alt="러닝 인증 사진" class="w-full h-full object-cover group-hover:scale-105 transition" />
+              </button>
+            ` : isPhotoPending ? `
+              <button type="button" onclick="openPhotoLightbox('${log.id}')" class="w-16 h-16 rounded-2xl border border-slate-200 bg-slate-100 shrink-0 flex flex-col items-center justify-center text-[10px] font-bold text-slate-400 animate-pulse" title="사진 불러오는 중">
+                <span>🖼️</span>
+                <span class="mt-0.5">로딩</span>
               </button>
             ` : ''}
           </div>
@@ -5103,16 +5460,31 @@
       pendingDeleteLogId = null;
       renderLogsFeed();
     }
-    function confirmDeleteLog(logId) {
+    async function confirmDeleteLog(logId) {
+      const target = appState.logs.find(l => l.id === logId);
+      const photoDocId = target?.photoDocId || '';
       pendingDeleteLogId = null;
       appState.logs = appState.logs.filter(l => l.id !== logId);
-      persistState();
-      showToast('러닝 인증 기록을 삭제했어요.', '🗑️');
+      try {
+        await persistState();
+        if (photoDocId) await deleteMediaDoc(currentGroupId, photoDocId);
+        showToast('러닝 인증 기록을 삭제했어요.', '🗑️');
+      } catch (err) {}
     }
 
     function openPhotoLightbox(logId) {
       const log = appState.logs.find(l => l.id === logId);
-      if (!log || !log.photo) return;
+      if (!log) return;
+      const photoSrc = getLogPhotoSrc(log);
+      if (!photoSrc) {
+        if (log.hasPhoto || log.photoDocId) {
+          showToast('사진을 불러오는 중이에요. 잠시 후 다시 눌러 주세요!', '⏳');
+          if (log.photoDocId) mediaFailed.delete(log.photoDocId);
+          hydrateGroupMedia(currentGroupId);
+        }
+        return;
+      }
+
       const member = appState.members.find(m => m.id === log.memberId);
       const isMonthly = getActiveGoalMode(appState) === 'monthly';
       const activeCps = getActiveCheckpoints(appState);
@@ -5122,7 +5494,7 @@
       const durSec = parseDurationToSeconds(log.duration);
       const paceStr = log.pace || (durSec > 0 && log.distance > 0 ? formatPaceFromSecPerKm(durSec / log.distance) : '');
 
-      document.getElementById('lightbox-img').src = log.photo;
+      document.getElementById('lightbox-img').src = photoSrc;
       document.getElementById('lightbox-title').textContent = `${member?.name || '러너'}${cp?.label ? ` · ${cp.label}` : ''}`;
       document.getElementById('lightbox-meta').textContent = `${formatDateShort(log.date)} · ${Number(log.distance).toFixed(2).replace(/\.?0+$/, '')}km${log.duration ? ` · ${log.duration}` : ''}${paceStr ? ` · ${paceStr}` : ''}`;
       document.getElementById('lightbox-memo').textContent = log.memo || '';
@@ -5232,6 +5604,12 @@
       document.getElementById('log-memo').value = '';
       clearLogPhoto();
 
+      const submitBtn = document.getElementById('log-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '인증 등록하기 ✅';
+      }
+
       const modal = document.getElementById('log-modal');
       modal?.classList.remove('hidden');
       modal?.classList.add('flex');
@@ -5296,7 +5674,7 @@
       resetOcrUi();
 
       try {
-        const compressed = await compressImageFile(file, { maxDim: 920, quality: 0.72, maxChars: 185000 });
+        const compressed = await compressImageFile(file, { maxDim: 880, quality: 0.72, maxChars: 160000 });
         logPhotoDataUrl = compressed.dataUrl;
         document.getElementById('log-photo-preview').src = logPhotoDataUrl;
         document.getElementById('log-photo-dropzone')?.classList.add('hidden');
@@ -5835,9 +6213,10 @@
       }
     }
 
-    function submitRunLog(e) {
+    async function submitRunLog(e) {
       e.preventDefault();
       clearAutoSubmitTimer();
+      const submitBtn = document.getElementById('log-submit-btn');
       const memberId = document.getElementById('log-member-select').value;
       const selectedPeriodId = document.getElementById('log-week-select').value;
       const distance = Math.max(0, parseFloat(document.getElementById('log-distance').value) || 0);
@@ -5848,6 +6227,11 @@
       if (!memberId || distance <= 0 || !duration) {
         showToast('거리(km)와 러닝 시간을 모두 입력해 주세요.', 'ℹ️');
         return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = logPhotoDataUrl ? '사진 저장 중...' : '등록 중...';
       }
 
       let mappedWeekId = selectedPeriodId;
@@ -5865,23 +6249,51 @@
         Math.abs(distance - (currentOcrState.distance || 0)) < 0.05
       );
 
-      appState.logs.unshift({
-        id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        memberId,
-        weekId: mappedWeekId,
-        date,
-        distance: Math.round(distance * 100) / 100,
-        duration,
-        pace,
-        memo,
-        photo: logPhotoDataUrl || '',
-        autoVerified: isAutoVerified,
-        createdAt: Date.now()
-      });
+      const newLogId = `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      let photoDocId = '';
+      let hasPhoto = false;
 
-      closeLogModal();
-      persistState();
-      showToast(`${distance}km 러닝 인증이 등록되었어요!`, isAutoVerified ? '✅' : '🔥');
+      try {
+        // 인증 사진을 그룹 문서와 분리된 개별 문서로 먼저 업로드 (용량 한도 완전 해결)
+        if (logPhotoDataUrl) {
+          photoDocId = buildMediaDocId(currentGroupId, 'log', newLogId, false);
+          await uploadMediaDoc(currentGroupId, photoDocId, 'log', newLogId, logPhotoDataUrl);
+          hasPhoto = true;
+        }
+
+        const newLog = {
+          id: newLogId,
+          memberId,
+          weekId: mappedWeekId,
+          date,
+          distance: Math.round(distance * 100) / 100,
+          duration,
+          pace,
+          memo,
+          photo: '',
+          photoDocId,
+          hasPhoto,
+          autoVerified: isAutoVerified,
+          createdAt: Date.now()
+        };
+
+        appState.logs.unshift(newLog);
+        await persistState();
+
+        closeLogModal();
+        showToast(`${distance}km 러닝 인증이 등록되었어요!`, isAutoVerified ? '✅' : '🔥');
+      } catch (err) {
+        console.error('러닝 인증 저장 오류:', err);
+        appState.logs = appState.logs.filter(l => l.id !== newLogId);
+        if (photoDocId) {
+          await deleteMediaDoc(currentGroupId, photoDocId);
+        }
+        showToast(err?.message || '인증 등록 중 오류가 발생했어요. 잠시 후 다시 시도해 주세요.', '⚠️');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '인증 등록하기 ✅';
+        }
+      }
     }
 
     // ==========================================
@@ -5933,6 +6345,7 @@
       }
 
       pendingDeleteMemberId = null;
+      memberModalAvatarChanged = false;
       const isMonthly = getActiveGoalMode(appState) === 'monthly';
       const modal = document.getElementById('member-modal');
       const titleEl = document.getElementById('member-modal-title');
@@ -5949,6 +6362,12 @@
       const delZone = document.getElementById('member-delete-zone');
       const delConfirm = document.getElementById('member-delete-confirm');
       const delBtn = document.getElementById('member-delete-btn');
+      const submitBtn = document.getElementById('member-submit-btn');
+
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '저장하기';
+      }
 
       if (weeklyWrap && monthlyWrap) {
         weeklyWrap.className = !isMonthly
@@ -5975,9 +6394,12 @@
         if (monthlyInput) monthlyInput.value = m.monthlyTarget || 0;
         paidInput.checked = Boolean(m.paidDeposit);
         memberModalSelectedColorIdx = m.colorIdx || 0;
-        memberModalAvatarDraft = m.avatar || '';
+        memberModalAvatarDraft = getMemberAvatarSrc(m);
         memberModalCropDraft = normalizeCrop(m.avatarCrop);
         delZone?.classList.remove('hidden');
+        if (m.avatarDocId && !memberModalAvatarDraft) {
+          hydrateGroupMedia(currentGroupId);
+        }
       } else {
         titleEl.innerHTML = '<span>👤</span> 참가자 추가';
         idInput.value = '';
@@ -6009,8 +6431,9 @@
       const file = event.target.files?.[0];
       if (!file) return;
       try {
-        const compressed = await compressImageFile(file, { maxDim: 600, quality: 0.8, maxChars: 160000 });
+        const compressed = await compressImageFile(file, { maxDim: 580, quality: 0.78, maxChars: 135000 });
         memberModalAvatarDraft = compressed.dataUrl;
+        memberModalAvatarChanged = true;
         memberModalCropDraft = { x: 50, y: 50, zoom: 1, opacity: 0.38 };
         updateMemberModalAvatarPreview();
         openCropModalFromMemberForm();
@@ -6023,12 +6446,14 @@
 
     function clearMemberModalAvatar() {
       memberModalAvatarDraft = '';
+      memberModalAvatarChanged = true;
       memberModalCropDraft = { x: 50, y: 50, zoom: 1, opacity: 0.38 };
       updateMemberModalAvatarPreview();
     }
 
-    function submitMemberForm(e) {
+    async function submitMemberForm(e) {
       e.preventDefault();
+      const submitBtn = document.getElementById('member-submit-btn');
       const id = document.getElementById('member-id-input').value;
       const name = document.getElementById('member-name-input').value.trim();
       const status = (document.getElementById('member-status-input')?.value || '').trim().slice(0, 22);
@@ -6037,54 +6462,100 @@
       const paidDeposit = document.getElementById('member-paid-input').checked;
       if (!name) return;
 
-      if (id) {
-        if (!canEditMemberProfile(id)) {
-          closeMemberModal();
-          requireMemberUnlock(id, 'edit');
-          return;
-        }
-        const m = appState.members.find(x => x.id === id);
-        if (m) {
-          m.name = name;
-          m.status = status;
-          m.weeklyTarget = weeklyTarget;
-          m.monthlyTarget = monthlyTarget;
-          m.paidDeposit = paidDeposit;
-          m.colorIdx = memberModalSelectedColorIdx;
-          m.avatar = memberModalAvatarDraft;
-          m.avatarCrop = normalizeCrop(memberModalCropDraft);
-        }
-        showToast(`${name}님 정보를 수정했어요!`, '✏️');
-      } else {
-        const rawNewPin = (document.getElementById('member-new-pin-input')?.value || '').trim();
-        if (rawNewPin && (rawNewPin.length < 4 || rawNewPin.length > 16)) {
-          showToast('프로필 비밀번호는 4~16자로 입력하거나 비워두세요.', '🔐');
-          document.getElementById('member-new-pin-input')?.focus();
-          return;
-        }
-        const newId = `m_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
-        const pinHash = rawNewPin ? hashProfilePin(rawNewPin, newId) : '';
-        const newMember = {
-          id: newId,
-          name,
-          status,
-          weeklyTarget,
-          monthlyTarget,
-          paidDeposit,
-          colorIdx: memberModalSelectedColorIdx,
-          avatar: memberModalAvatarDraft,
-          avatarCrop: normalizeCrop(memberModalCropDraft),
-          profilePinHash: pinHash
-        };
-        appState.members.push(newMember);
-        if (pinHash) {
-          grantMemberUnlock(newMember, true);
-        }
-        showToast(`${name}님이 크루에 합류했어요!${pinHash ? ' (비밀번호 잠금 적용)' : ''}`, '🎉');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '저장 중...';
       }
 
-      closeMemberModal();
-      persistState();
+      try {
+        if (id) {
+          if (!canEditMemberProfile(id)) {
+            closeMemberModal();
+            requireMemberUnlock(id, 'edit');
+            return;
+          }
+          const m = appState.members.find(x => x.id === id);
+          if (m) {
+            const oldAvatarDocId = m.avatarDocId || '';
+            let newAvatarDocIdToDelete = '';
+
+            if (memberModalAvatarChanged) {
+              if (memberModalAvatarDraft && isInlineDataUrl(memberModalAvatarDraft)) {
+                const freshDocId = buildMediaDocId(currentGroupId, 'avatar', m.id, true);
+                await uploadMediaDoc(currentGroupId, freshDocId, 'avatar', m.id, memberModalAvatarDraft);
+                m.avatarDocId = freshDocId;
+                m.hasAvatar = true;
+                m.avatar = '';
+                newAvatarDocIdToDelete = oldAvatarDocId;
+              } else {
+                m.avatarDocId = '';
+                m.hasAvatar = false;
+                m.avatar = '';
+                newAvatarDocIdToDelete = oldAvatarDocId;
+              }
+            }
+
+            m.name = name;
+            m.status = status;
+            m.weeklyTarget = weeklyTarget;
+            m.monthlyTarget = monthlyTarget;
+            m.paidDeposit = paidDeposit;
+            m.colorIdx = memberModalSelectedColorIdx;
+            m.avatarCrop = normalizeCrop(memberModalCropDraft);
+
+            await persistState();
+            if (newAvatarDocIdToDelete) await deleteMediaDoc(currentGroupId, newAvatarDocIdToDelete);
+          }
+          showToast(`${name}님 정보를 수정했어요!`, '✏️');
+        } else {
+          const rawNewPin = (document.getElementById('member-new-pin-input')?.value || '').trim();
+          if (rawNewPin && (rawNewPin.length < 4 || rawNewPin.length > 16)) {
+            showToast('프로필 비밀번호는 4~16자로 입력하거나 비워두세요.', '🔐');
+            document.getElementById('member-new-pin-input')?.focus();
+            if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '저장하기'; }
+            return;
+          }
+          const newId = `m_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+          const pinHash = rawNewPin ? hashProfilePin(rawNewPin, newId) : '';
+          let avatarDocId = '';
+          let hasAvatar = false;
+          if (memberModalAvatarDraft && isInlineDataUrl(memberModalAvatarDraft)) {
+            avatarDocId = buildMediaDocId(currentGroupId, 'avatar', newId, true);
+            await uploadMediaDoc(currentGroupId, avatarDocId, 'avatar', newId, memberModalAvatarDraft);
+            hasAvatar = true;
+          }
+
+          const newMember = {
+            id: newId,
+            name,
+            status,
+            weeklyTarget,
+            monthlyTarget,
+            paidDeposit,
+            colorIdx: memberModalSelectedColorIdx,
+            avatar: '',
+            avatarDocId,
+            hasAvatar,
+            avatarCrop: normalizeCrop(memberModalCropDraft),
+            profilePinHash: pinHash
+          };
+          appState.members.push(newMember);
+          if (pinHash) {
+            grantMemberUnlock(newMember, true);
+          }
+          await persistState();
+          showToast(`${name}님이 크루에 합류했어요!${pinHash ? ' (비밀번호 잠금 적용)' : ''}`, '🎉');
+        }
+
+        closeMemberModal();
+      } catch (err) {
+        console.error('참가자 저장 오류:', err);
+        showToast(err?.message || '참가자 저장 중 오류가 발생했어요.', '⚠️');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '저장하기';
+        }
+      }
     }
 
     function requestDeleteMemberFromModal() {
@@ -6099,7 +6570,7 @@
       document.getElementById('member-delete-btn')?.classList.remove('hidden');
     }
 
-    function confirmDeleteMember() {
+    async function confirmDeleteMember() {
       const targetId = pendingDeleteMemberId;
       if (!targetId) return;
       if (!canEditMemberProfile(targetId)) {
@@ -6109,13 +6580,21 @@
         return;
       }
       const m = appState.members.find(x => x.id === targetId);
+      const mediaIdsToDelete = [];
+      if (m?.avatarDocId) mediaIdsToDelete.push(m.avatarDocId);
+      appState.logs.filter(l => l.memberId === targetId && l.photoDocId).forEach(l => mediaIdsToDelete.push(l.photoDocId));
+
       appState.members = appState.members.filter(x => x.id !== targetId);
       appState.logs = appState.logs.filter(l => l.memberId !== targetId);
       revokeMemberUnlock(targetId);
       pendingDeleteMemberId = null;
       closeMemberModal();
-      persistState();
-      showToast(`${m?.name || '참가자'}님을 삭제했어요.`, '🗑️');
+
+      try {
+        await persistState();
+        await Promise.all(mediaIdsToDelete.map(id => deleteMediaDoc(currentGroupId, id)));
+        showToast(`${m?.name || '참가자'}님을 삭제했어요.`, '🗑️');
+      } catch (err) {}
     }
 
     function toggleMemberPaid(memberId, skipPinCheck = false) {
@@ -6138,6 +6617,7 @@
 
       const color = getMemberColor(m.colorIdx);
       const crop = normalizeCrop(m.avatarCrop);
+      const avatarSrc = getMemberAvatarSrc(m);
       const avatarWrap = document.getElementById('status-modal-avatar');
       const titleEl = document.getElementById('status-modal-title');
       const idEl = document.getElementById('status-member-id');
@@ -6146,8 +6626,8 @@
 
       if (avatarWrap) {
         avatarWrap.className = `w-10 h-10 rounded-full ${color.softBg} ${color.text} border-2 border-white ring-1 ${color.ring} shadow-sm flex items-center justify-center text-sm font-extrabold overflow-hidden shrink-0`;
-        avatarWrap.innerHTML = m.avatar
-          ? `<img src="${escapeHtml(m.avatar)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" style="${buildAvatarImageStyle(crop)}" />`
+        avatarWrap.innerHTML = avatarSrc
+          ? `<img src="${escapeHtml(avatarSrc)}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" style="${buildAvatarImageStyle(crop)}" />`
           : `<span>${escapeHtml(m.name.slice(0, 1))}</span>`;
       }
       if (titleEl) titleEl.textContent = `${m.name}님 상태창`;
@@ -6248,7 +6728,7 @@
     function onAvatarButtonClick(memberId) {
       const m = appState.members.find(x => x.id === memberId);
       if (!m) return;
-      if (m.avatar) openCropModalForMember(memberId);
+      if (getMemberAvatarSrc(m) || m.hasAvatar || m.avatarDocId) openCropModalForMember(memberId);
       else triggerQuickAvatarUpload(memberId);
     }
 
@@ -6268,7 +6748,7 @@
         return;
       }
       try {
-        const compressed = await compressImageFile(file, { maxDim: 600, quality: 0.8, maxChars: 160000 });
+        const compressed = await compressImageFile(file, { maxDim: 580, quality: 0.78, maxChars: 135000 });
         cropTargetMode = 'quick';
         cropTargetMemberId = memberId;
         cropDraftImg = compressed.dataUrl;
@@ -6285,10 +6765,18 @@
     function openCropModalForMember(memberId, skipPinCheck = false) {
       if (!skipPinCheck && !requireMemberUnlock(memberId, 'crop')) return;
       const m = appState.members.find(x => x.id === memberId);
-      if (!m || !m.avatar) return;
+      if (!m) return;
+      const src = getMemberAvatarSrc(m);
+      if (!src) {
+        if (m.hasAvatar || m.avatarDocId) {
+          showToast('프로필 사진을 불러오는 중이에요. 잠시 후 다시 눌러 주세요.', '⏳');
+          hydrateGroupMedia(currentGroupId);
+        }
+        return;
+      }
       cropTargetMode = 'quick';
       cropTargetMemberId = memberId;
-      cropDraftImg = m.avatar;
+      cropDraftImg = src;
       cropDraftValues = normalizeCrop(m.avatarCrop);
       openAvatarCropModalUi();
     }
@@ -6303,6 +6791,11 @@
     }
 
     function openAvatarCropModalUi() {
+      const saveBtn = document.getElementById('crop-save-btn');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '적용하기';
+      }
       setCropPreviewMode('card');
       syncSlidersFromCropValues();
       renderCropStageImage();
@@ -6386,7 +6879,7 @@
       const file = event.target.files?.[0];
       if (!file) return;
       try {
-        const compressed = await compressImageFile(file, { maxDim: 600, quality: 0.8, maxChars: 160000 });
+        const compressed = await compressImageFile(file, { maxDim: 580, quality: 0.78, maxChars: 135000 });
         cropDraftImg = compressed.dataUrl;
         resetCropValues();
       } catch (err) {
@@ -6396,28 +6889,62 @@
       }
     }
 
-    function saveAvatarCrop() {
+    async function saveAvatarCrop() {
       const cleanCrop = normalizeCrop(cropDraftValues);
+      const saveBtn = document.getElementById('crop-save-btn');
+
       if (cropTargetMode === 'modal') {
+        if (cropDraftImg !== memberModalAvatarDraft) {
+          memberModalAvatarChanged = true;
+        }
         memberModalAvatarDraft = cropDraftImg;
         memberModalCropDraft = cleanCrop;
         updateMemberModalAvatarPreview();
         closeAvatarCropModal();
         showToast('사진 위치가 반영되었어요. 저장하기를 눌러 확정하세요!', '📐');
-      } else if (cropTargetMemberId) {
-        if (!canEditMemberProfile(cropTargetMemberId)) {
-          closeAvatarCropModal();
-          requireMemberUnlock(cropTargetMemberId, 'crop');
-          return;
-        }
-        const m = appState.members.find(x => x.id === cropTargetMemberId);
-        if (m) {
-          m.avatar = cropDraftImg;
-          m.avatarCrop = cleanCrop;
-          persistState();
-          showToast(`${m.name}님 프로필과 배경 사진이 적용되었어요!`, '📸');
-        }
+        return;
+      }
+
+      if (!cropTargetMemberId) return;
+      if (!canEditMemberProfile(cropTargetMemberId)) {
         closeAvatarCropModal();
+        requireMemberUnlock(cropTargetMemberId, 'crop');
+        return;
+      }
+      const m = appState.members.find(x => x.id === cropTargetMemberId);
+      if (!m) return;
+
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '적용 중...';
+      }
+
+      try {
+        const prevSrc = getMemberAvatarSrc(m);
+        const oldDocId = m.avatarDocId || '';
+        let docIdToDelete = '';
+
+        if (cropDraftImg && cropDraftImg !== prevSrc && isInlineDataUrl(cropDraftImg)) {
+          const freshDocId = buildMediaDocId(currentGroupId, 'avatar', m.id, true);
+          await uploadMediaDoc(currentGroupId, freshDocId, 'avatar', m.id, cropDraftImg);
+          m.avatarDocId = freshDocId;
+          m.hasAvatar = true;
+          m.avatar = '';
+          docIdToDelete = oldDocId;
+        }
+
+        m.avatarCrop = cleanCrop;
+        await persistState();
+        if (docIdToDelete) await deleteMediaDoc(currentGroupId, docIdToDelete);
+        closeAvatarCropModal();
+        showToast(`${m.name}님 프로필과 배경 사진이 적용되었어요!`, '📸');
+      } catch (err) {
+        console.error('프로필 사진 적용 오류:', err);
+        showToast(err?.message || '사진 저장 중 오류가 발생했어요.', '⚠️');
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '적용하기';
+        }
       }
     }
 
@@ -6626,6 +7153,8 @@
       const safeId = sanitizeGroupId(targetGroupId) || DEFAULT_GROUP_ID;
       pendingDeleteGroupId = null;
       sessionUnlockedPinHashes = {};
+      mediaInFlight.clear();
+      mediaFailed.clear();
       selectedWeekId = 'all';
       selectedCalDate = null;
       albumTagFilter = 'all';
@@ -6647,6 +7176,7 @@
         window.history.replaceState(null, '', nextUrl);
       } catch (e) {}
 
+      loadLocalMedia(safeId);
       loadLocalState(safeId);
       loadLocalMemories(safeId);
       syncCalendarToGroupCheckpoints();
@@ -6889,6 +7419,8 @@
           colorIdx: i % MEMBER_COLORS.length,
           status: '',
           avatar: '',
+          avatarDocId: '',
+          hasAvatar: false,
           avatarCrop: { x: 50, y: 50, zoom: 1, opacity: 0.38 },
           profilePinHash: ''
         };
@@ -6993,10 +7525,23 @@
       pendingDeleteGroupId = null;
 
       try {
+        const mediaIdsToDelete = [];
+        if (isCloudConnected && fbDb) {
+          try {
+            const gSnap = await getDoc(doc(fbDb, FIRESTORE_COLLECTION, getGroupDocId(groupId)));
+            if (gSnap.exists()) {
+              const gData = normalizeState(gSnap.data());
+              gData.members.forEach(m => { if (m.avatarDocId) mediaIdsToDelete.push(m.avatarDocId); });
+              gData.logs.forEach(l => { if (l.photoDocId) mediaIdsToDelete.push(l.photoDocId); });
+            }
+          } catch (ex) {}
+        }
+
         if (groupsRegistry.summaries) delete groupsRegistry.summaries[groupId];
         saveLocalRegistry();
         try {
           localStorage.removeItem(getLocalStateKey(groupId));
+          localStorage.removeItem(getLocalMediaKey(groupId));
           localStorage.removeItem(getLocalMemoriesKey(groupId));
           const unlocks = loadRememberedUnlocks();
           if (unlocks[groupId]) {
@@ -7011,6 +7556,10 @@
             summaries: { [groupId]: deleteField() },
             updatedAt: Date.now()
           }, { merge: true });
+
+          if (mediaIdsToDelete.length > 0) {
+            await Promise.all(mediaIdsToDelete.map(id => deleteMediaDoc(groupId, id)));
+          }
 
           try {
             const memSnap = await getDocs(collection(fbDb, getGroupMemoriesCollectionName(groupId)));
@@ -7160,7 +7709,49 @@
           return;
         }
 
-        localStorage.setItem(getLocalStateKey(newSlug), JSON.stringify(sourceState));
+        // 개별 분리 저장된 미디어(프로필 · 인증 사진)도 새 그룹 ID로 안전 이전
+        const oldMediaIdsToDelete = [];
+        const migrateOneMedia = async (oldDocId, inlineFallback, kind, ownerId) => {
+          let dataUrl = '';
+          if (oldDocId && mediaCache[oldDocId]) {
+            dataUrl = mediaCache[oldDocId];
+          } else if (oldDocId && isCloudConnected && fbDb) {
+            try {
+              const mSnap = await getDoc(doc(fbDb, FIRESTORE_COLLECTION, oldDocId));
+              if (mSnap.exists()) dataUrl = mSnap.data()?.dataUrl || '';
+            } catch (ex) {}
+          }
+          if (!dataUrl && isInlineDataUrl(inlineFallback)) dataUrl = inlineFallback;
+          if (!dataUrl) return oldDocId || '';
+          const newDocId = buildMediaDocId(newSlug, kind, ownerId, kind === 'avatar');
+          await uploadMediaDoc(newSlug, newDocId, kind, ownerId, dataUrl);
+          if (oldDocId) oldMediaIdsToDelete.push(oldDocId);
+          return newDocId;
+        };
+
+        for (const m of sourceState.members) {
+          if (m.avatarDocId || isInlineDataUrl(m.avatar)) {
+            const nextDocId = await migrateOneMedia(m.avatarDocId, m.avatar, 'avatar', m.id);
+            if (nextDocId) {
+              m.avatarDocId = nextDocId;
+              m.hasAvatar = true;
+              m.avatar = '';
+            }
+          }
+        }
+        for (const l of sourceState.logs) {
+          if (l.photoDocId || isInlineDataUrl(l.photo)) {
+            const nextDocId = await migrateOneMedia(l.photoDocId, l.photo, 'log', l.id);
+            if (nextDocId) {
+              l.photoDocId = nextDocId;
+              l.hasPhoto = true;
+              l.photo = '';
+            }
+          }
+        }
+
+        const leanSourceState = buildLeanStateSnapshot(sourceState);
+        localStorage.setItem(getLocalStateKey(newSlug), JSON.stringify(leanSourceState));
         try {
           localStorage.setItem(getLocalMemoriesKey(newSlug), JSON.stringify(sourceMemories));
           const unlocks = loadRememberedUnlocks();
@@ -7173,7 +7764,7 @@
 
         if (isCloudConnected && fbDb) {
           await setDoc(newDocRef, {
-            ...sourceState,
+            ...leanSourceState,
             groupId: newSlug,
             renamedFrom: oldId,
             createdAt: prevCreatedAt,
@@ -7188,7 +7779,7 @@
             await setDoc(doc(fbDb, newMemColName, mem.id), mem);
           }
 
-          const newSummary = buildGroupSummaryFromState(newSlug, sourceState, prevCreatedAt);
+          const newSummary = buildGroupSummaryFromState(newSlug, leanSourceState, prevCreatedAt);
           if (!groupsRegistry.summaries) groupsRegistry.summaries = {};
           groupsRegistry.summaries[newSlug] = newSummary;
           delete groupsRegistry.summaries[oldId];
@@ -7212,6 +7803,10 @@
             await deleteDoc(oldDocRef);
           }
 
+          if (oldMediaIdsToDelete.length > 0) {
+            await Promise.all(oldMediaIdsToDelete.map(id => deleteMediaDoc(oldId, id)));
+          }
+
           if (sourceMemories.length > 0) {
             try {
               const oldMemSnap = await getDocs(collection(fbDb, getGroupMemoriesCollectionName(oldId)));
@@ -7222,13 +7817,14 @@
           }
         } else {
           if (!groupsRegistry.summaries) groupsRegistry.summaries = {};
-          groupsRegistry.summaries[newSlug] = buildGroupSummaryFromState(newSlug, sourceState, prevCreatedAt);
+          groupsRegistry.summaries[newSlug] = buildGroupSummaryFromState(newSlug, leanSourceState, prevCreatedAt);
           delete groupsRegistry.summaries[oldId];
           saveLocalRegistry();
         }
 
         try {
           localStorage.removeItem(getLocalStateKey(oldId));
+          localStorage.removeItem(getLocalMediaKey(oldId));
           localStorage.removeItem(getLocalMemoriesKey(oldId));
         } catch (ex) {}
 
@@ -7542,13 +8138,26 @@
     }
 
     async function handleMemoryPhotoFilesChange(event) {
-      const files = Array.from(event.target.files || []).slice(0, 10 - memoryDraftPhotos.length);
-      if (files.length === 0) return;
+      const allFiles = Array.from(event.target.files || []);
+      const remaining = Math.max(0, 10 - memoryDraftPhotos.length);
+      if (allFiles.length === 0) return;
 
-      showToast(`${files.length}장 압축 준비 중...`, '⏳');
+      if (remaining <= 0) {
+        showToast('한 번에 최대 10장까지 올릴 수 있어요! 먼저 올린 뒤 이어서 추가해 주세요.', 'ℹ️');
+        event.target.value = '';
+        return;
+      }
+
+      const files = allFiles.slice(0, remaining);
+      if (allFiles.length > remaining) {
+        showToast(`한 번에 최대 10장씩 업로드돼요. 나머지 ${allFiles.length - remaining}장은 이어서 올려주세요!`, 'ℹ️');
+      } else {
+        showToast(`${files.length}장 압축 준비 중...`, '⏳');
+      }
+
       for (const file of files) {
         try {
-          const compressed = await compressImageFile(file, { maxDim: 1280, quality: 0.78, maxChars: 480000 });
+          const compressed = await compressImageFile(file, { maxDim: 1280, quality: 0.76, maxChars: 480000 });
           const fDate = file.lastModified ? new Date(file.lastModified) : new Date();
           const dateStr = `${fDate.getFullYear()}-${String(fDate.getMonth() + 1).padStart(2, '0')}-${String(fDate.getDate()).padStart(2, '0')}`;
           memoryDraftPhotos.push({ dataUrl: compressed.dataUrl, date: dateStr });
@@ -7879,6 +8488,7 @@
       if (autoToggle) autoToggle.checked = loadAutoSubmitPref();
 
       loadLocalRegistry();
+      loadLocalMedia(currentGroupId);
       loadLocalState(currentGroupId);
       loadLocalMemories(currentGroupId);
       syncCalendarToGroupCheckpoints();
